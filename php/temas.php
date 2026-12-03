@@ -7,6 +7,7 @@ require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/seguridad.php';
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 if (!$conexionActiva || !$pdo) {
     http_response_code(503);
@@ -19,6 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
     if ($modo === 'activo') {
         responderTemaActivo($pdo);
+    } elseif ($modo === 'preview') {
+        responderTemaPreview($pdo);
     } elseif ($modo === 'admin_lista') {
         listarTemasAdmin($pdo);
     } else {
@@ -37,19 +40,22 @@ http_response_code(405);
 echo json_encode(['ok' => false, 'mensaje' => 'Método no permitido.']);
 
 /**
- * Devuelve únicamente la ruta CSS del tema activo para el portal público.
+ * Devuelve la ruta CSS y plantilla del tema activo para el portal público.
  */
 function responderTemaActivo(PDO $pdo): void
 {
-    $stmt = $pdo->query('SELECT identificador, archivo_css FROM temas WHERE activo = 1 LIMIT 1');
+    $stmt = $pdo->query('SELECT nombre, identificador, archivo_css FROM temas WHERE activo = 1 LIMIT 1');
     $tema = $stmt->fetch();
 
     if (!$tema) {
         echo json_encode([
-            'ok'            => true,
-            'activo'        => false,
-            'identificador' => null,
-            'ruta_css'      => null,
+            'ok'             => true,
+            'activo'         => false,
+            'preview'        => false,
+            'identificador'  => null,
+            'nombre'         => null,
+            'ruta_css'       => null,
+            'ruta_plantilla' => null,
         ]);
         return;
     }
@@ -64,19 +70,72 @@ function responderTemaActivo(PDO $pdo): void
         !file_exists(__DIR__ . '/../' . $rutaCss)
     ) {
         echo json_encode([
-            'ok'            => true,
-            'activo'        => false,
-            'identificador' => null,
-            'ruta_css'      => null,
+            'ok'             => true,
+            'activo'         => false,
+            'preview'        => false,
+            'identificador'  => null,
+            'nombre'         => null,
+            'ruta_css'       => null,
+            'ruta_plantilla' => null,
         ]);
         return;
     }
 
+    $rutaPlantillaRel = "js/temas/{$identificador}.js";
+    $rutaPlantilla = file_exists(__DIR__ . '/../' . $rutaPlantillaRel) ? $rutaPlantillaRel : null;
+
     echo json_encode([
-        'ok'            => true,
-        'activo'        => true,
-        'identificador' => $identificador,
-        'ruta_css'      => $rutaCss,
+        'ok'             => true,
+        'activo'         => true,
+        'preview'        => false,
+        'identificador'  => $identificador,
+        'nombre'         => $tema['nombre'] ?? $identificador,
+        'ruta_css'       => $rutaCss,
+        'ruta_plantilla' => $rutaPlantilla,
+    ]);
+}
+
+/**
+ * Devuelve un tema instalado en modo vista previa sin modificar el tema activo en BD.
+ */
+function responderTemaPreview(PDO $pdo): void
+{
+    $identificador = trim((string) ($_GET['tema'] ?? ''));
+    if (!preg_match('/^[a-z][a-z0-9_]{1,50}$/', $identificador)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Identificador de tema no válido.']);
+        return;
+    }
+
+    $stmt = $pdo->prepare('SELECT nombre, identificador, archivo_css FROM temas WHERE identificador = ? LIMIT 1');
+    $stmt->execute([$identificador]);
+    $tema = $stmt->fetch();
+
+    if (!$tema) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'mensaje' => 'Tema no encontrado.']);
+        return;
+    }
+
+    $archivoCss = (string) ($tema['archivo_css'] ?? 'tema.css');
+    $rutaCss = "temas/{$identificador}/{$archivoCss}";
+    if (!preg_match('/^[a-zA-Z0-9._-]+\.css$/', $archivoCss) || !file_exists(__DIR__ . '/../' . $rutaCss)) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'mensaje' => 'Archivo de tema no disponible.']);
+        return;
+    }
+
+    $rutaPlantillaRel = "js/temas/{$identificador}.js";
+    $rutaPlantilla = file_exists(__DIR__ . '/../' . $rutaPlantillaRel) ? $rutaPlantillaRel : null;
+
+    echo json_encode([
+        'ok'             => true,
+        'activo'         => true,
+        'preview'        => true,
+        'identificador'  => $identificador,
+        'nombre'         => $tema['nombre'] ?? $identificador,
+        'ruta_css'       => $rutaCss,
+        'ruta_plantilla' => $rutaPlantilla,
     ]);
 }
 

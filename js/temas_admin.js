@@ -147,9 +147,17 @@ async function cargarTemasInstalados() {
             cuerpoTarjeta.appendChild(cabeceraInfo);
             cuerpoTarjeta.appendChild(descripcion);
 
-            // Zona inferior: acciones reales del tema
+            // Zona inferior: acciones reales del tema (Vista previa + Activar tema)
             const pie = document.createElement("div");
             pie.className = "tema-pie";
+
+            const btnPreview = document.createElement("a");
+            btnPreview.href = `../index.html?tema_preview=${encodeURIComponent(item.identificador)}`;
+            btnPreview.target = "_blank";
+            btnPreview.rel = "noopener noreferrer";
+            btnPreview.className = "boton-secundario-admin boton-preview-tema";
+            btnPreview.textContent = "Vista previa";
+            pie.appendChild(btnPreview);
 
             if (!estaActivo) {
                 const btnActivar = document.createElement("button");
