@@ -7,6 +7,7 @@ require_once __DIR__ . '/../config/conexion.php';
 require_once __DIR__ . '/../config/seguridad.php';
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 
 if (!$conexionActiva || !$pdo) {
     http_response_code(503);
@@ -45,7 +46,7 @@ function obtenerConfiguracionGeneral(PDO $pdo): array
         'nombre_portal'      => 'NewsCMS',
         'subtitulo_portal'   => 'Portal informativo universitario',
         'descripcion_portal' => 'Sistema de gestión de contenidos de noticias desarrollado con HTML5, CSS3, JavaScript, PHP nativo y MySQL.',
-        'texto_pie_pagina'   => 'Sistema de gestión de contenidos de noticias desarrollado sin frameworks con HTML5, CSS3, JavaScript, PHP y MySQL.',
+        'texto_pie_pagina'   => 'Mantente informado con las últimas noticias, acontecimientos y reportajes de nuestra comunidad.',
         'correo_contacto'    => '',
     ];
 
