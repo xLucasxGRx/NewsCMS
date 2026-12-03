@@ -451,11 +451,15 @@ function inicializarFormularioPublicidad() {
         }
     });
 
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && modal && !modal.hidden) {
-            cerrarModalPublicidad();
-        }
-    });
+    if (!window.__newscmsKeydownPublicidad) {
+        window.__newscmsKeydownPublicidad = true;
+        document.addEventListener("keydown", (e) => {
+            const modalActual = document.getElementById("panel-formulario-publicidad");
+            if (e.key === "Escape" && modalActual && !modalActual.hidden) {
+                cerrarModalPublicidad();
+            }
+        });
+    }
 
     formulario?.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -621,3 +625,6 @@ function ocultarMensajeModalPublicidad() {
         alerta.hidden = true;
     }
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["publicidad.html"] = { init: iniciarPublicidadAdmin };

@@ -428,3 +428,6 @@ function crearIconoCheckTema() {
     svg.appendChild(check);
     return svg;
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["temas.html"] = { init: iniciarTemasAdmin };

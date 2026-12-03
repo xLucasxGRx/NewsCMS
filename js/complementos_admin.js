@@ -378,3 +378,6 @@ function crearIconoComplementoAccion(tipo) {
 
     return svg;
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["complementos.html"] = { init: iniciarComplementosAdmin };

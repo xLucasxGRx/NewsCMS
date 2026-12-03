@@ -483,3 +483,6 @@ async function cargarPendientesDashboard() {
         lista.appendChild(li);
     }
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["index.html"] = { init: iniciarPanel };

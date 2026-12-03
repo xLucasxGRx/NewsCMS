@@ -553,6 +553,62 @@
             guardarGruposExpandidosSidebar(gruposExpandidos);
         }
 
+        const firmaActual = items
+            .filter((it) => it.visible)
+            .map((it) => `${it.clave}:${it.hijos.map((h) => h.href).join(",")}`)
+            .join("|");
+
+        const crearSublista = (item) => {
+            const subUl = document.createElement("ul");
+            subUl.className = "drupal-sublista";
+            item.hijos.forEach((hijo) => {
+                const subLi = document.createElement("li");
+                const subA = document.createElement("a");
+                subA.href = urlAdminFresca(hijo.href);
+                subA.dataset.subHref = hijo.href;
+                const subActivo = item.clave === activoClave && hijo.href === subActivoHref;
+                subA.className = subActivo ? "drupal-sublink activo" : "drupal-sublink";
+                subA.textContent = hijo.texto;
+                subLi.appendChild(subA);
+                subUl.appendChild(subLi);
+            });
+            return subUl;
+        };
+
+        // Si el sidebar ya está montado con los mismos módulos, actualizar in-place sin reconstruir el DOM
+        if (lista.dataset.firmaModulos === firmaActual && lista.children.length > 0) {
+            items.forEach((item) => {
+                if (!item.visible) {
+                    return;
+                }
+                const li = lista.querySelector(`.drupal-nav-item[data-clave="${item.clave}"]`);
+                if (!li) {
+                    return;
+                }
+                const link = li.querySelector(":scope > .drupal-nav-link");
+                if (link) {
+                    link.classList.toggle("activo", item.clave === activoClave);
+                }
+                const debeEstarExpandido = item.hijos.length > 0
+                    && (item.clave === activoClave || gruposExpandidos.has(item.clave));
+                let subUl = li.querySelector(":scope > .drupal-sublista");
+                if (debeEstarExpandido && !subUl) {
+                    li.dataset.grupoExpandido = "1";
+                    subUl = crearSublista(item);
+                    li.appendChild(subUl);
+                }
+                if (subUl) {
+                    subUl.querySelectorAll(".drupal-sublink").forEach((subA) => {
+                        const subActivo = item.clave === activoClave && subA.dataset.subHref === subActivoHref;
+                        subA.classList.toggle("activo", subActivo);
+                    });
+                }
+            });
+            vincularPersistenciaScrollSidebar();
+            return;
+        }
+
+        lista.dataset.firmaModulos = firmaActual;
         lista.textContent = "";
         let seccionActual = "";
 
@@ -571,6 +627,7 @@
 
             const li = document.createElement("li");
             li.className = "drupal-nav-item";
+            li.dataset.clave = item.clave;
 
             const a = document.createElement("a");
             a.href = urlAdminFresca(item.href);
@@ -599,19 +656,7 @@
 
             if (estaExpandido) {
                 li.dataset.grupoExpandido = "1";
-                const subUl = document.createElement("ul");
-                subUl.className = "drupal-sublista";
-                item.hijos.forEach((hijo) => {
-                    const subLi = document.createElement("li");
-                    const subA = document.createElement("a");
-                    subA.href = urlAdminFresca(hijo.href);
-                    const subActivo = item.clave === activoClave && hijo.href === subActivoHref;
-                    subA.className = subActivo ? "drupal-sublink activo" : "drupal-sublink";
-                    subA.textContent = hijo.texto;
-                    subLi.appendChild(subA);
-                    subUl.appendChild(subLi);
-                });
-                li.appendChild(subUl);
+                li.appendChild(crearSublista(item));
             }
 
             lista.appendChild(li);
@@ -711,6 +756,8 @@
         renderizarNavegacionDrupal,
         aplicarShellPagina,
         inicializarSidebarDrupal,
-        inicializarSalirDrupal
+        inicializarSalirDrupal,
+        guardarScrollSidebar,
+        obtenerContenedorScrollSidebar
     };
 })(window);

@@ -191,3 +191,6 @@ async function cargarCanalRss() {
         mostrarAvisoRss("Error de red al consultar el canal RSS.", "alerta-error");
     }
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["rss.html"] = { init: iniciarRssAdmin };

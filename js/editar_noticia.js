@@ -21,6 +21,33 @@ let selectorEtiquetasInicializado = false;
 let creandoEtiquetaRapida = false;
 let temporizadorMensajeEtiquetaRapida = null;
 
+function limpiarEditorNoticia() {
+    if (typeof window.tinymce !== "undefined") {
+        try {
+            window.tinymce.remove("#editor-contenido");
+        } catch {
+            // Ignorar si ya fue removido
+        }
+    }
+    tinyMceListo = false;
+    tinyMceErrorCarga = false;
+    selectorEtiquetasInicializado = false;
+    estadoNoticiaActual = "nueva";
+    estadoActualizacionActual = null;
+    envioEnCurso = false;
+    etiquetasSeleccionadasIds.clear();
+    if (controladorCargaNoticia) {
+        try { controladorCargaNoticia.abort(); } catch {}
+        controladorCargaNoticia = null;
+    }
+}
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["editar_noticia.html"] = {
+    init: iniciarEditorNoticia,
+    cleanup: limpiarEditorNoticia
+};
+
 document.addEventListener("DOMContentLoaded", () => {
     iniciarEditorNoticia();
 });
@@ -765,6 +792,9 @@ async function inicializarEditorTinyMce() {
     }
 
     try {
+        if (obtenerInstanciaTinyMce()) {
+            window.tinymce.remove("#editor-contenido");
+        }
         const editores = await window.tinymce.init({
             selector: "#editor-contenido",
             license_key: "gpl",
@@ -1045,6 +1075,9 @@ async function enviarFormularioNoticia(accion) {
         return;
     }
 
+    if (typeof window.tinymce !== "undefined" && typeof window.tinymce.triggerSave === "function") {
+        window.tinymce.triggerSave();
+    }
     const contenidoHtml = instanciaTiny.getContent();
     instanciaTiny.save();
 

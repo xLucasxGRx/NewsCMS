@@ -540,3 +540,6 @@ function crearIconoUsuarioSvg(tipo) {
 
     return svg;
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["usuarios.html"] = { init: iniciarUsuariosAdmin };

@@ -312,3 +312,6 @@ function renderizarPaginacionArchivoAdmin(totalPaginas, paginaActual) {
     nav.appendChild(indicador);
     nav.appendChild(btnNext);
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["archivo.html"] = { init: iniciarArchivoAdmin };

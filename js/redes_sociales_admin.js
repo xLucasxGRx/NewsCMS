@@ -296,11 +296,15 @@ function inicializarFormularioSocial() {
         }
     });
 
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && modal && !modal.hidden) {
-            cerrarModalSocial();
-        }
-    });
+    if (!window.__newscmsKeydownSocial) {
+        window.__newscmsKeydownSocial = true;
+        document.addEventListener("keydown", (e) => {
+            const modalActual = document.getElementById("panel-formulario-social");
+            if (e.key === "Escape" && modalActual && !modalActual.hidden) {
+                cerrarModalSocial();
+            }
+        });
+    }
 
     formulario?.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -422,3 +426,6 @@ function mostrarMensajeSocial(texto, esError) {
     alerta.className = esError ? "alerta-admin alerta-admin-error" : "alerta-admin alerta-admin-exito";
     alerta.hidden = false;
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["redes_sociales.html"] = { init: iniciarRedesSocialesAdmin };

@@ -773,3 +773,6 @@ function mostrarMensajeRevision(texto, esError) {
         }, 6000);
     }
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["revision.html"] = { init: iniciarRevisionEditorial };

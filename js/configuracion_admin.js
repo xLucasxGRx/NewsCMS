@@ -415,3 +415,6 @@ function mostrarMensajeRoles(texto, esError) {
     alerta.className = esError ? "alerta-admin alerta-admin-error" : "alerta-admin alerta-admin-exito";
     alerta.hidden = false;
 }
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["configuracion.html"] = { init: iniciarConfiguracionAdmin };

@@ -13,6 +13,24 @@ let secuenciaEtiquetas = 0;
 let temporizadorBusquedaEtiqueta = null;
 let controladorBusquedaEtiqueta = null;
 let envioCatalogoEnCurso = false;
+let keydownEtiquetaRegistrado = false;
+
+window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};
+window.NewsCmsAdminModulos["categorias.html"] = {
+    init: () => {
+        tipoCatalogo = "categorias";
+        document.body.setAttribute("data-catalogo", "categorias");
+        return iniciarCatalogosAdmin();
+    }
+};
+window.NewsCmsAdminModulos["etiquetas.html"] = {
+    init: () => {
+        tipoCatalogo = "etiquetas";
+        document.body.setAttribute("data-catalogo", "etiquetas");
+        paginaActualEtiquetas = 1;
+        return iniciarCatalogosAdmin();
+    }
+};
 
 document.addEventListener("DOMContentLoaded", () => {
     tipoCatalogo = document.body.getAttribute("data-catalogo") || "categorias";
@@ -94,11 +112,15 @@ function inicializarControlesEtiquetas() {
         }
     });
 
-    document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && modal && !modal.hidden) {
-            cerrarModalEtiqueta();
-        }
-    });
+    if (!keydownEtiquetaRegistrado) {
+        keydownEtiquetaRegistrado = true;
+        document.addEventListener("keydown", (e) => {
+            const modalActual = document.getElementById("panel-formulario-catalogo");
+            if (e.key === "Escape" && modalActual && !modalActual.hidden) {
+                cerrarModalEtiqueta();
+            }
+        });
+    }
 
     const ejecutarBusquedaInmediata = () => {
         if (temporizadorBusquedaEtiqueta) {
