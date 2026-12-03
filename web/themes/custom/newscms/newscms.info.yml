@@ -1,0 +1,17 @@
+name: 'NewsCMS'
+type: theme
+description: 'Tema editorial personalizado para NewsCMS UNSM en Drupal 11, con soporte integrado para los 5 estilos visuales (Institucional, Newspaper, Digital Magazine, Tech Blog y Sports News).'
+core_version_requirement: ^11
+base theme: stable9
+libraries:
+  - newscms/global-styling
+regions:
+  top_bar: 'Barra superior'
+  header: 'Cabecera'
+  primary_menu: 'Menú principal de categorías'
+  breaking_news: 'Zona superior (Última hora)'
+  highlighted: 'Mensajes y alertas'
+  content: 'Contenido principal'
+  sidebar: 'Columna lateral (Complementos)'
+  footer_widgets: 'Complementos inferiores'
+  footer: 'Pie de página'

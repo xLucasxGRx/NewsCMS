@@ -1,0 +1,94 @@
+<?php
+
+/**
+ * @file
+ * Install, update and uninstall functions for the NewsCMS Core module.
+ */
+
+/**
+ * Implements hook_schema().
+ */
+function newscms_core_schema(): array {
+  $schema['newscms_newsletter_subscribers'] = [
+    'description' => 'Suscriptores del boletín NewsCMS.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'correo' => [
+        'type' => 'varchar',
+        'length' => 150,
+        'not null' => TRUE,
+      ],
+      'estado' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+        'default' => 'activo',
+      ],
+      'token_baja' => [
+        'type' => 'varchar',
+        'length' => 64,
+        'not null' => TRUE,
+      ],
+      'fecha_registro' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'fecha_baja' => [
+        'type' => 'int',
+        'not null' => FALSE,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'correo' => ['correo'],
+      'token_baja' => ['token_baja'],
+    ],
+    'indexes' => [
+      'estado' => ['estado'],
+    ],
+  ];
+
+  $schema['newscms_newsletter_bulletins'] = [
+    'description' => 'Boletines redactados y enviados desde NewsCMS.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'asunto' => [
+        'type' => 'varchar',
+        'length' => 180,
+        'not null' => TRUE,
+      ],
+      'contenido' => [
+        'type' => 'text',
+        'size' => 'big',
+        'not null' => TRUE,
+      ],
+      'estado' => [
+        'type' => 'varchar',
+        'length' => 20,
+        'not null' => TRUE,
+        'default' => 'borrador',
+      ],
+      'fecha_creacion' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+      'fecha_envio' => [
+        'type' => 'int',
+        'not null' => FALSE,
+      ],
+    ],
+    'primary key' => ['id'],
+  ];
+
+  return $schema;
+}

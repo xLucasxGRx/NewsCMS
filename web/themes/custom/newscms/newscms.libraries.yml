@@ -1,0 +1,11 @@
+global-styling:
+  version: 1.0.0
+  css:
+    theme:
+      css/newscms.css: {}
+      css/themes.css: {}
+  js:
+    js/theme-switcher.js: {}
+  dependencies:
+    - core/drupal
+    - core/once

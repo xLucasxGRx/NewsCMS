@@ -1,0 +1,8 @@
+<div class="selector-tema-bar" data-default-theme="{{ default_theme }}">
+  <label for="newscms-theme-select" class="selector-tema-label">Tema:</label>
+  <select id="newscms-theme-select" class="selector-tema-select" aria-label="Cambiar tema visual del portal">
+    {% for key, label in themes %}
+      <option value="{{ key }}" {{ key == default_theme ? 'selected' : '' }}>{{ label }}</option>
+    {% endfor %}
+  </select>
+</div>

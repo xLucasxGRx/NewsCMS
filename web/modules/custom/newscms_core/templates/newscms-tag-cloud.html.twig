@@ -1,0 +1,16 @@
+{% if tags is not empty %}
+<section class="nube-etiquetas-bloque" aria-label="Nube de etiquetas">
+  <div class="nube-etiquetas-cabecera">
+    <span class="nube-etiquetas-eyebrow">Temas populares</span>
+    <h3 class="nube-etiquetas-titulo">Nube de Etiquetas</h3>
+  </div>
+  <div class="nube-etiquetas-lista">
+    {% for tag in tags %}
+      <a href="{{ tag.url }}" class="nube-etiqueta nivel-{{ tag.nivel }}">
+        <span class="nube-etiqueta-nombre">{{ tag.nombre }}</span>
+        <span class="nube-etiqueta-conteo">{{ tag.conteo }}</span>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

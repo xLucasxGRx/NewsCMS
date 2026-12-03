@@ -1,0 +1,63 @@
+<div class="pagina-archivo-noticias">
+  <div class="cabecera-bloque">
+    <span class="etiqueta-bloque">Hemeroteca Histórica</span>
+    <h1 class="titulo-seccion">Archivo de Publicaciones ({{ total }})</h1>
+  </div>
+
+  <form method="get" action="/archivo" class="barra-filtros-archivo">
+    <div class="grupo-filtro-archivo">
+      <label for="archivo-anio">Año</label>
+      <select id="archivo-anio" name="anio" class="selector-categoria">
+        <option value="">Todos los años</option>
+        {% for y in anios %}
+          <option value="{{ y }}" {{ filtro_anio == y ? 'selected' : '' }}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grupo-filtro-archivo">
+      <label for="archivo-mes">Mes</label>
+      <select id="archivo-mes" name="mes" class="selector-categoria">
+        <option value="">Todos los meses</option>
+        {% for num, label in meses %}
+          <option value="{{ num }}" {{ filtro_mes == num ? 'selected' : '' }}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grupo-filtro-archivo">
+      <label for="archivo-cat">Categoría</label>
+      <select id="archivo-cat" name="categoria" class="selector-categoria">
+        <option value="">Todas las categorías</option>
+        {% for id, nombre in categorias %}
+          <option value="{{ id }}" {{ filtro_categoria == id ? 'selected' : '' }}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grupo-filtro-archivo grupo-filtro-acciones">
+      <button type="submit" class="boton-buscar">Consultar</button>
+      <a href="/archivo" class="boton-login">Limpiar</a>
+    </div>
+  </form>
+
+  {% if items is not empty %}
+    <div class="lista-archivo">
+      {% for item in items %}
+        <article class="item-ultima-noticia item-archivo-fila">
+          <div class="meta-tarjeta">
+            <a href="{{ item.categoria_url }}" class="marcador-categoria">{{ item.categoria }}</a>
+            <span class="fecha-tarjeta">{{ item.fecha }}</span>
+            <span class="autor-tarjeta">Por {{ item.autor }}</span>
+          </div>
+          <h3><a href="{{ item.url }}">{{ item.titulo }}</a></h3>
+          {% if item.resumen %}
+            <p class="resumen-tarjeta">{{ item.resumen }}</p>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="estado-vacio">
+      <h2>No hay publicaciones en este periodo</h2>
+      <p>Selecciona otro año, mes o categoría para consultar el archivo histórico.</p>
+    </div>
+  {% endif %}
+</div>

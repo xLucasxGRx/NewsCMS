@@ -1,3 +1,39 @@
-# Ignorar archivos de configuración local con credenciales
-config/conexion.php
-config/google_oauth_local.php
+# Composer & Drupal Core / Contrib (reconstruibles con `ddev composer install`)
+/vendor/
+/web/core/
+/web/modules/contrib/
+/web/themes/contrib/
+/web/profiles/contrib/
+/web/libraries/
+/drush/Commands/contrib/
+/recipes/
+
+# Configuración sensible y generada por DDEV
+/web/sites/*/settings.php
+/web/sites/*/settings.local.php
+/web/sites/*/settings.ddev.php
+/web/sites/*/services.yml
+/web/sites/simpletest/
+
+# Archivos generados en runtime (conservamos web/sites/default/files/newscms/ con las portadas y banners)
+/web/sites/default/files/*
+!/web/sites/default/files/newscms/
+!/web/sites/default/files/newscms/**
+
+# DDEV temporales y caché local
+/.ddev/.ddev-docker-compose-*.yaml
+/.ddev/db_snapshots/
+/.ddev/mutagen/
+/.ddev/traefik/
+/.ddev/import-db/
+/.ddev/homeadditions/
+/.ddev/config.local.yaml
+
+# Sistema operativo e IDEs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+*.swp
+.env

@@ -1,0 +1,241 @@
+/* ==========================================================================
+   NewsCMS — 4 Temas Visuales Intercambiables
+   (Newspaper, Digital Magazine, Tech Blog, Sports News)
+   ========================================================================== */
+
+/* 1. NEWSPAPER — Periódico Tradicional */
+html[data-newscms-theme="newspaper"] {
+  --color-fondo: #faf8f4;
+  --color-superficie: #ffffff;
+  --color-texto: #141414;
+  --color-texto-suave: #4a4a4a;
+  --color-primario: #111111;
+  --color-primario-claro: #333333;
+  --color-acento: #6b1d1d;
+  --color-borde: #cfcac0;
+  --radio: 0px;
+}
+
+html[data-newscms-theme="newspaper"] body {
+  font-family: Georgia, "Times New Roman", Times, serif;
+}
+
+html[data-newscms-theme="newspaper"] .barra-superior {
+  background-color: #f2efe9;
+  color: #2b2b2b;
+  border-bottom: 1px solid #cfcac0;
+}
+
+html[data-newscms-theme="newspaper"] .selector-tema-select {
+  background-color: #ffffff;
+  color: #111111;
+  border-color: #111111;
+}
+
+html[data-newscms-theme="newspaper"] .navegacion {
+  background-color: #ffffff;
+  border-bottom: 4px double #111111;
+}
+
+html[data-newscms-theme="newspaper"] .tarjeta-noticia,
+html[data-newscms-theme="newspaper"] .tarjeta-seccion,
+html[data-newscms-theme="newspaper"] .item-ultima-noticia {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+html[data-newscms-theme="newspaper"] .marcador-categoria {
+  background-color: #eae6dc;
+  color: #111111;
+  border-radius: 0;
+}
+
+html[data-newscms-theme="newspaper"] .pie-pagina {
+  background-color: #1a1a1a;
+  border-top: 4px double #cfcac0;
+}
+
+/* 2. DIGITAL MAGAZINE — Revista Digital */
+html[data-newscms-theme="digital_magazine"] {
+  --color-fondo: #fbf8f4;
+  --color-superficie: #ffffff;
+  --color-texto: #231f20;
+  --color-texto-suave: #5c5356;
+  --color-primario: #4a1942;
+  --color-primario-claro: #6d2861;
+  --color-acento: #d1495b;
+  --color-borde: #eadfe4;
+  --radio: 14px;
+}
+
+html[data-newscms-theme="digital_magazine"] .barra-superior,
+html[data-newscms-theme="digital_magazine"] .pie-pagina {
+  background-color: #361030;
+}
+
+html[data-newscms-theme="digital_magazine"] .navegacion {
+  background-color: #f7f1f5;
+  border-bottom: 2px solid #4a1942;
+}
+
+html[data-newscms-theme="digital_magazine"] .enlace-nav,
+html[data-newscms-theme="digital_magazine"] .boton-login,
+html[data-newscms-theme="digital_magazine"] .boton-buscar,
+html[data-newscms-theme="digital_magazine"] .campo-busqueda,
+html[data-newscms-theme="digital_magazine"] .marcador-categoria {
+  border-radius: 999px;
+}
+
+html[data-newscms-theme="digital_magazine"] .marcador-categoria {
+  background-color: #fce7ea;
+  color: #9f1239;
+}
+
+html[data-newscms-theme="digital_magazine"] .tarjeta-noticia {
+  box-shadow: 0 10px 26px rgba(74, 25, 66, 0.08);
+  transition: transform 0.2s ease;
+}
+
+html[data-newscms-theme="digital_magazine"] .tarjeta-noticia:hover {
+  transform: translateY(-2px);
+}
+
+/* 3. TECH BLOG — Modo Oscuro Tecnológico */
+html[data-newscms-theme="tech_blog"] {
+  --color-fondo: #0b1120;
+  --color-superficie: #111827;
+  --color-texto: #e2e8f0;
+  --color-texto-suave: #94a3b8;
+  --color-primario: #38bdf8;
+  --color-primario-claro: #0284c7;
+  --color-acento: #06b6d4;
+  --color-borde: #1e293b;
+  --radio: 8px;
+}
+
+html[data-newscms-theme="tech_blog"] .barra-superior,
+html[data-newscms-theme="tech_blog"] .pie-pagina {
+  background-color: #060a14;
+  border-color: #1e293b;
+}
+
+html[data-newscms-theme="tech_blog"] .encabezado {
+  background-color: #0f172a;
+  border-bottom-color: #1e293b;
+}
+
+html[data-newscms-theme="tech_blog"] .navegacion {
+  background-color: #0b1120;
+  border-bottom: 2px solid #06b6d4;
+}
+
+html[data-newscms-theme="tech_blog"] .logotipo,
+html[data-newscms-theme="tech_blog"] .titulo-seccion,
+html[data-newscms-theme="tech_blog"] .titulo-detalle,
+html[data-newscms-theme="tech_blog"] a {
+  color: #f8fafc;
+}
+
+html[data-newscms-theme="tech_blog"] a:hover {
+  color: #38bdf8;
+}
+
+html[data-newscms-theme="tech_blog"] .marcador-categoria {
+  background-color: #1e293b;
+  color: #38bdf8;
+}
+
+html[data-newscms-theme="tech_blog"] .campo-busqueda,
+html[data-newscms-theme="tech_blog"] .selector-categoria,
+html[data-newscms-theme="tech_blog"] .newsletter-input {
+  background-color: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+html[data-newscms-theme="tech_blog"] .boton-buscar,
+html[data-newscms-theme="tech_blog"] .enlace-nav.activo {
+  background-color: #0284c7;
+  border-color: #0284c7;
+  color: #ffffff;
+}
+
+html[data-newscms-theme="tech_blog"] .enlace-nav:hover {
+  background-color: #1e293b;
+  color: #38bdf8;
+}
+
+html[data-newscms-theme="tech_blog"] .ticker-etiqueta {
+  background: linear-gradient(135deg, #0284c7 0%, #06b6d4 100%);
+}
+
+/* 4. SPORTS NEWS — Noticias Deportivas */
+html[data-newscms-theme="sports_news"] {
+  --color-fondo: #f3f4f6;
+  --color-superficie: #ffffff;
+  --color-texto: #111111;
+  --color-texto-suave: #404040;
+  --color-primario: #111111;
+  --color-primario-claro: #27272a;
+  --color-acento: #d90429;
+  --color-borde: #d4d4d8;
+  --radio: 4px;
+}
+
+html[data-newscms-theme="sports_news"] .barra-superior {
+  background-color: #d90429;
+  color: #ffffff;
+}
+
+html[data-newscms-theme="sports_news"] .encabezado {
+  background-color: #111111;
+}
+
+html[data-newscms-theme="sports_news"] .logotipo {
+  color: #ffffff;
+  text-transform: uppercase;
+  font-family: "Segoe UI", Roboto, sans-serif;
+  font-weight: 800;
+}
+
+html[data-newscms-theme="sports_news"] .logotipo span {
+  color: #ef233c;
+}
+
+html[data-newscms-theme="sports_news"] .lema {
+  color: #d4d4d8;
+}
+
+html[data-newscms-theme="sports_news"] .boton-login {
+  background-color: #ffffff;
+  color: #111111;
+  border-color: #ffffff;
+}
+
+html[data-newscms-theme="sports_news"] .navegacion {
+  background-color: #1f1f23;
+  border-bottom: 4px solid #d90429;
+}
+
+html[data-newscms-theme="sports_news"] .enlace-nav {
+  color: #f4f4f5;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+}
+
+html[data-newscms-theme="sports_news"] .enlace-nav.activo,
+html[data-newscms-theme="sports_news"] .boton-buscar,
+html[data-newscms-theme="sports_news"] .marcador-categoria {
+  background-color: #d90429;
+  border-color: #d90429;
+  color: #ffffff;
+}
+
+html[data-newscms-theme="sports_news"] .tarjeta-principal {
+  border-top: 5px solid #d90429;
+}
+
+html[data-newscms-theme="sports_news"] .pie-pagina {
+  background-color: #111111;
+  border-top: 4px solid #d90429;
+}

@@ -1,0 +1,27 @@
+newscms_core.admin_parent:
+  title: 'NewsCMS'
+  description: 'Administración del portal informativo NewsCMS UNSM.'
+  route_name: newscms_core.admin_config
+  parent: system.admin_config
+  weight: -5
+
+newscms_core.admin_config:
+  title: 'Configuración del Portal'
+  description: 'Nombre, subtítulo, descripción, pie de página y tema visual por defecto.'
+  route_name: newscms_core.admin_config
+  parent: newscms_core.admin_parent
+  weight: 0
+
+newscms_core.admin_social:
+  title: 'Feed de Redes Sociales'
+  description: 'Gestiona los enlaces oficiales a Facebook, Instagram, X y TikTok.'
+  route_name: newscms_core.admin_social
+  parent: newscms_core.admin_parent
+  weight: 10
+
+newscms_core.admin_newsletter:
+  title: 'Newsletter y Suscriptores'
+  description: 'Consulta suscriptores, redacta y envía boletines informativos.'
+  route_name: newscms_core.admin_newsletter
+  parent: newscms_core.admin_parent
+  weight: 20

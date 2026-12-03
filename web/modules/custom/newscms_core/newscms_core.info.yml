@@ -1,0 +1,14 @@
+name: 'NewsCMS Core'
+type: module
+description: 'Núcleo editorial de NewsCMS UNSM para Drupal 11: portada editorial, archivo histórico, ticker de última hora, nube de etiquetas, gestor de publicidad, feed de redes sociales, newsletter y selector de temas visuales.'
+package: 'NewsCMS'
+core_version_requirement: ^11
+dependencies:
+  - drupal:node
+  - drupal:taxonomy
+  - drupal:block
+  - drupal:comment
+  - drupal:content_moderation
+  - drupal:datetime
+  - drupal:image
+  - drupal:link

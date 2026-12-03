@@ -1,0 +1,25 @@
+{% if items is not empty %}
+<section class="ticker-ultima-hora" aria-label="Última hora">
+  <div class="contenedor ticker-interior">
+    <div class="ticker-cintillo">
+      <span class="ticker-etiqueta">Última hora</span>
+      <div class="ticker-pista">
+        <div class="ticker-elementos">
+          <div class="ticker-grupo">
+            {% for item in items %}
+              <a href="{{ item.url }}" class="ticker-enlace">{{ item.titulo }}</a>
+              <span class="ticker-separador" aria-hidden="true">&#9670;</span>
+            {% endfor %}
+          </div>
+          <div class="ticker-grupo ticker-copia" aria-hidden="true">
+            {% for item in items %}
+              <a href="{{ item.url }}" class="ticker-enlace" tabindex="-1">{{ item.titulo }}</a>
+              <span class="ticker-separador">&#9670;</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,21 @@
+<article{{ attributes.addClass('tarjeta-noticia') }} style="margin-bottom: 1.25rem;">
+  {% if noticia.imagen %}
+    <a href="{{ noticia.url }}" class="marco-imagen-tarjeta">
+      <img src="{{ noticia.imagen }}" alt="{{ noticia.imagen_alt }}" class="imagen-tarjeta-noticia" loading="lazy">
+    </a>
+  {% endif %}
+  <div class="cuerpo-tarjeta">
+    <div class="meta-tarjeta">
+      <a href="{{ noticia.categoria_url }}" class="marcador-categoria">{{ noticia.categoria }}</a>
+      <span class="fecha-tarjeta">{{ noticia.fecha }}</span>
+      <span class="autor-tarjeta">Por {{ noticia.autor }}</span>
+    </div>
+    <h2 class="titulo-tarjeta-noticia" style="font-size: 1.28rem;">
+      <a href="{{ noticia.url }}">{{ label }}</a>
+    </h2>
+    {% if noticia.resumen %}
+      <p class="resumen-tarjeta">{{ noticia.resumen }}</p>
+    {% endif %}
+    <a href="{{ noticia.url }}" class="enlace-leer-mas">Leer noticia completa &rarr;</a>
+  </div>
+</article>

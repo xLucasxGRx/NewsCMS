@@ -1,0 +1,41 @@
+<article{{ attributes.addClass('articulo-detalle') }}>
+  <header class="cabecera-detalle">
+    <div class="meta-tarjeta">
+      {% if noticia.categoria %}
+        <a href="{{ noticia.categoria_url }}" class="marcador-categoria">{{ noticia.categoria }}</a>
+      {% endif %}
+      <span class="fecha-tarjeta">{{ noticia.fecha }}</span>
+      <span class="autor-tarjeta">Por {{ noticia.autor }}</span>
+    </div>
+
+    <h1 class="titulo-detalle">{{ label }}</h1>
+
+    {% if noticia.resumen %}
+      <p class="resumen-detalle">{{ noticia.resumen }}</p>
+    {% endif %}
+  </header>
+
+  {% if noticia.imagen %}
+    <figure class="imagen-detalle">
+      <img src="{{ noticia.imagen }}" alt="{{ noticia.imagen_alt }}">
+    </figure>
+  {% endif %}
+
+  <div class="contenido-articulo">
+    {{ content.body }}
+  </div>
+
+  {% if noticia.etiquetas is not empty %}
+    <div class="etiquetas-mini" style="margin-top: 1.5rem;">
+      {% for tag in noticia.etiquetas %}
+        <a href="/noticias?etiqueta={{ tag.id }}" class="tag-chip">#{{ tag.nombre }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if content.field_comentarios %}
+    <section class="bloque-comentarios-detalle" aria-label="Comentarios">
+      {{ content.field_comentarios }}
+    </section>
+  {% endif %}
+</article>

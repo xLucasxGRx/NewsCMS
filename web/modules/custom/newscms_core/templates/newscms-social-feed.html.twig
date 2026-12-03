@@ -1,0 +1,30 @@
+{% if links is not empty %}
+<section class="feed-social-bloque" aria-label="Redes Sociales Oficiales">
+  <div class="feed-social-encabezado">
+    <div class="feed-social-titulo-grupo">
+      <span class="feed-social-eyebrow">Comunidad UNSM</span>
+      <h2 class="feed-social-titulo">Feed de Redes Sociales</h2>
+    </div>
+    <span class="feed-social-resumen">{{ links|length }} canales oficiales</span>
+  </div>
+  <div class="feed-social-rejilla">
+    {% for item in links %}
+      {% set plat_class = item.plataforma|lower %}
+      <article class="feed-social-tarjeta">
+        <div class="feed-social-cabecera">
+          <span class="feed-social-icono icono-{{ plat_class }}">{{ item.plataforma|slice(0, 1) }}</span>
+          <span class="feed-social-plataforma">{{ item.plataforma }}</span>
+          <span class="feed-social-tipo">Oficial</span>
+        </div>
+        <h3 class="feed-social-nombre">{{ item.titulo }}</h3>
+        {% if item.descripcion %}
+          <p class="feed-social-desc">{{ item.descripcion }}</p>
+        {% endif %}
+        <div class="feed-social-pie">
+          <a href="{{ item.url }}" class="feed-social-enlace" target="_blank" rel="noopener noreferrer">Visitar canal &rarr;</a>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

@@ -1,0 +1,166 @@
+<?php
+
+/**
+ * @file
+ * Hooks and helper functions for NewsCMS Core.
+ */
+
+use Drupal\Core\Mail\MailFormatHelper;
+
+/**
+ * Implements hook_theme().
+ */
+function newscms_core_theme(array $existing, string $type, string $theme, string $path): array {
+  return [
+    'newscms_portada' => [
+      'variables' => [
+        'hero' => NULL,
+        'destacadas' => [],
+        'secciones' => [],
+        'ultimas' => [],
+      ],
+    ],
+    'newscms_noticias' => [
+      'variables' => [
+        'items' => [],
+        'categorias' => [],
+        'etiquetas' => [],
+        'filtro_q' => '',
+        'filtro_categoria' => '',
+        'filtro_etiqueta' => '',
+        'total' => 0,
+      ],
+    ],
+    'newscms_archivo' => [
+      'variables' => [
+        'items' => [],
+        'anios' => [],
+        'meses' => [],
+        'categorias' => [],
+        'filtro_anio' => '',
+        'filtro_mes' => '',
+        'filtro_categoria' => '',
+        'total' => 0,
+      ],
+    ],
+    'newscms_ticker' => [
+      'variables' => [
+        'items' => [],
+      ],
+    ],
+    'newscms_tag_cloud' => [
+      'variables' => [
+        'tags' => [],
+      ],
+    ],
+    'newscms_social_feed' => [
+      'variables' => [
+        'links' => [],
+      ],
+    ],
+    'newscms_ads_banner' => [
+      'variables' => [
+        'ads' => [],
+      ],
+    ],
+    'newscms_theme_switcher' => [
+      'variables' => [
+        'themes' => [],
+        'default_theme' => 'default',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_mail().
+ */
+function newscms_core_mail(string $key, array &$message, array $params): void {
+  if ($key === 'newsletter_bulletin') {
+    $site_name = \Drupal::config('system.site')->get('name') ?: 'NewsCMS';
+    $message['subject'] = $params['subject'] ?? ('Boletín ' . $site_name);
+    $body = $params['body'] ?? '';
+    if (!empty($params['unsubscribe_url'])) {
+      $body .= "\n\n---\nSi deseas cancelar tu suscripción al boletín de {$site_name}, ingresa aquí:\n" . $params['unsubscribe_url'];
+    }
+    $message['body'][] = MailFormatHelper::htmlToText($body);
+  }
+}
+
+/**
+ * Helper: format a Node (noticia) into a structured array for templates.
+ */
+function newscms_core_format_noticia(\Drupal\node\NodeInterface $node): array {
+  $file_url_gen = \Drupal::service('file_url_generator');
+  $image_url = '';
+  $image_alt = $node->label();
+
+  if ($node->hasField('field_imagen') && !$node->get('field_imagen')->isEmpty()) {
+    $file = $node->get('field_imagen')->entity;
+    if ($file) {
+      $image_url = $file_url_gen->generateString($file->getFileUri());
+      $image_alt = $node->get('field_imagen')->alt ?: $node->label();
+    }
+  }
+
+  $categoria_nombre = 'General';
+  $categoria_id = 0;
+  $categoria_url = '/noticias';
+  if ($node->hasField('field_categoria') && !$node->get('field_categoria')->isEmpty()) {
+    $cat = $node->get('field_categoria')->entity;
+    if ($cat) {
+      $categoria_nombre = $cat->label();
+      $categoria_id = (int) $cat->id();
+      $categoria_url = $cat->toUrl()->toString();
+    }
+  }
+
+  $etiquetas = [];
+  if ($node->hasField('field_etiquetas') && !$node->get('field_etiquetas')->isEmpty()) {
+    foreach ($node->get('field_etiquetas')->referencedEntities() as $tag) {
+      $etiquetas[] = [
+        'id' => (int) $tag->id(),
+        'nombre' => $tag->label(),
+        'url' => $tag->toUrl()->toString(),
+      ];
+    }
+  }
+
+  $resumen = '';
+  if ($node->hasField('field_resumen') && !$node->get('field_resumen')->isEmpty()) {
+    $resumen = (string) $node->get('field_resumen')->value;
+  }
+  elseif ($node->hasField('body') && !$node->get('body')->isEmpty()) {
+    $resumen = text_summary(strip_tags((string) $node->get('body')->value), NULL, 180);
+  }
+
+  $timestamp = (int) $node->getCreatedTime();
+  if ($node->hasField('field_fecha_publicacion') && !$node->get('field_fecha_publicacion')->isEmpty()) {
+    $dt = strtotime((string) $node->get('field_fecha_publicacion')->value);
+    if ($dt) {
+      $timestamp = $dt;
+    }
+  }
+
+  $date_formatter = \Drupal::service('date.formatter');
+  $autor = $node->getOwner();
+
+  return [
+    'id' => (int) $node->id(),
+    'titulo' => $node->label(),
+    'url' => $node->toUrl()->toString(),
+    'resumen' => $resumen,
+    'imagen' => $image_url,
+    'imagen_alt' => $image_alt,
+    'categoria' => $categoria_nombre,
+    'categoria_id' => $categoria_id,
+    'categoria_url' => $categoria_url,
+    'etiquetas' => $etiquetas,
+    'autor' => $autor ? $autor->getDisplayName() : 'Redacción NewsCMS',
+    'fecha' => $date_formatter->format($timestamp, 'custom', 'd M Y · H:i'),
+    'fecha_corta' => $date_formatter->format($timestamp, 'custom', 'd/m/Y'),
+    'timestamp' => $timestamp,
+    'es_destacada' => $node->hasField('field_destacada') ? (bool) $node->get('field_destacada')->value : FALSE,
+    'es_ultima_hora' => $node->hasField('field_ultima_hora') ? (bool) $node->get('field_ultima_hora')->value : FALSE,
+  ];
+}

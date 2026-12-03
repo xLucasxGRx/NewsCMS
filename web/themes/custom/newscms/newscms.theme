@@ -1,0 +1,64 @@
+<?php
+
+/**
+ * @file
+ * Theme preprocess hooks for NewsCMS.
+ */
+
+use Drupal\taxonomy\Entity\Term;
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function newscms_preprocess_html(array &$variables): void {
+  $default_theme = \Drupal::config('newscms_core.settings')->get('tema_visual') ?: 'default';
+  $variables['newscms_default_theme'] = $default_theme;
+  $variables['html_attributes']->setAttribute('data-newscms-theme', $default_theme);
+}
+
+/**
+ * Implements hook_preprocess_page().
+ */
+function newscms_preprocess_page(array &$variables): void {
+  $site = \Drupal::config('system.site');
+  $settings = \Drupal::config('newscms_core.settings');
+
+  $variables['site_name'] = $site->get('name') ?: 'NewsCMS';
+  $variables['site_slogan'] = $site->get('slogan') ?: 'Portal Informativo Universitario — UNSM';
+  $variables['site_mail'] = $site->get('mail') ?: 'redaccion@newscms.edu.pe';
+  $variables['footer_text'] = $settings->get('texto_pie_pagina') ?: 'Portal periodístico universitario con flujo editorial, taxonomías, bloques modulares, temas visuales e Inteligencia Artificial.';
+  $variables['newscms_default_theme'] = $settings->get('tema_visual') ?: 'default';
+
+  // Load categories for the navigation bar.
+  $tids = \Drupal::entityQuery('taxonomy_term')
+    ->condition('vid', 'categorias')
+    ->accessCheck(TRUE)
+    ->sort('weight', 'ASC')
+    ->sort('name', 'ASC')
+    ->execute();
+
+  $categories = [];
+  if ($tids) {
+    foreach (Term::loadMultiple($tids) as $term) {
+      $categories[] = [
+        'id' => (int) $term->id(),
+        'nombre' => $term->label(),
+        'url' => $term->toUrl()->toString(),
+      ];
+    }
+  }
+  $variables['nav_categories'] = $categories;
+  $variables['current_path'] = \Drupal::service('path.current')->getPath();
+  $variables['is_logged_in'] = \Drupal::currentUser()->isAuthenticated();
+  $variables['current_user_name'] = \Drupal::currentUser()->getDisplayName();
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function newscms_preprocess_node(array &$variables): void {
+  $node = $variables['node'] ?? NULL;
+  if ($node && $node->bundle() === 'noticia' && function_exists('newscms_core_format_noticia')) {
+    $variables['noticia'] = newscms_core_format_noticia($node);
+  }
+}

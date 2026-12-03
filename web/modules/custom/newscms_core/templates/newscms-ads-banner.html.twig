@@ -1,0 +1,30 @@
+{% if ads is not empty %}
+<section class="publicidad-bloque" aria-label="Anuncios Institucionales">
+  <div class="publicidad-cabecera">
+    <span class="publicidad-etiqueta">Publicidad Institucional</span>
+    <span class="publicidad-nota-editorial">Espacio patrocinado UNSM</span>
+  </div>
+  <div class="publicidad-rejilla">
+    {% for ad in ads %}
+      <article class="publicidad-tarjeta {{ ad.imagen ? '' : 'publicidad-tarjeta--textual' }}">
+        <a href="{{ ad.enlace }}" class="publicidad-enlace" target="_blank" rel="noopener noreferrer">
+          {% if ad.imagen %}
+            <div class="publicidad-marco-imagen">
+              <img src="{{ ad.imagen }}" alt="{{ ad.titulo }}" class="publicidad-imagen" loading="lazy">
+            </div>
+          {% endif %}
+          <div class="publicidad-cuerpo">
+            <div>
+              <h3 class="publicidad-titulo">{{ ad.titulo }}</h3>
+              {% if ad.descripcion %}
+                <p class="publicidad-desc">{{ ad.descripcion }}</p>
+              {% endif %}
+            </div>
+            <span class="publicidad-cta">Más información &rarr;</span>
+          </div>
+        </a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}

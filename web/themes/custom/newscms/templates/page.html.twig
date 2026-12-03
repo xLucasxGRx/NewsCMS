@@ -1,0 +1,121 @@
+<div class="newscms-wrapper">
+  {# Barra superior: fecha actual + selector de tema visual #}
+  <div class="barra-superior">
+    <div class="contenedor barra-superior-contenido">
+      <span id="fecha-actual" class="fecha-actual">Portal Informativo UNSM</span>
+      <div class="barra-acciones">
+        {{ page.top_bar }}
+      </div>
+    </div>
+  </div>
+
+  {# Cabecera editorial #}
+  <header class="encabezado" role="banner">
+    <div class="contenedor encabezado-superior">
+      <div class="marca">
+        <a href="{{ path('<front>') }}" class="logotipo">News<span>CMS</span></a>
+        <p class="lema">{{ site_slogan }}</p>
+      </div>
+
+      <form action="/noticias" method="get" class="buscador" role="search" aria-label="Buscar noticias">
+        <input type="search" name="q" class="campo-busqueda" placeholder="Buscar noticias..." aria-label="Buscar noticias">
+        <button type="submit" class="boton-buscar">Buscar</button>
+      </form>
+
+      <div class="acciones-usuario">
+        {% if is_logged_in %}
+          <a href="/admin/content" class="boton-login">Panel Editorial ({{ current_user_name }})</a>
+        {% else %}
+          <a href="/user/login" class="boton-login">Acceso Editorial</a>
+        {% endif %}
+        <button type="button" id="boton-menu" class="boton-menu" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menú">
+          <span class="linea-menu"></span>
+          <span class="linea-menu"></span>
+          <span class="linea-menu"></span>
+        </button>
+      </div>
+    </div>
+
+    {# Menú principal de categorías #}
+    <nav id="menu-principal" class="navegacion" aria-label="Categorías de noticias">
+      <div class="contenedor">
+        <ul class="lista-navegacion">
+          <li><a href="{{ path('<front>') }}" class="enlace-nav {{ is_front ? 'activo' : '' }}">Inicio</a></li>
+          {% for cat in nav_categories %}
+            <li>
+              <a href="{{ cat.url }}" class="enlace-nav {{ current_path == cat.url ? 'activo' : '' }}">{{ cat.nombre }}</a>
+            </li>
+          {% endfor %}
+          <li><a href="/noticias" class="enlace-nav {{ current_path == '/noticias' ? 'activo' : '' }}">Todas</a></li>
+          <li><a href="/archivo" class="enlace-nav {{ current_path == '/archivo' ? 'activo' : '' }}">Archivo</a></li>
+        </ul>
+      </div>
+    </nav>
+  </header>
+
+  {# Zona superior de bloques (Ticker de Última Hora) #}
+  {% if page.breaking_news %}
+    <div class="zona-complementos-superior">
+      {{ page.breaking_news }}
+    </div>
+  {% endif %}
+
+  {# Contenido principal + Columna lateral de complementos #}
+  <main id="main-content" class="contenedor contenido-principal" role="main">
+    {% if page.highlighted %}
+      <div class="mensajes-sistema">
+        {{ page.highlighted }}
+      </div>
+    {% endif %}
+
+    {% if page.sidebar %}
+      <div class="layout-con-sidebar">
+        <div class="area-contenido">
+          {{ page.content }}
+        </div>
+        <aside class="sidebar-complementos" aria-label="Complementos del portal">
+          {{ page.sidebar }}
+        </aside>
+      </div>
+    {% else %}
+      <div class="layout-sin-sidebar">
+        {{ page.content }}
+      </div>
+    {% endif %}
+
+    {% if page.footer_widgets %}
+      <div class="zona-complementos-inferior">
+        {{ page.footer_widgets }}
+      </div>
+    {% endif %}
+  </main>
+
+  {# Pie de página institucional #}
+  <footer class="pie-pagina" role="contentinfo">
+    <div class="contenedor">
+      <div class="pie-contenido">
+        <div>
+          <div class="logotipo-pie">News<span>CMS</span></div>
+          <p class="texto-pie">{{ footer_text }}</p>
+        </div>
+        <div class="pie-enlaces">
+          <strong>Secciones</strong>
+          <a href="{{ path('<front>') }}">Portada</a>
+          <a href="/noticias">Todas las noticias</a>
+          <a href="/archivo">Archivo histórico</a>
+          <a href="/rss.xml">Canal RSS</a>
+        </div>
+        <div class="pie-enlaces">
+          <strong>Editorial &amp; IA</strong>
+          <a href="/user/login">Acceso editorial</a>
+          <a href="/admin/config/ai">Configuración Drupal AI</a>
+          <a href="mailto:{{ site_mail }}">{{ site_mail }}</a>
+        </div>
+      </div>
+      <div class="pie-creditos">
+        <span>&copy; {{ "now"|date("Y") }} {{ site_name }} — Universidad Nacional de San Martín (UNSM)</span>
+        <span>Desarrollado sobre Drupal 11 + Drupal AI (Google Gemini)</span>
+      </div>
+    </div>
+  </footer>
+</div>

@@ -1,0 +1,143 @@
+<div class="portada-editorial">
+  <div class="rejilla-portada rejilla-editorial-portada">
+    {# Columna editorial principal (68% en escritorio) #}
+    <div class="columna-editorial-portada">
+
+      {# Sección: Noticia Principal #}
+      <section class="bloque-noticia-principal" aria-labelledby="titulo-principal">
+        <div class="cabecera-bloque">
+          <span class="etiqueta-bloque">Portada</span>
+          <h1 id="titulo-principal" class="titulo-seccion">Noticia Principal</h1>
+        </div>
+
+        {% if hero %}
+          <article class="tarjeta-noticia tarjeta-principal">
+            {% if hero.imagen %}
+              <a href="{{ hero.url }}" class="marco-imagen-principal">
+                <img src="{{ hero.imagen }}" alt="{{ hero.imagen_alt }}" class="imagen-principal-noticia" loading="eager">
+              </a>
+            {% endif %}
+            <div class="cuerpo-tarjeta">
+              <div class="meta-tarjeta">
+                <a href="{{ hero.categoria_url }}" class="marcador-categoria">{{ hero.categoria }}</a>
+                <span class="fecha-tarjeta">{{ hero.fecha }}</span>
+                <span class="autor-tarjeta">Por {{ hero.autor }}</span>
+              </div>
+              <h2 class="titulo-principal-noticia">
+                <a href="{{ hero.url }}">{{ hero.titulo }}</a>
+              </h2>
+              {% if hero.resumen %}
+                <p class="resumen-tarjeta">{{ hero.resumen }}</p>
+              {% endif %}
+              <a href="{{ hero.url }}" class="enlace-leer-mas">Leer noticia completa &rarr;</a>
+            </div>
+          </article>
+        {% else %}
+          <article class="estado-vacio">
+            <h2>Aún no hay noticias publicadas</h2>
+            <p>Publica una noticia desde el panel editorial para mostrarla aquí.</p>
+          </article>
+        {% endif %}
+      </section>
+
+      {# Sección: Noticias Destacadas #}
+      {% if destacadas is not empty %}
+        <section class="bloque-destacadas" aria-labelledby="titulo-destacadas">
+          <div class="cabecera-bloque">
+            <span class="etiqueta-bloque">Selección editorial</span>
+            <h2 id="titulo-destacadas" class="titulo-seccion">Noticias Destacadas</h2>
+          </div>
+
+          <div class="rejilla-destacadas">
+            {% for item in destacadas %}
+              <article class="tarjeta-noticia">
+                {% if item.imagen %}
+                  <a href="{{ item.url }}" class="marco-imagen-tarjeta">
+                    <img src="{{ item.imagen }}" alt="{{ item.imagen_alt }}" class="imagen-tarjeta-noticia" loading="lazy">
+                  </a>
+                {% endif %}
+                <div class="cuerpo-tarjeta">
+                  <div class="meta-tarjeta">
+                    <a href="{{ item.categoria_url }}" class="marcador-categoria">{{ item.categoria }}</a>
+                    <span class="fecha-tarjeta">{{ item.fecha_corta }}</span>
+                  </div>
+                  <h3 class="titulo-tarjeta-noticia">
+                    <a href="{{ item.url }}">{{ item.titulo }}</a>
+                  </h3>
+                  {% if item.resumen %}
+                    <p class="resumen-tarjeta resumen-corto">{{ item.resumen }}</p>
+                  {% endif %}
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {# Sección: Secciones por Categorías #}
+      {% if secciones is not empty %}
+        <section id="secciones" class="bloque-secciones" aria-labelledby="titulo-secciones">
+          <div class="cabecera-bloque">
+            <span class="etiqueta-bloque">Explorar</span>
+            <h2 id="titulo-secciones" class="titulo-seccion">Secciones por Categorías</h2>
+          </div>
+
+          <div class="rejilla-secciones">
+            {% for sec in secciones %}
+              <article class="tarjeta-seccion">
+                <div class="tarjeta-seccion-cabecera">
+                  <h3><a href="{{ sec.url }}">{{ sec.nombre }}</a></h3>
+                  <a href="{{ sec.url }}" class="ver-todo-seccion">Ver más &rarr;</a>
+                </div>
+                {% if sec.noticias is not empty %}
+                  <ul class="lista-noticias-seccion">
+                    {% for n in sec.noticias %}
+                      <li>
+                        <a href="{{ n.url }}" class="enlace-categoria-noticia">{{ n.titulo }}</a>
+                        <span class="fecha-mini">{{ n.fecha_corta }}</span>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% else %}
+                  <p class="estado-tarjeta">Sin publicaciones disponibles en esta categoría.</p>
+                {% endif %}
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+    </div>
+
+    {# Columna secundaria: Últimas Noticias #}
+    <div class="columna-auxiliar-portada">
+      <aside class="bloque-ultimas-noticias" aria-labelledby="titulo-ultimas">
+        <div class="cabecera-bloque">
+          <span class="etiqueta-bloque">Cronológico</span>
+          <h2 id="titulo-ultimas" class="titulo-seccion">Últimas Noticias</h2>
+        </div>
+
+        {% if ultimas is not empty %}
+          <div class="lista-ultimas-publicas">
+            {% for item in ultimas %}
+              <article class="item-ultima-noticia">
+                <div class="meta-tarjeta">
+                  <a href="{{ item.categoria_url }}" class="marcador-categoria">{{ item.categoria }}</a>
+                  <span class="fecha-tarjeta">{{ item.fecha_corta }}</span>
+                </div>
+                <h3><a href="{{ item.url }}">{{ item.titulo }}</a></h3>
+              </article>
+            {% endfor %}
+          </div>
+          <div class="pie-ultimas">
+            <a href="/noticias" class="enlace-leer-mas">Ver todas las noticias &rarr;</a>
+          </div>
+        {% else %}
+          <div class="estado-vacio">
+            <p>Sin noticias recientes.</p>
+          </div>
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</div>

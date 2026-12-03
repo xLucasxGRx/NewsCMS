@@ -1,0 +1,55 @@
+newscms_core.portada:
+  path: '/portada'
+  defaults:
+    _controller: '\Drupal\newscms_core\Controller\NewsPortalController::portada'
+    _title: 'Portada'
+  requirements:
+    _permission: 'access content'
+
+newscms_core.noticias:
+  path: '/noticias'
+  defaults:
+    _controller: '\Drupal\newscms_core\Controller\NewsPortalController::noticias'
+    _title: 'Todas las Noticias'
+  requirements:
+    _permission: 'access content'
+
+newscms_core.archivo:
+  path: '/archivo'
+  defaults:
+    _controller: '\Drupal\newscms_core\Controller\NewsPortalController::archivo'
+    _title: 'Archivo Histórico'
+  requirements:
+    _permission: 'access content'
+
+newscms_core.newsletter_unsubscribe:
+  path: '/newsletter/baja/{token}'
+  defaults:
+    _controller: '\Drupal\newscms_core\Controller\NewsPortalController::unsubscribe'
+    _title: 'Cancelar suscripción al boletín'
+  requirements:
+    _permission: 'access content'
+
+newscms_core.admin_config:
+  path: '/admin/config/newscms'
+  defaults:
+    _form: '\Drupal\newscms_core\Form\PortalSettingsForm'
+    _title: 'Configuración de NewsCMS'
+  requirements:
+    _permission: 'administer newscms'
+
+newscms_core.admin_social:
+  path: '/admin/config/newscms/redes-sociales'
+  defaults:
+    _form: '\Drupal\newscms_core\Form\SocialLinksForm'
+    _title: 'Redes Sociales — NewsCMS'
+  requirements:
+    _permission: 'administer newscms'
+
+newscms_core.admin_newsletter:
+  path: '/admin/config/newscms/newsletter'
+  defaults:
+    _form: '\Drupal\newscms_core\Form\NewsletterAdminForm'
+    _title: 'Boletines y Newsletter — NewsCMS'
+  requirements:
+    _permission: 'administer newscms'

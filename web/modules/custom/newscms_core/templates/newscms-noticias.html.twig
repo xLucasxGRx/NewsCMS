@@ -1,0 +1,73 @@
+<div class="pagina-catalogo-noticias">
+  <div class="cabecera-bloque">
+    <span class="etiqueta-bloque">Hemeroteca &amp; Búsqueda</span>
+    <h1 class="titulo-seccion">Todas las Noticias ({{ total }})</h1>
+  </div>
+
+  <form method="get" action="/noticias" class="barra-filtros-archivo">
+    <div class="grupo-filtro-archivo">
+      <label for="filtro-q">Buscar</label>
+      <input type="search" id="filtro-q" name="q" value="{{ filtro_q }}" placeholder="Palabra clave..." class="campo-busqueda">
+    </div>
+    <div class="grupo-filtro-archivo">
+      <label for="filtro-cat">Categoría</label>
+      <select id="filtro-cat" name="categoria" class="selector-categoria">
+        <option value="">Todas las categorías</option>
+        {% for id, nombre in categorias %}
+          <option value="{{ id }}" {{ filtro_categoria == id ? 'selected' : '' }}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grupo-filtro-archivo">
+      <label for="filtro-tag">Etiqueta</label>
+      <select id="filtro-tag" name="etiqueta" class="selector-categoria">
+        <option value="">Todas las etiquetas</option>
+        {% for id, nombre in etiquetas %}
+          <option value="{{ id }}" {{ filtro_etiqueta == id ? 'selected' : '' }}>{{ nombre }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="grupo-filtro-archivo grupo-filtro-acciones">
+      <button type="submit" class="boton-buscar">Filtrar</button>
+      <a href="/noticias" class="boton-login">Limpiar</a>
+    </div>
+  </form>
+
+  {% if items is not empty %}
+    <div class="rejilla-destacadas rejilla-catalogo">
+      {% for item in items %}
+        <article class="tarjeta-noticia">
+          {% if item.imagen %}
+            <a href="{{ item.url }}" class="marco-imagen-tarjeta">
+              <img src="{{ item.imagen }}" alt="{{ item.imagen_alt }}" class="imagen-tarjeta-noticia" loading="lazy">
+            </a>
+          {% endif %}
+          <div class="cuerpo-tarjeta">
+            <div class="meta-tarjeta">
+              <a href="{{ item.categoria_url }}" class="marcador-categoria">{{ item.categoria }}</a>
+              <span class="fecha-tarjeta">{{ item.fecha_corta }}</span>
+            </div>
+            <h2 class="titulo-tarjeta-noticia">
+              <a href="{{ item.url }}">{{ item.titulo }}</a>
+            </h2>
+            {% if item.resumen %}
+              <p class="resumen-tarjeta resumen-corto">{{ item.resumen }}</p>
+            {% endif %}
+            {% if item.etiquetas is not empty %}
+              <div class="etiquetas-mini">
+                {% for tag in item.etiquetas %}
+                  <a href="/noticias?etiqueta={{ tag.id }}" class="tag-chip">#{{ tag.nombre }}</a>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="estado-vacio">
+      <h2>No se encontraron noticias</h2>
+      <p>Prueba cambiando los criterios de búsqueda o limpiando los filtros.</p>
+    </div>
+  {% endif %}
+</div>

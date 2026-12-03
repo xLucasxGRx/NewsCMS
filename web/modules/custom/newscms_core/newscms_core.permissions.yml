@@ -1,0 +1,4 @@
+administer newscms:
+  title: 'Administrar NewsCMS'
+  description: 'Permite configurar el portal NewsCMS, las redes sociales, los temas visuales y el envío de boletines.'
+  restrict access: true
