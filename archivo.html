@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Archivo de Noticias — NewsCMS</title>
-    <link rel="stylesheet" href="css/estilos.css">
+    <link rel="stylesheet" href="css/estilos.css?v=20261203e">
     <script src="js/cargador_temas.js?v=20261203a"></script>
 </head>
 <body>
@@ -20,18 +20,44 @@
                 <a href="index.html" class="logotipo">News<span>CMS</span></a>
                 <p class="lema">Portal informativo universitario</p>
             </div>
+
+            <form id="formulario-busqueda" class="buscador" role="search" aria-label="Buscar noticias">
+                <input
+                    type="search"
+                    id="campo-busqueda"
+                    class="campo-busqueda"
+                    placeholder="Buscar noticias..."
+                    aria-label="Buscar noticias"
+                >
+                <button type="submit" class="boton-buscar">Buscar</button>
+            </form>
+
+            <button
+                type="button"
+                id="boton-menu"
+                class="boton-menu"
+                aria-expanded="false"
+                aria-controls="menu-principal"
+                aria-label="Abrir menú de categorías"
+            >
+                <span class="linea-menu"></span>
+                <span class="linea-menu"></span>
+                <span class="linea-menu"></span>
+            </button>
         </div>
 
-        <nav class="navegacion" aria-label="Navegación principal">
+        <nav id="menu-principal" class="navegacion" aria-label="Categorías de noticias">
             <div class="contenedor">
                 <ul class="lista-navegacion">
-                    <li><a href="index.html" class="enlace-nav">Portada</a></li>
+                    <li><a href="index.html" class="enlace-nav">Inicio</a></li>
                     <li><a href="noticias.html" class="enlace-nav">Todas las noticias</a></li>
                     <li><a href="archivo.html" class="enlace-nav activo">Archivo</a></li>
                 </ul>
             </div>
         </nav>
     </header>
+
+    <div id="zona-portada-superior" data-zona="portada_superior" class="zona-complementos"></div>
 
     <main class="contenedor contenido-principal">
         <section aria-labelledby="titulo-archivo">
@@ -119,6 +145,8 @@
     </footer>
 
     <script src="js/archivo.js?v=20261120c"></script>
+    <script src="js/nav_publica.js?v=20261203a"></script>
     <script src="js/configuracion_portal.js?v=20261202h"></script>
+    <script type="module" src="js/cargador_complementos.js"></script>
 </body>
 </html>
