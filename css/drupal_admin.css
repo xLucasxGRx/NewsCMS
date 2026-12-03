@@ -71,7 +71,7 @@ body.admin-drupal .barra-lateral.drupal-sidebar {
     position: sticky;
     top: 0;
     height: 100vh;
-    overflow-y: auto;
+    overflow: hidden;
     z-index: 40;
 }
 
@@ -83,6 +83,7 @@ body.admin-drupal .marca-admin.drupal-marca {
     align-items: flex-start;
     gap: 0.55rem;
     background-color: var(--drupal-superficie);
+    flex-shrink: 0;
 }
 
 body.admin-drupal .drupal-marca-identidad {
@@ -149,7 +150,11 @@ body.admin-drupal .marca-admin .rol-usuario {
 /* Navegación agrupada en sidebar */
 body.admin-drupal .menu-lateral.drupal-menu {
     padding: 0.85rem 0.75rem 1rem;
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
 }
 
 body.admin-drupal .lista-modulos.drupal-nav-lista {
@@ -269,6 +274,7 @@ body.admin-drupal .pie-sidebar.drupal-pie-sidebar {
     flex-direction: column;
     gap: 0.4rem;
     background-color: #fafbfd;
+    flex-shrink: 0;
 }
 
 body.admin-drupal .drupal-pie-enlace {

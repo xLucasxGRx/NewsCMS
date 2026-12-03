@@ -6,6 +6,10 @@
 
 (function (global) {
     const SVG_NS = "http://www.w3.org/2000/svg";
+    const CLAVE_SCROLL_SIDEBAR = "newscms_admin_sidebar_scroll";
+    const CLAVE_GRUPOS_SIDEBAR = "newscms_admin_sidebar_grupos";
+    let scrollSidebarRestaurado = false;
+    let observadorContenedorSidebar = null;
 
     const ICONOS = {
         dashboard: [
@@ -144,6 +148,7 @@
             marca.appendChild(rolSidebar);
 
             const nav = document.createElement("nav");
+            nav.id = "menu-lateral-admin";
             nav.className = "menu-lateral drupal-menu";
             nav.setAttribute("aria-label", "Módulos disponibles");
             const ul = document.createElement("ul");
@@ -232,6 +237,134 @@
             cabecera.appendChild(izq);
             cabecera.appendChild(der);
         }
+    }
+
+    function obtenerContenedorScrollSidebar() {
+        return document.getElementById("menu-lateral-admin")
+            || document.querySelector("#barra-lateral .menu-lateral.drupal-menu");
+    }
+
+    function leerScrollSidebarGuardado() {
+        try {
+            const raw = sessionStorage.getItem(CLAVE_SCROLL_SIDEBAR);
+            if (raw === null) return null;
+            const num = Number(raw);
+            return Number.isFinite(num) && num >= 0 ? num : null;
+        } catch {
+            return null;
+        }
+    }
+
+    function guardarScrollSidebar(forzar) {
+        const nav = obtenerContenedorScrollSidebar();
+        const contenedor = document.getElementById("contenedor-admin");
+        if (!nav || (contenedor && contenedor.hidden)) {
+            return;
+        }
+        if (!forzar && !scrollSidebarRestaurado) {
+            return;
+        }
+        try {
+            sessionStorage.setItem(CLAVE_SCROLL_SIDEBAR, String(Math.round(nav.scrollTop)));
+        } catch {
+            // Ignorar si sessionStorage no está disponible
+        }
+    }
+
+    function leerGruposExpandidosSidebar() {
+        try {
+            const raw = sessionStorage.getItem(CLAVE_GRUPOS_SIDEBAR);
+            const arr = raw ? JSON.parse(raw) : [];
+            return new Set(Array.isArray(arr) ? arr.filter((x) => typeof x === "string") : []);
+        } catch {
+            return new Set();
+        }
+    }
+
+    function guardarGruposExpandidosSidebar(gruposSet) {
+        try {
+            sessionStorage.setItem(CLAVE_GRUPOS_SIDEBAR, JSON.stringify(Array.from(gruposSet)));
+        } catch {
+            // Ignorar si sessionStorage no está disponible
+        }
+    }
+
+    function vincularPersistenciaScrollSidebar() {
+        const nav = obtenerContenedorScrollSidebar();
+        const barra = document.getElementById("barra-lateral");
+        if (!nav || nav.dataset.scrollPersistBound === "1") {
+            return;
+        }
+        nav.dataset.scrollPersistBound = "1";
+
+        nav.addEventListener("scroll", () => {
+            guardarScrollSidebar(false);
+        }, { passive: true });
+
+        if (barra) {
+            barra.addEventListener("click", (ev) => {
+                const enlace = ev.target && ev.target.closest ? ev.target.closest("a[href]") : null;
+                if (enlace) {
+                    guardarScrollSidebar(true);
+                }
+            }, true);
+        }
+
+        window.addEventListener("pagehide", () => guardarScrollSidebar(false));
+        window.addEventListener("beforeunload", () => guardarScrollSidebar(false));
+    }
+
+    function restaurarScrollSidebar() {
+        const nav = obtenerContenedorScrollSidebar();
+        if (!nav) {
+            return;
+        }
+
+        const valorGuardado = leerScrollSidebarGuardado();
+        const contenedor = document.getElementById("contenedor-admin");
+
+        const aplicarPosicion = () => {
+            if (valorGuardado !== null) {
+                const aplicarAhora = () => {
+                    const maxScroll = Math.max(0, nav.scrollHeight - nav.clientHeight);
+                    nav.scrollTop = Math.min(valorGuardado, maxScroll);
+                };
+                aplicarAhora();
+                requestAnimationFrame(() => {
+                    aplicarAhora();
+                    requestAnimationFrame(() => {
+                        aplicarAhora();
+                        scrollSidebarRestaurado = true;
+                    });
+                });
+            } else {
+                scrollSidebarRestaurado = true;
+            }
+        };
+
+        if (observadorContenedorSidebar) {
+            observadorContenedorSidebar.disconnect();
+            observadorContenedorSidebar = null;
+        }
+
+        if (!contenedor || !contenedor.hidden) {
+            aplicarPosicion();
+            return;
+        }
+
+        observadorContenedorSidebar = new MutationObserver(() => {
+            if (!contenedor.hidden) {
+                if (observadorContenedorSidebar) {
+                    observadorContenedorSidebar.disconnect();
+                    observadorContenedorSidebar = null;
+                }
+                aplicarPosicion();
+            }
+        });
+        observadorContenedorSidebar.observe(contenedor, {
+            attributes: true,
+            attributeFilter: ["hidden"]
+        });
     }
 
     function urlAdminFresca(href) {
@@ -413,6 +546,13 @@
             }
         ];
 
+        const gruposExpandidos = leerGruposExpandidosSidebar();
+        const itemActivoObj = items.find((it) => it.clave === activoClave);
+        if (itemActivoObj && itemActivoObj.hijos.length > 0) {
+            gruposExpandidos.add(activoClave);
+            guardarGruposExpandidosSidebar(gruposExpandidos);
+        }
+
         lista.textContent = "";
         let seccionActual = "";
 
@@ -454,14 +594,19 @@
             a.appendChild(spanTxt);
             li.appendChild(a);
 
-            if (item.hijos.length > 0 && item.clave === activoClave) {
+            const estaExpandido = item.hijos.length > 0
+                && (item.clave === activoClave || gruposExpandidos.has(item.clave));
+
+            if (estaExpandido) {
+                li.dataset.grupoExpandido = "1";
                 const subUl = document.createElement("ul");
                 subUl.className = "drupal-sublista";
                 item.hijos.forEach((hijo) => {
                     const subLi = document.createElement("li");
                     const subA = document.createElement("a");
                     subA.href = urlAdminFresca(hijo.href);
-                    subA.className = hijo.href === subActivoHref ? "drupal-sublink activo" : "drupal-sublink";
+                    const subActivo = item.clave === activoClave && hijo.href === subActivoHref;
+                    subA.className = subActivo ? "drupal-sublink activo" : "drupal-sublink";
                     subA.textContent = hijo.texto;
                     subLi.appendChild(subA);
                     subUl.appendChild(subLi);
@@ -471,6 +616,9 @@
 
             lista.appendChild(li);
         });
+
+        vincularPersistenciaScrollSidebar();
+        restaurarScrollSidebar();
     }
 
     /**
