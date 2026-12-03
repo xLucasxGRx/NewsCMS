@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Configuración — NewsCMS</title>
-    <link rel="stylesheet" href="../css/admin.css?v=20261202g">
+    <link rel="stylesheet" href="../css/admin.css?v=20261203d">
     <link rel="stylesheet" href="../css/drupal_admin.css?v=20261202g">
 </head>
 <body class="admin-drupal">
@@ -280,21 +280,27 @@
                                         <tr>
                                             <th class="col-permiso-matriz">Permiso</th>
                                             <th class="col-rol-matriz col-rol-fija-head">
-                                                <span class="cabecera-rol-nombre cabecera-rol-admin">
-                                                    <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
-                                                        <path d="M11.5 7V5a3.5 3.5 0 1 0-7 0v2H3.5A1.5 1.5 0 0 0 2 8.5v5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 12.5 7h-1Zm-5.5-2a2 2 0 1 1 4 0v2H6V5Z"/>
-                                                    </svg>
-                                                    <span>Administrador</span>
-                                                </span>
-                                                <span class="cabecera-rol-estado cabecera-rol-estado-fijo">Solo lectura</span>
+                                                <div class="cabecera-rol-stack">
+                                                    <span class="cabecera-rol-nombre cabecera-rol-admin">
+                                                        <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+                                                            <path d="M11.5 7V5a3.5 3.5 0 1 0-7 0v2H3.5A1.5 1.5 0 0 0 2 8.5v5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 12.5 7h-1Zm-5.5-2a2 2 0 1 1 4 0v2H6V5Z"/>
+                                                        </svg>
+                                                        <span>Administrador</span>
+                                                    </span>
+                                                    <span class="cabecera-rol-estado cabecera-rol-estado-fijo">Solo lectura</span>
+                                                </div>
                                             </th>
                                             <th class="col-rol-matriz">
-                                                <span class="cabecera-rol-nombre">Editor</span>
-                                                <span class="cabecera-rol-estado cabecera-rol-estado-editable">Editable</span>
+                                                <div class="cabecera-rol-stack">
+                                                    <span class="cabecera-rol-nombre">Editor</span>
+                                                    <span class="cabecera-rol-estado cabecera-rol-estado-editable">Editable</span>
+                                                </div>
                                             </th>
                                             <th class="col-rol-matriz">
-                                                <span class="cabecera-rol-nombre">Redactor</span>
-                                                <span class="cabecera-rol-estado cabecera-rol-estado-editable">Editable</span>
+                                                <div class="cabecera-rol-stack">
+                                                    <span class="cabecera-rol-nombre">Redactor</span>
+                                                    <span class="cabecera-rol-estado cabecera-rol-estado-editable">Editable</span>
+                                                </div>
                                             </th>
                                         </tr>
                                     </thead>
