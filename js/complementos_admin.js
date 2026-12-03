@@ -164,6 +164,8 @@ async function cargarComplementosInstalados() {
 
             const rutaConfig = rutasConfig[item.identificador];
             const puedeConfigurar = permisosComplementos.configurar_complementos !== false;
+            const esPredeterminado = Number(item.es_predeterminado) === 1;
+
             if (rutaConfig && puedeConfigurar) {
                 const enlaceConfig = document.createElement("a");
                 enlaceConfig.href = rutaConfig;
@@ -173,6 +175,16 @@ async function cargarComplementosInstalados() {
                 lblConfig.textContent = "Configurar";
                 enlaceConfig.appendChild(lblConfig);
                 acciones.appendChild(enlaceConfig);
+            } else if (!esPredeterminado && puedeConfigurar) {
+                const btnConfigPers = document.createElement("button");
+                btnConfigPers.type = "button";
+                btnConfigPers.className = "enlace-accion enlace-ver boton-extension boton-config-extension";
+                btnConfigPers.appendChild(crearIconoComplementoAccion("config"));
+                const lblConfig = document.createElement("span");
+                lblConfig.textContent = "Configurar";
+                btnConfigPers.appendChild(lblConfig);
+                btnConfigPers.addEventListener("click", () => configurarComplementoPersonalizado(item));
+                acciones.appendChild(btnConfigPers);
             }
 
             const botonEstado = document.createElement("button");
@@ -189,6 +201,17 @@ async function cargarComplementosInstalados() {
             });
 
             acciones.appendChild(botonEstado);
+
+            if (!esPredeterminado) {
+                const botonEliminar = document.createElement("button");
+                botonEliminar.type = "button";
+                botonEliminar.className = "enlace-accion boton-extension boton-eliminar-extension";
+                botonEliminar.style.cssText = "color:#b91c1c;border:1px solid #fecaca;background:#fef2f2;";
+                botonEliminar.textContent = "Eliminar";
+                botonEliminar.addEventListener("click", () => eliminarComplemento(item));
+                acciones.appendChild(botonEliminar);
+            }
+
             pie.appendChild(acciones);
 
             tarjeta.appendChild(cabecera);
@@ -377,6 +400,93 @@ function crearIconoComplementoAccion(tipo) {
     }
 
     return svg;
+}
+
+async function eliminarComplemento(item) {
+    if (Number(item.activo) === 1) {
+        mostrarMensajeComplemento("Desactiva el complemento antes de eliminarlo.", true);
+        return;
+    }
+
+    const confirmado = window.confirm(
+        `¿Seguro que deseas eliminar permanentemente el complemento «${item.nombre}»? Esta acción eliminará sus archivos y registro.`
+    );
+    if (!confirmado) {
+        return;
+    }
+
+    const form = new FormData();
+    form.append("csrf_token", csrfTokenComplementos);
+    form.append("accion", "eliminar");
+    form.append("id", String(item.id));
+
+    try {
+        const respuesta = await fetch("../php/complementos.php", {
+            method: "POST",
+            body: form,
+            credentials: "same-origin"
+        });
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok && resultado.ok) {
+            mostrarMensajeComplemento(resultado.mensaje || "Complemento eliminado.", false);
+            await cargarComplementosAdmin();
+            return;
+        }
+        mostrarMensajeComplemento(resultado.mensaje || "No se pudo eliminar el complemento.", true);
+    } catch {
+        mostrarMensajeComplemento("Error de conexión al eliminar el complemento.", true);
+    }
+}
+
+async function configurarComplementoPersonalizado(item) {
+    let actual = { titulo: "Aviso institucional", mensaje: "" };
+    try {
+        const r = await fetch(`../php/complementos.php?modo=config_publica&identificador=${encodeURIComponent(item.identificador)}`, {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+        const d = await r.json();
+        if (d && d.ok && d.config) {
+            actual = {
+                titulo: d.config.titulo || actual.titulo,
+                mensaje: d.config.mensaje || ""
+            };
+        }
+    } catch {
+        // Usar valores por defecto
+    }
+
+    const nuevoTitulo = window.prompt(`Título del aviso para «${item.nombre}»:`, actual.titulo);
+    if (nuevoTitulo === null) return;
+    const nuevoMensaje = window.prompt(
+        `Mensaje informativo para mostrar en la portada (${item.nombre}):`,
+        actual.mensaje || "Comunicado oficial de NewsCMS: consulta las últimas novedades institucionales."
+    );
+    if (nuevoMensaje === null) return;
+
+    const form = new FormData();
+    form.append("csrf_token", csrfTokenComplementos);
+    form.append("accion", "guardar_config");
+    form.append("identificador", item.identificador);
+    form.append("titulo", nuevoTitulo.trim());
+    form.append("mensaje", nuevoMensaje.trim());
+
+    try {
+        const respuesta = await fetch("../php/complementos.php", {
+            method: "POST",
+            body: form,
+            credentials: "same-origin"
+        });
+        const resultado = await respuesta.json();
+        if (respuesta.ok && resultado.ok) {
+            mostrarMensajeComplemento(resultado.mensaje || "Configuración guardada.", false);
+        } else {
+            mostrarMensajeComplemento(resultado.mensaje || "No se pudo guardar la configuración.", true);
+        }
+    } catch {
+        mostrarMensajeComplemento("Error de conexión al guardar la configuración.", true);
+    }
 }
 
 window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};

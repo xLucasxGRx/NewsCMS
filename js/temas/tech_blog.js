@@ -147,10 +147,10 @@
 
     function observarYConstruirTocArticulo() {
         const intentar = () => {
-            const cuerpo = document.querySelector(".cuerpo-noticia");
-            const articulo = document.querySelector("article.detalle-noticia, article.articulo-detalle, main article");
+            const cuerpo = document.querySelector(".contenido-articulo");
+            const articulo = document.getElementById("articulo-detalle");
             if (!cuerpo || !articulo || document.getElementById("tb-toc-panel")) return false;
-            if ((cuerpo.textContent || "").trim().length < 20) return false;
+            if ((cuerpo.textContent || "").trim().length < 10) return false;
 
             const minutos = calcularMinutosLectura(cuerpo.textContent);
             const metaTiempo = document.createElement("div");

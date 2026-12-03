@@ -147,17 +147,10 @@ async function cargarTemasInstalados() {
             cuerpoTarjeta.appendChild(cabeceraInfo);
             cuerpoTarjeta.appendChild(descripcion);
 
-            // Zona inferior: acciones reales del tema (Vista previa + Activar tema)
+            // Zona inferior: acción única del tema (Activar tema o En uso actualmente) + Eliminar solo en personalizados inactivos
             const pie = document.createElement("div");
             pie.className = "tema-pie";
-
-            const btnPreview = document.createElement("a");
-            btnPreview.href = `../index.html?tema_preview=${encodeURIComponent(item.identificador)}`;
-            btnPreview.target = "_blank";
-            btnPreview.rel = "noopener noreferrer";
-            btnPreview.className = "boton-secundario-admin boton-preview-tema";
-            btnPreview.textContent = "Vista previa";
-            pie.appendChild(btnPreview);
+            const esPredeterminado = Number(item.es_predeterminado) === 1;
 
             if (!estaActivo) {
                 const btnActivar = document.createElement("button");
@@ -166,6 +159,17 @@ async function cargarTemasInstalados() {
                 btnActivar.textContent = "Activar tema";
                 btnActivar.addEventListener("click", () => activarTema(item.id));
                 pie.appendChild(btnActivar);
+
+                if (!esPredeterminado) {
+                    pie.style.gap = "0.5rem";
+                    const btnEliminar = document.createElement("button");
+                    btnEliminar.type = "button";
+                    btnEliminar.className = "boton-secundario-admin boton-eliminar-tema";
+                    btnEliminar.style.cssText = "color:#b91c1c;border-color:#fecaca;background:#fef2f2;flex-shrink:0;";
+                    btnEliminar.textContent = "Eliminar";
+                    btnEliminar.addEventListener("click", () => eliminarTema(item));
+                    pie.appendChild(btnEliminar);
+                }
             } else {
                 const indicadorUso = document.createElement("span");
                 indicadorUso.className = "indicador-en-uso-tema";
@@ -435,6 +439,43 @@ function crearIconoCheckTema() {
     check.setAttribute("d", "m8.5 12.5 2.5 2.5 4.5-5");
     svg.appendChild(check);
     return svg;
+}
+
+async function eliminarTema(item) {
+    if (Number(item.activo) === 1) {
+        mostrarMensajeTemas("No se puede eliminar el tema activo. Activa primero otro tema o el diseño original.", true);
+        return;
+    }
+
+    const confirmado = window.confirm(
+        `¿Seguro que deseas eliminar permanentemente el tema «${item.nombre}»? Esta acción eliminará sus archivos y registro.`
+    );
+    if (!confirmado) {
+        return;
+    }
+
+    const form = new FormData();
+    form.append("csrf_token", csrfTokenTemas);
+    form.append("accion", "eliminar");
+    form.append("id", String(item.id));
+
+    try {
+        const respuesta = await fetch("../php/temas.php", {
+            method: "POST",
+            body: form,
+            credentials: "same-origin"
+        });
+        const resultado = await respuesta.json();
+
+        if (respuesta.ok && resultado.ok) {
+            mostrarMensajeTemas(resultado.mensaje || "Tema eliminado.", false);
+            await cargarTemasInstalados();
+            return;
+        }
+        mostrarMensajeTemas(resultado.mensaje || "No se pudo eliminar el tema.", true);
+    } catch {
+        mostrarMensajeTemas("Error de conexión al eliminar el tema.", true);
+    }
 }
 
 window.NewsCmsAdminModulos = window.NewsCmsAdminModulos || {};

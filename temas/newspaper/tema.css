@@ -319,7 +319,7 @@ body.tema-newspaper .np-firma-autor {
 
 /* 3. Artículo periodístico clásico con capitular */
 body.tema-newspaper .detalle-noticia,
-body.tema-newspaper .articulo-detalle {
+body.tema-newspaper #articulo-detalle {
     max-width: 780px;
     margin: 0 auto;
     background: var(--color-superficie);
@@ -329,7 +329,7 @@ body.tema-newspaper .articulo-detalle {
 }
 
 body.tema-newspaper .detalle-noticia h1,
-body.tema-newspaper .articulo-detalle h1 {
+body.tema-newspaper #articulo-detalle h1 {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 2.3rem;
     line-height: 1.18;
@@ -338,7 +338,7 @@ body.tema-newspaper .articulo-detalle h1 {
     margin-bottom: 1rem;
 }
 
-body.tema-newspaper .cuerpo-noticia p:first-of-type::first-letter {
+body.tema-newspaper .contenido-articulo p:first-of-type::first-letter {
     float: left;
     font-family: Georgia, serif;
     font-size: 3.4rem;

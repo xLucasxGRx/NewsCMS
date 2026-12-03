@@ -26,6 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         listarComplementosActivos($pdo);
     } elseif ($modo === 'admin_lista') {
         listarComplementosAdmin($pdo);
+    } elseif ($modo === 'config_publica') {
+        obtenerConfigPublicaComplemento($pdo);
     } else {
         http_response_code(400);
         echo json_encode(['ok' => false, 'mensaje' => 'Modo no válido.']);
@@ -60,6 +62,56 @@ function listarComplementosActivos(PDO $pdo): void
 }
 
 /**
+ * Garantiza la columna es_predeterminado en complementos y marca los 6 plugins base.
+ */
+function asegurarColumnaOrigenComplementos(PDO $pdo): void
+{
+    static $verificado = false;
+    if ($verificado) {
+        return;
+    }
+    $verificado = true;
+
+    $stmt = $pdo->query("SHOW COLUMNS FROM complementos LIKE 'es_predeterminado'");
+    if (!$stmt->fetch()) {
+        $pdo->exec('ALTER TABLE complementos ADD COLUMN es_predeterminado TINYINT(1) NOT NULL DEFAULT 0');
+        $pdo->exec(
+            "UPDATE complementos SET es_predeterminado = 1
+             WHERE identificador IN (
+                'ticker_ultima_hora', 'feed_redes_sociales', 'comentarios_sociales',
+                'nube_etiquetas', 'newsletter', 'gestor_publicidad'
+             )"
+        );
+    }
+}
+
+/**
+ * Devuelve configuración pública opcional de un complemento instalado (clave plugin_cfg_<id>).
+ */
+function obtenerConfigPublicaComplemento(PDO $pdo): void
+{
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    $identificador = trim((string) ($_GET['identificador'] ?? ''));
+    if (!preg_match('/^[a-z][a-z0-9_]{1,50}$/', $identificador)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Identificador no válido.']);
+        return;
+    }
+
+    $clave = 'plugin_cfg_' . $identificador;
+    $stmt = $pdo->prepare('SELECT valor FROM configuracion WHERE clave = ? LIMIT 1');
+    $stmt->execute([$clave]);
+    $fila = $stmt->fetch();
+    $cfg = $fila ? json_decode((string) $fila['valor'], true) : null;
+
+    echo json_encode([
+        'ok'            => true,
+        'identificador' => $identificador,
+        'config'        => is_array($cfg) ? $cfg : [],
+    ]);
+}
+
+/**
  * Lista todos los complementos instalados (solo administrador).
  */
 function listarComplementosAdmin(PDO $pdo): void
@@ -72,14 +124,16 @@ function listarComplementosAdmin(PDO $pdo): void
         return;
     }
 
-    if (!tieneRol(['administrador'])) {
+    if (!tieneRol(['administrador']) || !tienePermiso('gestionar_complementos')) {
         http_response_code(403);
         echo json_encode(['ok' => false, 'mensaje' => 'Solo el administrador puede gestionar complementos.']);
         return;
     }
 
+    asegurarColumnaOrigenComplementos($pdo);
+
     $consulta = $pdo->query(
-        'SELECT id, nombre, identificador, descripcion, version, zona, activo, fecha_instalacion
+        'SELECT id, nombre, identificador, descripcion, version, zona, activo, es_predeterminado, fecha_instalacion
          FROM complementos
          ORDER BY fecha_instalacion DESC, id DESC'
     );
@@ -103,7 +157,7 @@ function procesarAccionComplemento(PDO $pdo): void
         return;
     }
 
-    if (!tieneRol(['administrador'])) {
+    if (!tieneRol(['administrador']) || !tienePermiso('gestionar_complementos')) {
         http_response_code(403);
         echo json_encode(['ok' => false, 'mensaje' => 'Solo el administrador puede gestionar complementos.']);
         return;
@@ -115,6 +169,7 @@ function procesarAccionComplemento(PDO $pdo): void
         return;
     }
 
+    asegurarColumnaOrigenComplementos($pdo);
     $accion = trim($_POST['accion'] ?? '');
 
     if ($accion === 'instalar') {
@@ -123,6 +178,10 @@ function procesarAccionComplemento(PDO $pdo): void
         cambiarEstadoComplemento($pdo, 1);
     } elseif ($accion === 'desactivar') {
         cambiarEstadoComplemento($pdo, 0);
+    } elseif ($accion === 'eliminar') {
+        eliminarComplementoPersonalizado($pdo);
+    } elseif ($accion === 'guardar_config') {
+        guardarConfigComplemento($pdo);
     } else {
         http_response_code(400);
         echo json_encode(['ok' => false, 'mensaje' => 'Acción no válida.']);
@@ -255,8 +314,8 @@ function instalarComplementoZip(PDO $pdo): void
 
     try {
         $stmtInsert = $pdo->prepare(
-            'INSERT INTO complementos (nombre, identificador, descripcion, version, zona, archivo_js, archivo_css, activo)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 0)'
+            'INSERT INTO complementos (nombre, identificador, descripcion, version, zona, archivo_js, archivo_css, activo, es_predeterminado)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0)'
         );
         $stmtInsert->execute([
             $meta['nombre'],
@@ -432,6 +491,123 @@ function cambiarEstadoComplemento(PDO $pdo, int $nuevoEstado): void
     echo json_encode([
         'ok'      => true,
         'mensaje' => $nuevoEstado === 1 ? 'Complemento activado.' : 'Complemento desactivado.',
+    ]);
+}
+
+/**
+ * Guarda configuración personalizada (JSON) para un complemento instalado mediante ZIP.
+ */
+function guardarConfigComplemento(PDO $pdo): void
+{
+    $identificador = trim((string) ($_POST['identificador'] ?? ''));
+    if (!preg_match('/^[a-z][a-z0-9_]{1,50}$/', $identificador)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Identificador de complemento no válido.']);
+        return;
+    }
+
+    $stmt = $pdo->prepare('SELECT id, es_predeterminado FROM complementos WHERE identificador = ? LIMIT 1');
+    $stmt->execute([$identificador]);
+    $plugin = $stmt->fetch();
+    if (!$plugin) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'mensaje' => 'Complemento no encontrado.']);
+        return;
+    }
+
+    $titulo = trim((string) ($_POST['titulo'] ?? 'Aviso institucional'));
+    $mensaje = trim((string) ($_POST['mensaje'] ?? ''));
+    if ($mensaje === '' || mb_strlen($mensaje) > 400) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'El mensaje es obligatorio y no debe superar los 400 caracteres.']);
+        return;
+    }
+    if (mb_strlen($titulo) > 120) {
+        $titulo = mb_substr($titulo, 0, 120);
+    }
+
+    $payload = json_encode([
+        'titulo'  => $titulo !== '' ? $titulo : 'Aviso institucional',
+        'mensaje' => $mensaje,
+    ], JSON_UNESCAPED_UNICODE);
+
+    $clave = 'plugin_cfg_' . $identificador;
+    $upd = $pdo->prepare(
+        'INSERT INTO configuracion (clave, valor) VALUES (?, ?)
+         ON DUPLICATE KEY UPDATE valor = VALUES(valor)'
+    );
+    $upd->execute([$clave, $payload]);
+
+    echo json_encode([
+        'ok'      => true,
+        'mensaje' => 'Configuración del complemento guardada correctamente.',
+    ]);
+}
+
+/**
+ * Elimina de forma segura un complemento personalizado instalado por ZIP (solo si está inactivo).
+ */
+function eliminarComplementoPersonalizado(PDO $pdo): void
+{
+    $id = (int) ($_POST['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Complemento no válido.']);
+        return;
+    }
+
+    $stmt = $pdo->prepare('SELECT id, nombre, identificador, activo, es_predeterminado FROM complementos WHERE id = ? LIMIT 1');
+    $stmt->execute([$id]);
+    $plugin = $stmt->fetch();
+    if (!$plugin) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'mensaje' => 'Complemento no encontrado.']);
+        return;
+    }
+
+    $protegidos = [
+        'ticker_ultima_hora', 'feed_redes_sociales', 'comentarios_sociales',
+        'nube_etiquetas', 'newsletter', 'gestor_publicidad',
+    ];
+    $identificador = (string) $plugin['identificador'];
+
+    if ((int) $plugin['es_predeterminado'] === 1 || in_array($identificador, $protegidos, true)) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'mensaje' => 'Los complementos predeterminados del sistema no se pueden eliminar.']);
+        return;
+    }
+
+    if ((int) $plugin['activo'] === 1) {
+        http_response_code(409);
+        echo json_encode(['ok' => false, 'mensaje' => 'Desactiva el complemento antes de eliminarlo.']);
+        return;
+    }
+
+    if (!preg_match('/^[a-z][a-z0-9_]{1,50}$/', $identificador)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Identificador de complemento no válido.']);
+        return;
+    }
+
+    $basePlugins = realpath(__DIR__ . '/../plugins');
+    $rutaDestino = $basePlugins ? realpath($basePlugins . DIRECTORY_SEPARATOR . $identificador) : false;
+
+    if ($rutaDestino !== false && $basePlugins !== false) {
+        $prefijo = rtrim($basePlugins, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if (!str_starts_with($rutaDestino, $prefijo) || $rutaDestino === $basePlugins) {
+            http_response_code(403);
+            echo json_encode(['ok' => false, 'mensaje' => 'Ruta de complemento fuera del directorio permitido.']);
+            return;
+        }
+        eliminarDirectorioRecursivo($rutaDestino);
+    }
+
+    $pdo->prepare('DELETE FROM complementos WHERE id = ? AND es_predeterminado = 0')->execute([$id]);
+    $pdo->prepare('DELETE FROM configuracion WHERE clave = ?')->execute(['plugin_cfg_' . $identificador]);
+
+    echo json_encode([
+        'ok'      => true,
+        'mensaje' => "Complemento «{$plugin['nombre']}» eliminado correctamente.",
     ]);
 }
 

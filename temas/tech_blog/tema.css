@@ -310,26 +310,26 @@ body.tema-tech_blog .tb-toc-lista a:hover {
     text-decoration: underline;
 }
 
-body.tema-tech_blog .cuerpo-noticia pre,
-body.tema-tech_blog .cuerpo-noticia code {
+body.tema-tech_blog .contenido-articulo pre,
+body.tema-tech_blog .contenido-articulo code {
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     background: #0f172a;
     color: #e2e8f0;
     border-radius: 6px;
 }
 
-body.tema-tech_blog .cuerpo-noticia pre {
+body.tema-tech_blog .contenido-articulo pre {
     padding: 1rem 1.15rem;
     overflow-x: auto;
     margin: 1rem 0;
 }
 
-body.tema-tech_blog .cuerpo-noticia code {
+body.tema-tech_blog .contenido-articulo code {
     padding: 0.15rem 0.35rem;
     font-size: 0.86em;
 }
 
-body.tema-tech_blog .cuerpo-noticia blockquote {
+body.tema-tech_blog .contenido-articulo blockquote {
     border-left: 4px solid #4f46e5;
     background: #eef2ff;
     padding: 0.85rem 1.1rem;

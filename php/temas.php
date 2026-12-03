@@ -140,6 +140,27 @@ function responderTemaPreview(PDO $pdo): void
 }
 
 /**
+ * Garantiza la columna es_predeterminado en temas y marca los 4 temas base del sistema.
+ */
+function asegurarColumnaOrigenTemas(PDO $pdo): void
+{
+    static $verificado = false;
+    if ($verificado) {
+        return;
+    }
+    $verificado = true;
+
+    $stmt = $pdo->query("SHOW COLUMNS FROM temas LIKE 'es_predeterminado'");
+    if (!$stmt->fetch()) {
+        $pdo->exec('ALTER TABLE temas ADD COLUMN es_predeterminado TINYINT(1) NOT NULL DEFAULT 0');
+        $pdo->exec(
+            "UPDATE temas SET es_predeterminado = 1
+             WHERE identificador IN ('newspaper', 'digital_magazine', 'tech_blog', 'sports_news')"
+        );
+    }
+}
+
+/**
  * Lista todos los temas instalados (solo administrador).
  */
 function listarTemasAdmin(PDO $pdo): void
@@ -158,8 +179,10 @@ function listarTemasAdmin(PDO $pdo): void
         return;
     }
 
+    asegurarColumnaOrigenTemas($pdo);
+
     $todos = $pdo->query(
-        'SELECT id, nombre, identificador, descripcion, version, archivo_css, activo, fecha_instalacion
+        'SELECT id, nombre, identificador, descripcion, version, archivo_css, activo, es_predeterminado, fecha_instalacion
          FROM temas
          ORDER BY fecha_instalacion DESC, id DESC'
     )->fetchAll();
@@ -205,6 +228,7 @@ function procesarAccionTema(PDO $pdo): void
         return;
     }
 
+    asegurarColumnaOrigenTemas($pdo);
     $accion = trim($_POST['accion'] ?? '');
 
     if ($accion === 'instalar') {
@@ -213,6 +237,8 @@ function procesarAccionTema(PDO $pdo): void
         activarTema($pdo);
     } elseif ($accion === 'usar_original') {
         restaurarOriginal($pdo);
+    } elseif ($accion === 'eliminar') {
+        eliminarTemaPersonalizado($pdo);
     } else {
         http_response_code(400);
         echo json_encode(['ok' => false, 'mensaje' => 'Acción no válida.']);
@@ -355,8 +381,8 @@ function instalarTemaZip(PDO $pdo): void
 
     try {
         $stmtInsert = $pdo->prepare(
-            'INSERT INTO temas (nombre, identificador, descripcion, version, archivo_css, activo)
-             VALUES (?, ?, ?, ?, ?, 0)'
+            'INSERT INTO temas (nombre, identificador, descripcion, version, archivo_css, activo, es_predeterminado)
+             VALUES (?, ?, ?, ?, ?, 0, 0)'
         );
         $stmtInsert->execute([
             $meta['nombre'],
@@ -535,6 +561,69 @@ function restaurarOriginal(PDO $pdo): void
 {
     $pdo->exec('UPDATE temas SET activo = 0 WHERE activo = 1');
     echo json_encode(['ok' => true, 'mensaje' => 'Se restauró el diseño original de NewsCMS.']);
+}
+
+/**
+ * Elimina de forma segura un tema personalizado instalado por ZIP (solo si no está activo).
+ */
+function eliminarTemaPersonalizado(PDO $pdo): void
+{
+    $id = (int) ($_POST['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Tema no válido.']);
+        return;
+    }
+
+    $stmt = $pdo->prepare('SELECT id, nombre, identificador, activo, es_predeterminado FROM temas WHERE id = ? LIMIT 1');
+    $stmt->execute([$id]);
+    $tema = $stmt->fetch();
+    if (!$tema) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'mensaje' => 'Tema no encontrado.']);
+        return;
+    }
+
+    $protegidos = ['newspaper', 'digital_magazine', 'tech_blog', 'sports_news'];
+    $identificador = (string) $tema['identificador'];
+
+    if ((int) $tema['es_predeterminado'] === 1 || in_array($identificador, $protegidos, true)) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'mensaje' => 'Los temas predeterminados del sistema no se pueden eliminar.']);
+        return;
+    }
+
+    if ((int) $tema['activo'] === 1) {
+        http_response_code(409);
+        echo json_encode(['ok' => false, 'mensaje' => 'No se puede eliminar el tema activo. Activa primero otro tema o el diseño original.']);
+        return;
+    }
+
+    if (!preg_match('/^[a-z][a-z0-9_]{1,50}$/', $identificador)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Identificador de tema no válido.']);
+        return;
+    }
+
+    $baseTemas = realpath(__DIR__ . '/../temas');
+    $rutaDestino = $baseTemas ? realpath($baseTemas . DIRECTORY_SEPARATOR . $identificador) : false;
+
+    if ($rutaDestino !== false && $baseTemas !== false) {
+        $prefijo = rtrim($baseTemas, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        if (!str_starts_with($rutaDestino, $prefijo) || $rutaDestino === $baseTemas) {
+            http_response_code(403);
+            echo json_encode(['ok' => false, 'mensaje' => 'Ruta de tema fuera del directorio permitido.']);
+            return;
+        }
+        limpiarDirectorioTema($rutaDestino);
+    }
+
+    $pdo->prepare('DELETE FROM temas WHERE id = ? AND es_predeterminado = 0')->execute([$id]);
+
+    echo json_encode([
+        'ok'      => true,
+        'mensaje' => "Tema «{$tema['nombre']}» eliminado correctamente.",
+    ]);
 }
 
 function limpiarDirectorioTema(string $ruta): void

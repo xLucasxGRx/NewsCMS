@@ -3,7 +3,7 @@
  */
 
 (function iniciarCargadorTemas() {
-    const VERSION_TEMAS = "20261203c";
+    const VERSION_TEMAS = "20261203d";
     const params = new URLSearchParams(window.location.search);
     const temaPreview = (params.get("tema_preview") || "").trim();
     const esPreview = /^[a-z][a-z0-9_]{1,50}$/.test(temaPreview);
