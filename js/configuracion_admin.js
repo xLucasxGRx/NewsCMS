@@ -34,23 +34,17 @@ async function iniciarConfiguracionAdmin() {
 
         csrfTokenConfig = datos.csrf_token || "";
         mostrarCabeceraConfig(datos.usuario);
-        if (window.NewsCmsDrupalShell) {
-            window.NewsCmsDrupalShell.aplicarShellPagina({
-                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
-                permisos: datos.permisos || {},
-                activoClave: "configuration",
-                subActivoHref: "configuracion.html#seccion-portal",
-                rutaMiga: [
-                    { texto: "Administración", href: "index.html" },
-                    { texto: "Configuración" }
-                ],
-                obtenerCsrf: () => csrfTokenConfig
-            });
-        } else {
-            renderizarSidebarConfig(datos.modulos_permitidos || ["Dashboard"]);
-            inicializarSidebarMovilConfig();
-            inicializarSalirConfig();
-        }
+        window.NewsCmsDrupalShell.aplicarShellPagina({
+            modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+            permisos: datos.permisos || {},
+            activoClave: "configuration",
+            subActivoHref: "configuracion.html#seccion-portal",
+            rutaMiga: [
+                { texto: "Administración", href: "index.html" },
+                { texto: "Configuración" }
+            ],
+            obtenerCsrf: () => csrfTokenConfig
+        });
         inicializarFormularioConfig();
         inicializarEventosRolesPermisos();
 
@@ -66,44 +60,6 @@ function mostrarCabeceraConfig(usuario) {
     document.getElementById("nombre-usuario").textContent = usuario.nombre || "";
     document.getElementById("rol-usuario").textContent = usuario.rol || "";
     document.getElementById("rol-sidebar").textContent = usuario.rol || "";
-}
-
-function renderizarSidebarConfig(modulos) {
-    const lista = document.getElementById("lista-modulos");
-    if (!lista) {
-        return;
-    }
-    lista.textContent = "";
-
-    modulos.forEach((modulo) => {
-        const li = document.createElement("li");
-        const enlace = document.createElement("a");
-        enlace.className = modulo === "Configuración" ? "boton-modulo activo" : "boton-modulo";
-        enlace.textContent = modulo;
-
-        if (modulo === "Noticias") {
-            enlace.href = "noticias.html";
-        } else if (modulo === "Categorías") {
-            enlace.href = "categorias.html";
-        } else if (modulo === "Etiquetas") {
-            enlace.href = "etiquetas.html";
-        } else if (modulo === "Revisión editorial") {
-            enlace.href = "revision.html";
-        } else if (modulo === "Usuarios") {
-            enlace.href = "usuarios.html";
-        } else if (modulo === "Complementos") {
-            enlace.href = "complementos.html";
-        } else if (modulo === "Temas") {
-            enlace.href = "temas.html";
-        } else if (modulo === "Configuración") {
-            enlace.href = "configuracion.html";
-        } else {
-            enlace.href = `index.html?modulo=${encodeURIComponent(modulo)}`;
-        }
-
-        li.appendChild(enlace);
-        lista.appendChild(li);
-    });
 }
 
 async function cargarConfiguracionPersistida() {
@@ -198,35 +154,6 @@ function mostrarMensajeConfig(texto, esError) {
     alerta.textContent = texto;
     alerta.className = esError ? "alerta-admin alerta-admin-error" : "alerta-admin alerta-admin-exito";
     alerta.hidden = false;
-}
-
-function inicializarSidebarMovilConfig() {
-    const boton = document.getElementById("boton-sidebar");
-    const barra = document.getElementById("barra-lateral");
-    if (!boton || !barra) {
-        return;
-    }
-    boton.addEventListener("click", () => {
-        const abierta = barra.classList.toggle("abierta");
-        boton.setAttribute("aria-expanded", abierta ? "true" : "false");
-    });
-}
-
-function inicializarSalirConfig() {
-    const boton = document.getElementById("boton-salir");
-    if (!boton) {
-        return;
-    }
-    boton.addEventListener("click", async () => {
-        const form = new FormData();
-        form.append("csrf_token", csrfTokenConfig);
-        await fetch("../php/cerrar_sesion.php", {
-            method: "POST",
-            body: form,
-            credentials: "same-origin"
-        });
-        window.location.href = "../acceso.html";
-    });
 }
 
 async function cargarMatrizRolesPermisos() {

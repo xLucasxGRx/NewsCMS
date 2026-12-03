@@ -36,22 +36,16 @@ async function iniciarPanel() {
 
         mostrarDatosUsuario(datos.usuario);
 
-        if (window.NewsCmsDrupalShell) {
-            window.NewsCmsDrupalShell.aplicarShellPagina({
-                modulosPermitidos,
-                permisos,
-                activoClave: "dashboard",
-                rutaMiga: [
-                    { texto: "Administración", href: "index.html" },
-                    { texto: "Panel de control" }
-                ],
-                obtenerCsrf: () => csrfTokenActual
-            });
-        } else {
-            renderizarModulos(modulosPermitidos);
-            inicializarSidebarMovil();
-            inicializarCierreSesion();
-        }
+        window.NewsCmsDrupalShell.aplicarShellPagina({
+            modulosPermitidos,
+            permisos,
+            activoClave: "dashboard",
+            rutaMiga: [
+                { texto: "Administración", href: "index.html" },
+                { texto: "Panel de control" }
+            ],
+            obtenerCsrf: () => csrfTokenActual
+        });
 
         renderizarTareasPrincipales(modulosPermitidos, permisos);
 
@@ -194,10 +188,9 @@ function renderizarTareasPrincipales(modulosPermitidos, permisos) {
         {
             visible: true,
             icono: "rss",
-            titulo: "Ver canal RSS automático",
-            descripcion: "Abre la sindicación XML pública de noticias publicadas.",
-            href: "../php/rss.php",
-            externo: true
+            titulo: "Gestionar canal RSS",
+            descripcion: "Verifica el canal RSS 2.0 automático y copia la dirección pública.",
+            href: "rss.html"
         }
     ];
 
@@ -234,48 +227,6 @@ function renderizarTareasPrincipales(modulosPermitidos, permisos) {
         a.appendChild(spanIco);
         a.appendChild(spanTxt);
         li.appendChild(a);
-        lista.appendChild(li);
-    });
-}
-
-/**
- * Fallback en caso de no cargarse NewsCmsDrupalShell.
- */
-function renderizarModulos(modulosPermitidos) {
-    const lista = document.getElementById("lista-modulos");
-    if (!lista) {
-        return;
-    }
-
-    lista.textContent = "";
-
-    modulosPermitidos.forEach((modulo, indice) => {
-        const li = document.createElement("li");
-        const boton = document.createElement("button");
-        boton.type = "button";
-        boton.className = indice === 0 ? "boton-modulo activo" : "boton-modulo";
-        boton.setAttribute("data-modulo", modulo);
-        boton.textContent = modulo;
-
-        boton.addEventListener("click", () => {
-            const mapa = {
-                "Noticias": "noticias.html",
-                "Categorías": "categorias.html",
-                "Etiquetas": "etiquetas.html",
-                "Revisión editorial": "revision.html",
-                "Usuarios": "usuarios.html",
-                "Complementos": "complementos.html",
-                "Temas": "temas.html",
-                "Configuración": "configuracion.html"
-            };
-            if (mapa[modulo]) {
-                window.location.href = mapa[modulo];
-                return;
-            }
-            seleccionarModulo(modulo, boton);
-        });
-
-        li.appendChild(boton);
         lista.appendChild(li);
     });
 }
@@ -531,42 +482,4 @@ async function cargarPendientesDashboard() {
         li.textContent = "No se pudo consultar la bandeja de revisión.";
         lista.appendChild(li);
     }
-}
-
-function inicializarSidebarMovil() {
-    const botonSidebar = document.getElementById("boton-sidebar");
-    const barraLateral = document.getElementById("barra-lateral");
-    if (!botonSidebar || !barraLateral) {
-        return;
-    }
-    botonSidebar.addEventListener("click", () => {
-        const abierta = barraLateral.classList.toggle("abierta");
-        botonSidebar.setAttribute("aria-expanded", abierta ? "true" : "false");
-    });
-}
-
-function inicializarCierreSesion() {
-    const botonSalir = document.getElementById("boton-salir");
-    if (!botonSalir) {
-        return;
-    }
-    botonSalir.addEventListener("click", async () => {
-        const datosFormulario = new FormData();
-        datosFormulario.append("csrf_token", csrfTokenActual);
-        try {
-            const respuesta = await fetch("../php/cerrar_sesion.php", {
-                method: "POST",
-                body: datosFormulario,
-                credentials: "same-origin"
-            });
-            if (respuesta.ok) {
-                const datos = await respuesta.json();
-                window.location.href = datos.redirigir || "../acceso.html";
-                return;
-            }
-        } catch {
-            // Redirigir al acceso en caso de fallo de red
-        }
-        window.location.href = "../acceso.html";
-    });
 }

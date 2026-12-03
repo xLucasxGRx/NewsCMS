@@ -31,24 +31,18 @@ async function iniciarPublicidadAdmin() {
 
         csrfTokenPublicidad = datos.csrf_token || "";
         mostrarCabeceraPublicidad(datos.usuario);
-        if (window.NewsCmsDrupalShell) {
-            window.NewsCmsDrupalShell.aplicarShellPagina({
-                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
-                permisos: datos.permisos || {},
-                activoClave: "extend",
-                subActivoHref: "publicidad.html",
-                rutaMiga: [
-                    { texto: "Administración", href: "index.html" },
-                    { texto: "Extender", href: "complementos.html" },
-                    { texto: "Gestor de publicidad" }
-                ],
-                obtenerCsrf: () => csrfTokenPublicidad
-            });
-        } else {
-            renderizarSidebarPublicidad(datos.modulos_permitidos || ["Dashboard"]);
-            inicializarSidebarMovilPublicidad();
-            inicializarSalirPublicidad();
-        }
+        window.NewsCmsDrupalShell.aplicarShellPagina({
+            modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+            permisos: datos.permisos || {},
+            activoClave: "extend",
+            subActivoHref: "publicidad.html",
+            rutaMiga: [
+                { texto: "Administración", href: "index.html" },
+                { texto: "Extender", href: "complementos.html" },
+                { texto: "Gestor de publicidad" }
+            ],
+            obtenerCsrf: () => csrfTokenPublicidad
+        });
         inicializarVistaPreviaAnuncio();
         inicializarFormularioPublicidad();
 
@@ -63,44 +57,6 @@ function mostrarCabeceraPublicidad(usuario) {
     document.getElementById("nombre-usuario").textContent = usuario.nombre || "";
     document.getElementById("rol-usuario").textContent = usuario.rol || "";
     document.getElementById("rol-sidebar").textContent = usuario.rol || "";
-}
-
-function renderizarSidebarPublicidad(modulos) {
-    const lista = document.getElementById("lista-modulos");
-    if (!lista) {
-        return;
-    }
-    lista.textContent = "";
-
-    modulos.forEach((modulo) => {
-        const li = document.createElement("li");
-        const enlace = document.createElement("a");
-        enlace.className = modulo === "Complementos" ? "boton-modulo activo" : "boton-modulo";
-        enlace.textContent = modulo;
-
-        if (modulo === "Noticias") {
-            enlace.href = "noticias.html";
-        } else if (modulo === "Categorías") {
-            enlace.href = "categorias.html";
-        } else if (modulo === "Etiquetas") {
-            enlace.href = "etiquetas.html";
-        } else if (modulo === "Revisión editorial") {
-            enlace.href = "revision.html";
-        } else if (modulo === "Usuarios") {
-            enlace.href = "usuarios.html";
-        } else if (modulo === "Complementos") {
-            enlace.href = "complementos.html";
-        } else if (modulo === "Temas") {
-            enlace.href = "temas.html";
-        } else if (modulo === "Configuración") {
-            enlace.href = "configuracion.html";
-        } else {
-            enlace.href = `index.html?modulo=${encodeURIComponent(modulo)}`;
-        }
-
-        li.appendChild(enlace);
-        lista.appendChild(li);
-    });
 }
 
 async function peticionGetPublicidad(modo) {
@@ -664,33 +620,4 @@ function ocultarMensajeModalPublicidad() {
         alerta.textContent = "";
         alerta.hidden = true;
     }
-}
-
-function inicializarSidebarMovilPublicidad() {
-    const boton = document.getElementById("boton-sidebar");
-    const barra = document.getElementById("barra-lateral");
-    if (!boton || !barra) {
-        return;
-    }
-    boton.addEventListener("click", () => {
-        const abierta = barra.classList.toggle("abierta");
-        boton.setAttribute("aria-expanded", abierta ? "true" : "false");
-    });
-}
-
-function inicializarSalirPublicidad() {
-    const boton = document.getElementById("boton-salir");
-    if (!boton) {
-        return;
-    }
-    boton.addEventListener("click", async () => {
-        const form = new FormData();
-        form.append("csrf_token", csrfTokenPublicidad);
-        await fetch("../php/cerrar_sesion.php", {
-            method: "POST",
-            body: form,
-            credentials: "same-origin"
-        });
-        window.location.href = "../acceso.html";
-    });
 }

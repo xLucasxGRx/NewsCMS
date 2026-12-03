@@ -234,6 +234,16 @@
         }
     }
 
+    function urlAdminFresca(href) {
+        if (!href || href.startsWith("..") || href.startsWith("http") || href.startsWith("#")) {
+            return href;
+        }
+        const [rutaYQuery, hash] = href.split("#");
+        const separador = rutaYQuery.includes("?") ? "&" : "?";
+        const conParam = rutaYQuery.includes("ui=drupal") ? rutaYQuery : `${rutaYQuery}${separador}ui=drupal`;
+        return hash ? `${conParam}#${hash}` : conParam;
+    }
+
     function actualizarBreadcrumbs(rutaMiga) {
         const ol = document.getElementById("drupal-breadcrumbs-lista");
         if (!ol || !Array.isArray(rutaMiga) || rutaMiga.length === 0) {
@@ -244,7 +254,7 @@
             const li = document.createElement("li");
             if (paso.href && idx < rutaMiga.length - 1) {
                 const a = document.createElement("a");
-                a.href = paso.href;
+                a.href = urlAdminFresca(paso.href);
                 a.textContent = paso.texto;
                 li.appendChild(a);
             } else {
@@ -423,7 +433,7 @@
             li.className = "drupal-nav-item";
 
             const a = document.createElement("a");
-            a.href = item.href;
+            a.href = urlAdminFresca(item.href);
             a.className = item.clave === activoClave
                 ? "boton-modulo drupal-nav-link activo"
                 : "boton-modulo drupal-nav-link";
@@ -450,7 +460,7 @@
                 item.hijos.forEach((hijo) => {
                     const subLi = document.createElement("li");
                     const subA = document.createElement("a");
-                    subA.href = hijo.href;
+                    subA.href = urlAdminFresca(hijo.href);
                     subA.className = hijo.href === subActivoHref ? "drupal-sublink activo" : "drupal-sublink";
                     subA.textContent = hijo.texto;
                     subLi.appendChild(subA);

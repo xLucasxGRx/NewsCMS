@@ -1,0 +1,8 @@
+# Evitar que el navegador sirva versiones antiguas en caché de la interfaz administrativa
+<IfModule mod_headers.c>
+    <FilesMatch "\.(html|htm|css|js)$">
+        Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+        Header set Pragma "no-cache"
+        Header set Expires "0"
+    </FilesMatch>
+</IfModule>
