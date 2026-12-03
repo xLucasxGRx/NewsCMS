@@ -358,6 +358,7 @@ function responderListaAdmin(PDO $pdo): void
     $busqueda = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 200);
     $autor = mb_substr(trim((string) ($_GET['autor'] ?? '')), 0, 120);
     $estado = trim((string) ($_GET['estado'] ?? ''));
+    $categoriaId = (int) ($_GET['categoria_id'] ?? 0);
 
     $estadosValidos = ['borrador', 'pendiente_revision', 'cambios_solicitados', 'publicada', 'archivada'];
     if ($estado !== '' && !in_array($estado, $estadosValidos, true)) {
@@ -422,6 +423,11 @@ function responderListaAdmin(PDO $pdo): void
     if ($estado !== '') {
         $condiciones[] = 'n.estado = ?';
         $parametros[] = $estado;
+    }
+
+    if ($categoriaId > 0) {
+        $condiciones[] = 'n.categoria_id = ?';
+        $parametros[] = $categoriaId;
     }
 
     $whereSql = implode(' AND ', $condiciones);
@@ -1054,8 +1060,8 @@ function puedeEditarNoticia(array $usuario, array $noticia): bool
             return false;
         }
 
-        // Si el usuario es redactor sin permiso de publicación directa, solo edita borradores o con correcciones.
-        if ($usuario['rol'] === 'redactor' && !tienePermiso('publicar_noticias')) {
+        // Sin permiso de publicación directa, solo se editan borradores o artículos con correcciones.
+        if (!tienePermiso('publicar_noticias')) {
             return in_array($noticia['estado'], ['borrador', 'cambios_solicitados'], true);
         }
 

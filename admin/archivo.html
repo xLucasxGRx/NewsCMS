@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archivo histórico — NewsCMS</title>
+    <link rel="stylesheet" href="../css/admin.css?v=20261202d">
+    <link rel="stylesheet" href="../css/drupal_admin.css?v=20261202d">
+</head>
+<body class="admin-drupal">
+    <div id="contenedor-admin" class="contenedor-admin" hidden>
+        <aside id="barra-lateral" class="barra-lateral drupal-sidebar" aria-label="Navegación administrativa"></aside>
+
+        <div class="area-principal">
+            <header id="cabecera-global-admin" class="cabecera-admin drupal-topbar"></header>
+
+            <main class="contenido-admin drupal-contenido">
+                <div class="modulo-noticias">
+                    <div class="encabezado-modulo-noticias">
+                        <div class="texto-encabezado-noticias">
+                            <h2 id="titulo-archivo-admin" class="titulo-modulo-editorial">Archivo histórico por fecha</h2>
+                            <p class="descripcion-modulo-editorial">
+                                Consulta el archivo cronológico de noticias publicadas filtrando por año, mes y categoría.
+                            </p>
+                        </div>
+
+                        <a href="../archivo.html" target="_blank" rel="noopener noreferrer" class="boton-secundario-admin">
+                            Ver archivo público ↗
+                        </a>
+                    </div>
+
+                    <div id="mensaje-archivo-admin" class="alerta-admin" role="status" hidden></div>
+
+                    <section class="panel-tabla panel-listado-noticias" aria-labelledby="titulo-archivo-admin">
+                        <form id="formulario-archivo-admin" class="barra-filtros-noticias">
+                            <div class="controles-filtros-noticias">
+                                <select id="filtro-anio-admin" class="entrada-filtro selector-estado-noticias" aria-label="Filtrar por año">
+                                    <option value="">Todos los años</option>
+                                </select>
+
+                                <select id="filtro-mes-admin" class="entrada-filtro selector-estado-noticias" aria-label="Filtrar por mes">
+                                    <option value="">Todos los meses</option>
+                                    <option value="1">Enero</option>
+                                    <option value="2">Febrero</option>
+                                    <option value="3">Marzo</option>
+                                    <option value="4">Abril</option>
+                                    <option value="5">Mayo</option>
+                                    <option value="6">Junio</option>
+                                    <option value="7">Julio</option>
+                                    <option value="8">Agosto</option>
+                                    <option value="9">Septiembre</option>
+                                    <option value="10">Octubre</option>
+                                    <option value="11">Noviembre</option>
+                                    <option value="12">Diciembre</option>
+                                </select>
+
+                                <select id="filtro-categoria-admin" class="entrada-filtro selector-estado-noticias" aria-label="Filtrar por categoría">
+                                    <option value="">Todas las categorías</option>
+                                </select>
+
+                                <button type="submit" class="boton-primario-admin">Filtrar</button>
+                                <button type="button" id="btn-limpiar-archivo-admin" class="boton-secundario-admin">Limpiar</button>
+                            </div>
+
+                            <span id="total-archivo-admin" class="etiqueta-tabla contador-noticias">0 noticias</span>
+                        </form>
+
+                        <div class="contenedor-tabla">
+                            <table class="tabla-datos tabla-noticias-admin">
+                                <thead>
+                                    <tr>
+                                        <th class="col-titulo-noticias">Título</th>
+                                        <th class="col-categoria-noticias">Categoría</th>
+                                        <th class="col-autor-noticias">Autor</th>
+                                        <th class="col-fecha-noticias">Publicación</th>
+                                        <th class="col-acciones-noticias">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cuerpo-tabla-archivo-admin">
+                                    <tr>
+                                        <td colspan="5" class="celda-vacia">Cargando archivo histórico...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <nav id="paginacion-archivo-admin" class="paginacion-admin" aria-label="Paginación del archivo histórico" hidden></nav>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/admin_drupal_shell.js?v=20261202d"></script>
+    <script src="../js/archivo_admin.js?v=20261202d"></script>
+</body>
+</html>

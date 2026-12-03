@@ -34,9 +34,24 @@ async function iniciarComentariosAdmin() {
 
         csrfTokenComentarios = datos.csrf_token || "";
         mostrarCabeceraComentarios(datos.usuario);
-        renderizarSidebarComentarios(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilComentarios();
-        inicializarSalirComentarios();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: datos.permisos || {},
+                activoClave: "extend",
+                subActivoHref: "comentarios.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Extender", href: "complementos.html" },
+                    { texto: "Comentarios sociales" }
+                ],
+                obtenerCsrf: () => csrfTokenComentarios
+            });
+        } else {
+            renderizarSidebarComentarios(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilComentarios();
+            inicializarSalirComentarios();
+        }
 
         document.getElementById("filtro-estado-comentarios")?.addEventListener("change", () => {
             paginaActualComentarios = 1;

@@ -93,17 +93,27 @@ function listarTemasAdmin(PDO $pdo): void
         return;
     }
 
-    if (!tieneRol(['administrador'])) {
+    if (!tieneRol(['administrador']) || !tienePermiso('gestionar_temas')) {
         http_response_code(403);
         echo json_encode(['ok' => false, 'mensaje' => 'Solo el administrador puede gestionar temas.']);
         return;
     }
 
-    $temas = $pdo->query(
+    $todos = $pdo->query(
         'SELECT id, nombre, identificador, descripcion, version, archivo_css, activo, fecha_instalacion
          FROM temas
          ORDER BY fecha_instalacion DESC, id DESC'
     )->fetchAll();
+
+    // Filtrar registros cuyo paquete físico ya no existe en temas/ (sin borrar filas de BD)
+    $temas = array_values(array_filter($todos, static function (array $t): bool {
+        $id = (string) ($t['identificador'] ?? '');
+        $css = (string) ($t['archivo_css'] ?? 'tema.css');
+        if (!preg_match('/^[a-z][a-z0-9_]{1,50}$/', $id) || !preg_match('/^[a-zA-Z0-9._-]+\.css$/', $css)) {
+            return false;
+        }
+        return file_exists(__DIR__ . "/../temas/{$id}/{$css}");
+    }));
 
     echo json_encode([
         'ok'    => true,

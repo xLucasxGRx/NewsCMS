@@ -31,9 +31,24 @@ async function iniciarRedesSocialesAdmin() {
 
         csrfTokenSocial = datos.csrf_token || "";
         mostrarCabeceraSocial(datos.usuario);
-        renderizarSidebarSocial(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilSocial();
-        inicializarSalirSocial();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: datos.permisos || {},
+                activoClave: "extend",
+                subActivoHref: "redes_sociales.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Extender", href: "complementos.html" },
+                    { texto: "Redes sociales" }
+                ],
+                obtenerCsrf: () => csrfTokenSocial
+            });
+        } else {
+            renderizarSidebarSocial(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilSocial();
+            inicializarSalirSocial();
+        }
         inicializarFormularioSocial();
 
         document.getElementById("contenedor-admin").hidden = false;

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canal RSS — NewsCMS</title>
+    <link rel="stylesheet" href="../css/admin.css?v=20261202d">
+    <link rel="stylesheet" href="../css/drupal_admin.css?v=20261202d">
+</head>
+<body class="admin-drupal">
+    <div id="contenedor-admin" class="contenedor-admin" hidden>
+        <aside id="barra-lateral" class="barra-lateral drupal-sidebar" aria-label="Navegación administrativa"></aside>
+
+        <div class="area-principal">
+            <header id="cabecera-global-admin" class="cabecera-admin drupal-topbar"></header>
+
+            <main class="contenido-admin drupal-contenido">
+                <div class="modulo-noticias">
+                    <div class="encabezado-modulo-noticias">
+                        <div class="texto-encabezado-noticias">
+                            <h2 id="titulo-rss-admin" class="titulo-modulo-editorial">Canal RSS de sindicación</h2>
+                            <p class="descripcion-modulo-editorial">
+                                Verifica el estado en vivo del canal RSS 2.0 automático generado con las últimas 20 noticias publicadas.
+                            </p>
+                        </div>
+
+                        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+                            <button type="button" id="btn-recargar-rss" class="boton-secundario-admin">Recargar canal</button>
+                            <a href="../php/rss.php" target="_blank" rel="noopener noreferrer" class="boton-primario-admin">
+                                Abrir feed XML público ↗
+                            </a>
+                        </div>
+                    </div>
+
+                    <div id="mensaje-rss-admin" class="alerta-admin" role="status" hidden></div>
+
+                    <section class="panel-tabla" aria-label="URL pública del canal RSS">
+                        <div class="barra-filtros-noticias" style="align-items:center;">
+                            <div class="controles-filtros-noticias" style="flex:1;min-width:260px;">
+                                <label for="url-feed-rss" style="font-weight:600;font-size:0.86rem;color:#334155;">Dirección pública del canal:</label>
+                                <input type="text" id="url-feed-rss" class="entrada-filtro" readonly aria-label="Dirección pública del canal RSS" style="flex:1;min-width:260px;">
+                                <button type="button" id="btn-copiar-rss" class="boton-secundario-admin">Copiar URL</button>
+                            </div>
+                            <span id="meta-rss-actualizacion" class="etiqueta-tabla">Verificando canal...</span>
+                        </div>
+                    </section>
+
+                    <section class="panel-tabla panel-listado-noticias" aria-labelledby="titulo-rss-admin">
+                        <div class="barra-filtros-noticias">
+                            <div class="controles-filtros-noticias">
+                                <strong id="rss-titulo-canal" style="font-size:0.95rem;color:#0f172a;">NewsCMS</strong>
+                                <span id="rss-idioma-canal" class="etiqueta-tabla">es-PE</span>
+                            </div>
+                            <span id="total-items-rss" class="etiqueta-tabla contador-noticias">0 entradas</span>
+                        </div>
+
+                        <div class="contenedor-tabla">
+                            <table class="tabla-datos tabla-noticias-admin">
+                                <thead>
+                                    <tr>
+                                        <th class="col-titulo-noticias">Título sindicado</th>
+                                        <th class="col-categoria-noticias">Categoría</th>
+                                        <th class="col-fecha-noticias">Fecha RSS</th>
+                                        <th class="col-acciones-noticias">Enlace</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cuerpo-tabla-rss">
+                                    <tr>
+                                        <td colspan="4" class="celda-vacia">Consultando el canal RSS...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="../js/admin_drupal_shell.js?v=20261202d"></script>
+    <script src="../js/rss_admin.js?v=20261202d"></script>
+</body>
+</html>

@@ -55,11 +55,26 @@ async function iniciarEditorNoticia() {
         }
 
         mostrarUsuarioEditor(datos.usuario);
-        renderizarSidebarEditor(datos.modulos_permitidos || ["Dashboard"]);
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos,
+                activoClave: "content",
+                subActivoHref: "editar_noticia.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Contenido", href: "noticias.html" },
+                    { texto: idNoticia > 0 ? "Editar noticia" : "Crear noticia" }
+                ],
+                obtenerCsrf: () => csrfTokenEditor
+            });
+        } else {
+            renderizarSidebarEditor(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilEditor();
+            inicializarSalirEditor();
+        }
         configurarPermisosVisuales(permisos);
         actualizarFlujoBotonesEditor("nueva", null);
-        inicializarSidebarMovilEditor();
-        inicializarSalirEditor();
         inicializarVistaPreviaImagen();
         inicializarBotonesGuardado();
         inicializarSelectorEtiquetasEditor();

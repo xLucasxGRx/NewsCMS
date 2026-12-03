@@ -31,9 +31,23 @@ async function iniciarUsuariosAdmin() {
 
         csrfTokenUsuarios = datos.csrf_token || "";
         mostrarCabeceraUsuarios(datos.usuario);
-        renderizarSidebarUsuarios(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilUsuarios();
-        inicializarSalirUsuarios();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: datos.permisos || {},
+                activoClave: "people",
+                subActivoHref: "usuarios.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Usuarios" }
+                ],
+                obtenerCsrf: () => csrfTokenUsuarios
+            });
+        } else {
+            renderizarSidebarUsuarios(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilUsuarios();
+            inicializarSalirUsuarios();
+        }
         inicializarFiltrosUsuarios();
         inicializarFormulariosUsuarios();
 

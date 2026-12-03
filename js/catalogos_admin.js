@@ -44,9 +44,22 @@ async function iniciarCatalogosAdmin() {
 
         csrfTokenCatalogo = datos.csrf_token || "";
         mostrarCabeceraCatalogo(datos.usuario);
-        renderizarSidebarCatalogo(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilCatalogo();
-        inicializarSalirCatalogo();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos,
+                activoClave: tipoCatalogo === "etiquetas" ? "etiquetas" : "categorias",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: tipoCatalogo === "etiquetas" ? "Etiquetas" : "Categorías" }
+                ],
+                obtenerCsrf: () => csrfTokenCatalogo
+            });
+        } else {
+            renderizarSidebarCatalogo(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilCatalogo();
+            inicializarSalirCatalogo();
+        }
         inicializarFormularioCatalogo();
 
         if (tipoCatalogo === "etiquetas") {

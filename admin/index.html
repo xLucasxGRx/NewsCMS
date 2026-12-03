@@ -3,73 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Administrativo — NewsCMS</title>
-    <link rel="stylesheet" href="../css/admin.css">
+    <title>Panel de control — NewsCMS</title>
+    <link rel="stylesheet" href="../css/admin.css?v=20261202d">
+    <link rel="stylesheet" href="../css/drupal_admin.css?v=20261202d">
 </head>
-<body>
+<body class="admin-drupal">
     <div id="contenedor-admin" class="contenedor-admin" hidden>
-        <!-- Barra lateral de módulos autorizados según rol -->
-        <aside id="barra-lateral" class="barra-lateral" aria-label="Módulos del panel administrativo">
-            <div class="marca-admin">
-                <a href="index.html" class="logo-admin">News<span>CMS</span></a>
-                <span id="rol-sidebar" class="rol-usuario"></span>
-            </div>
-
-            <nav class="menu-lateral">
-                <p class="grupo-menu">Módulos disponibles</p>
-                <ul id="lista-modulos" class="lista-modulos"></ul>
-            </nav>
-
-            <div class="pie-sidebar">
-                <a href="../index.html" class="enlace-volver">&larr; Volver al portal público</a>
-            </div>
-        </aside>
+        <!-- Barra lateral estilo Drupal con iconos y navegación agrupada por permisos -->
+        <aside id="barra-lateral" class="barra-lateral drupal-sidebar" aria-label="Navegación administrativa"></aside>
 
         <!-- Área principal del panel -->
         <div class="area-principal">
-            <header class="cabecera-admin cabecera-dashboard">
-                <div class="cabecera-izquierda">
-                    <button
-                        type="button"
-                        id="boton-sidebar"
-                        class="boton-sidebar"
-                        aria-expanded="false"
-                        aria-controls="barra-lateral"
-                        aria-label="Mostrar u ocultar menú lateral"
-                    >
-                        &#9776;
-                    </button>
-                    <div class="titulo-cabecera-bloque">
-                        <h1 id="titulo-modulo" class="titulo-modulo">Dashboard</h1>
-                        <p class="subtitulo-modulo">Resumen general y actividad editorial reciente</p>
-                    </div>
-                </div>
+            <header id="cabecera-global-admin" class="cabecera-admin drupal-topbar"></header>
 
-                <div class="cabecera-derecha cabecera-usuario-dashboard">
-                    <div class="ficha-usuario-cabecera">
-                        <span id="nombre-usuario" class="perfil-previa"></span>
-                        <span id="rol-usuario" class="rol-usuario"></span>
-                    </div>
-                    <button type="button" id="boton-salir" class="boton-salir">Cerrar sesión</button>
-                </div>
-            </header>
-
-            <main class="contenido-admin contenido-dashboard">
-                <!-- Vista del Dashboard -->
+            <main class="contenido-admin drupal-contenido">
+                <!-- Vista del Panel de control -->
                 <section id="vista-dashboard" class="vista-modulo modulo-dashboard">
-                    <section id="bloque-estadisticas" class="bloque-estadisticas" aria-labelledby="titulo-resumen-kpi">
-                        <div class="cabecera-bloque-dashboard">
-                            <h2 id="titulo-resumen-kpi" class="titulo-bloque-dashboard">Indicadores del portal</h2>
-                            <span class="etiqueta-fuente-datos" title="Cifras actualizadas directamente desde la base de datos">
-                                Datos en vivo · MySQL
-                            </span>
+                    <div class="drupal-page-header">
+                        <div>
+                            <h1 id="titulo-modulo" class="drupal-page-title">Panel de control</h1>
+                            <p class="drupal-page-subtitle">Resumen del sistema, actividad editorial reciente y tareas principales</p>
                         </div>
+                        <div class="drupal-page-actions">
+                            <a href="editar_noticia.html" class="boton-primario-admin boton-nueva-dashboard">
+                                <span aria-hidden="true">+</span> Crear noticia
+                            </a>
+                        </div>
+                    </div>
 
-                        <div class="rejilla-estadisticas rejilla-kpi-dashboard" aria-label="Estadísticas desde MySQL">
-                            <article class="tarjeta-estadistica tarjeta-kpi kpi-total">
-                                <div class="cabecera-kpi">
-                                    <span class="etiqueta-estadistica">Total de noticias</span>
-                                    <span class="icono-kpi" aria-hidden="true">
+                    <!-- Indicadores KPI reales desde MySQL -->
+                    <section id="bloque-estadisticas" class="bloque-estadisticas" aria-label="Indicadores del sistema">
+                        <div class="rejilla-estadisticas drupal-kpi-grid">
+                            <article class="tarjeta-estadistica drupal-kpi-card kpi-total">
+                                <div class="drupal-kpi-top">
+                                    <span class="drupal-kpi-label">Total de noticias</span>
+                                    <span class="drupal-kpi-icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z"/>
                                             <path d="M14 3v5h5"/>
@@ -78,42 +46,42 @@
                                         </svg>
                                     </span>
                                 </div>
-                                <strong id="stat-total-noticias" class="valor-estadistica">0</strong>
-                                <span class="nota-kpi">Artículos registrados en el CMS</span>
+                                <strong id="stat-total-noticias" class="drupal-kpi-value">0</strong>
+                                <span class="drupal-kpi-note">Artículos registrados en el CMS</span>
                             </article>
 
-                            <article class="tarjeta-estadistica tarjeta-kpi kpi-publicadas">
-                                <div class="cabecera-kpi">
-                                    <span class="etiqueta-estadistica">Noticias publicadas</span>
-                                    <span class="icono-kpi" aria-hidden="true">
+                            <article class="tarjeta-estadistica drupal-kpi-card kpi-publicadas">
+                                <div class="drupal-kpi-top">
+                                    <span class="drupal-kpi-label">Publicadas</span>
+                                    <span class="drupal-kpi-icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                             <circle cx="12" cy="12" r="9"/>
                                             <path d="m8.5 12.5 2.5 2.5 4.5-5"/>
                                         </svg>
                                     </span>
                                 </div>
-                                <strong id="stat-noticias-publicadas" class="valor-estadistica">0</strong>
-                                <span class="nota-kpi">Visibles en el portal público</span>
+                                <strong id="stat-noticias-publicadas" class="drupal-kpi-value">0</strong>
+                                <span class="drupal-kpi-note">Visibles en el portal público</span>
                             </article>
 
-                            <article class="tarjeta-estadistica tarjeta-kpi kpi-pendientes">
-                                <div class="cabecera-kpi">
-                                    <span class="etiqueta-estadistica">Pendientes de revisión</span>
-                                    <span class="icono-kpi" aria-hidden="true">
+                            <article class="tarjeta-estadistica drupal-kpi-card kpi-pendientes">
+                                <div class="drupal-kpi-top">
+                                    <span class="drupal-kpi-label">Pendientes de revisión</span>
+                                    <span class="drupal-kpi-icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                             <circle cx="12" cy="12" r="9"/>
                                             <path d="M12 7v5l3 2"/>
                                         </svg>
                                     </span>
                                 </div>
-                                <strong id="stat-noticias-pendientes" class="valor-estadistica">0</strong>
-                                <span class="nota-kpi">En cola de aprobación editorial</span>
+                                <strong id="stat-noticias-pendientes" class="drupal-kpi-value">0</strong>
+                                <span class="drupal-kpi-note">En cola de aprobación editorial</span>
                             </article>
 
-                            <article class="tarjeta-estadistica tarjeta-kpi kpi-usuarios">
-                                <div class="cabecera-kpi">
-                                    <span class="etiqueta-estadistica">Total de usuarios</span>
-                                    <span class="icono-kpi" aria-hidden="true">
+                            <article class="tarjeta-estadistica drupal-kpi-card kpi-usuarios">
+                                <div class="drupal-kpi-top">
+                                    <span class="drupal-kpi-label">Usuarios editoriales</span>
+                                    <span class="drupal-kpi-icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                                             <circle cx="9" cy="7" r="4"/>
@@ -122,66 +90,136 @@
                                         </svg>
                                     </span>
                                 </div>
-                                <strong id="stat-total-usuarios" class="valor-estadistica">0</strong>
-                                <span class="nota-kpi">Cuentas editoriales del sistema</span>
+                                <strong id="stat-total-usuarios" class="drupal-kpi-value">0</strong>
+                                <span class="drupal-kpi-note">Administradores, editores y redactores</span>
                             </article>
                         </div>
                     </section>
 
-                    <!-- Tabla de noticias recientes -->
-                    <section class="panel-tabla panel-noticias-dashboard" aria-labelledby="titulo-tabla-noticias">
-                        <div class="cabecera-panel cabecera-panel-dashboard">
-                            <div class="cabecera-panel-texto">
-                                <h2 id="titulo-tabla-noticias">Noticias recientes</h2>
-                                <p class="subtitulo-panel">Últimos artículos creados o actualizados</p>
-                            </div>
-                            <div class="acciones-panel acciones-panel-dashboard">
-                                <span id="etiqueta-tabla" class="etiqueta-tabla">Estado: vacía</span>
-                                <a href="editar_noticia.html" class="boton-primario-admin boton-nueva-dashboard">
-                                    <span aria-hidden="true">+</span> Nueva noticia
-                                </a>
-                            </div>
+                    <!-- Rejilla principal estilo Drupal: Contenido reciente + Tareas principales -->
+                    <div class="drupal-dashboard-grid">
+                        <div class="drupal-dashboard-col-main">
+                            <!-- Tarjeta: Noticias recientes -->
+                            <section class="drupal-card panel-noticias-dashboard" aria-labelledby="titulo-tabla-noticias">
+                                <div class="drupal-card-header">
+                                    <div class="drupal-card-header-izq">
+                                        <span class="drupal-card-icono" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M4 5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z"/>
+                                                <path d="M14 3v5h5"/>
+                                            </svg>
+                                        </span>
+                                        <div>
+                                            <h2 id="titulo-tabla-noticias" class="drupal-card-title">Contenido reciente</h2>
+                                            <p class="drupal-card-subtitle">Últimos artículos creados o actualizados en el sistema</p>
+                                        </div>
+                                    </div>
+                                    <span id="etiqueta-tabla" class="etiqueta-tabla">Estado: cargando</span>
+                                </div>
+
+                                <div class="drupal-card-body-flush">
+                                    <div class="contenedor-tabla">
+                                        <table class="tabla-datos tabla-dashboard">
+                                            <thead>
+                                                <tr>
+                                                    <th class="col-titulo-dash">Título</th>
+                                                    <th class="col-categoria-dash">Categoría</th>
+                                                    <th class="col-autor-dash">Autor</th>
+                                                    <th class="col-estado-dash">Estado</th>
+                                                    <th class="col-fecha-dash">Fecha</th>
+                                                    <th class="col-acciones-dash">Acciones</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="cuerpo-tabla-dashboard">
+                                                <tr>
+                                                    <td colspan="6" class="fila-vacia">
+                                                        Cargando noticias recientes...
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="drupal-card-footer">
+                                    <a href="noticias.html" class="drupal-link-ver-mas">Ver todas las noticias &rarr;</a>
+                                </div>
+                            </section>
+
+                            <!-- Tarjeta: Noticias pendientes de revisión -->
+                            <section id="panel-pendientes-dashboard" class="drupal-card" aria-labelledby="titulo-pendientes-dashboard" hidden>
+                                <div class="drupal-card-header">
+                                    <div class="drupal-card-header-izq">
+                                        <span class="drupal-card-icono" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <circle cx="12" cy="12" r="9"/>
+                                                <path d="M12 7v5l3 2"/>
+                                            </svg>
+                                        </span>
+                                        <div>
+                                            <h2 id="titulo-pendientes-dashboard" class="drupal-card-title">Pendientes de revisión</h2>
+                                            <p class="drupal-card-subtitle">Noticias nuevas y propuestas de actualización en espera</p>
+                                        </div>
+                                    </div>
+                                    <span id="contador-pendientes-badge" class="etiqueta-tabla">0 pendientes</span>
+                                </div>
+
+                                <div class="drupal-card-body-flush">
+                                    <ul id="lista-pendientes-dashboard" class="drupal-pendientes-lista">
+                                        <li class="drupal-estado-vacio">Consultando cola de revisión...</li>
+                                    </ul>
+                                </div>
+
+                                <div class="drupal-card-footer">
+                                    <a href="revision.html" class="drupal-link-ver-mas">Ir al centro de revisión editorial &rarr;</a>
+                                </div>
+                            </section>
                         </div>
 
-                        <div class="contenedor-tabla">
-                            <table class="tabla-datos tabla-dashboard">
-                                <thead>
-                                    <tr>
-                                        <th class="col-titulo-dash">Título</th>
-                                        <th class="col-categoria-dash">Categoría</th>
-                                        <th class="col-autor-dash">Autor</th>
-                                        <th class="col-estado-dash">Estado</th>
-                                        <th class="col-fecha-dash">Fecha</th>
-                                        <th class="col-acciones-dash">Acciones</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="cuerpo-tabla-dashboard">
-                                    <tr>
-                                        <td colspan="6" class="fila-vacia">
-                                            Aún no existen noticias registradas en el sistema.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="drupal-dashboard-col-side">
+                            <!-- Tarjeta: Tareas principales / Accesos rápidos -->
+                            <section id="panel-tareas-principales" class="drupal-card" aria-labelledby="titulo-tareas-principales">
+                                <div class="drupal-card-header">
+                                    <div class="drupal-card-header-izq">
+                                        <span class="drupal-card-icono" aria-hidden="true">
+                                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M9 11l3 3L22 4"/>
+                                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+                                            </svg>
+                                        </span>
+                                        <div>
+                                            <h2 id="titulo-tareas-principales" class="drupal-card-title">Tareas principales</h2>
+                                            <p class="drupal-card-subtitle">Accesos rápidos autorizados para tu rol</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="drupal-card-body-flush">
+                                    <ul id="lista-tareas-principales" class="drupal-action-list"></ul>
+                                </div>
+                            </section>
                         </div>
-                    </section>
+                    </div>
                 </section>
 
                 <!-- Vista para módulos pendientes de desarrollo -->
                 <section id="vista-modulo-vacio" class="vista-modulo oculto" aria-live="polite">
-                    <div class="tarjeta-modulo-vacio">
-                        <span class="etiqueta-previa">Módulo pendiente</span>
-                        <h2 id="nombre-modulo-detalle">Módulo</h2>
-                        <p id="descripcion-modulo-detalle">
-                            Este módulo forma parte del panel de NewsCMS y se implementará en las
-                            próximas fases del proyecto.
-                        </p>
+                    <div class="drupal-card">
+                        <div class="drupal-card-header">
+                            <h2 id="nombre-modulo-detalle" class="drupal-card-title">Módulo</h2>
+                        </div>
+                        <div class="drupal-card-body">
+                            <p id="descripcion-modulo-detalle">
+                                Este módulo forma parte del panel de NewsCMS y se implementará en las próximas fases del proyecto.
+                            </p>
+                        </div>
                     </div>
                 </section>
             </main>
         </div>
     </div>
 
-    <script src="../js/admin.js"></script>
+    <script src="../js/admin_drupal_shell.js?v=20261202d"></script>
+    <script src="../js/admin.js?v=20261202d"></script>
 </body>
 </html>

@@ -4,55 +4,24 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Administración de Usuarios — NewsCMS</title>
-    <link rel="stylesheet" href="../css/admin.css">
+    <link rel="stylesheet" href="../css/admin.css?v=20261202d">
+    <link rel="stylesheet" href="../css/drupal_admin.css?v=20261202d">
 </head>
-<body>
+<body class="admin-drupal">
     <div id="contenedor-admin" class="contenedor-admin" hidden>
-        <aside id="barra-lateral" class="barra-lateral" aria-label="Módulos del panel administrativo">
-            <div class="marca-admin">
-                <a href="index.html" class="logo-admin">News<span>CMS</span></a>
-                <span id="rol-sidebar" class="rol-usuario"></span>
-            </div>
-
-            <nav class="menu-lateral">
-                <p class="grupo-menu">Módulos disponibles</p>
-                <ul id="lista-modulos" class="lista-modulos"></ul>
-            </nav>
-
-            <div class="pie-sidebar">
-                <a href="../index.html" class="enlace-volver">&larr; Volver al portal público</a>
-            </div>
-        </aside>
+        <aside id="barra-lateral" class="barra-lateral drupal-sidebar" aria-label="Navegación administrativa"></aside>
 
         <div class="area-principal">
-            <header class="cabecera-admin cabecera-usuarios-admin">
-                <div class="cabecera-izquierda">
-                    <button
-                        type="button"
-                        id="boton-sidebar"
-                        class="boton-sidebar"
-                        aria-expanded="false"
-                        aria-controls="barra-lateral"
-                        aria-label="Mostrar u ocultar menú lateral"
-                    >
-                        &#9776;
-                    </button>
-                    <div class="titulo-cabecera-bloque">
-                        <h1 class="titulo-modulo">Gestión de Usuarios</h1>
-                        <p class="subtitulo-modulo">Administra cuentas internas del personal editorial y sus roles</p>
+            <header id="cabecera-global-admin" class="cabecera-admin drupal-topbar"></header>
+
+            <main class="contenido-admin contenido-usuarios-admin drupal-contenido">
+                <div class="drupal-page-header">
+                    <div>
+                        <h1 class="drupal-page-title">Usuarios</h1>
+                        <p class="drupal-page-subtitle">Administra cuentas editoriales de administradores, editores y redactores</p>
                     </div>
                 </div>
 
-                <div class="cabecera-derecha cabecera-usuario-modulo">
-                    <div class="ficha-usuario-cabecera">
-                        <span id="nombre-usuario" class="perfil-previa"></span>
-                        <span id="rol-usuario" class="rol-usuario"></span>
-                    </div>
-                    <button type="button" id="boton-salir" class="boton-salir">Cerrar sesión</button>
-                </div>
-            </header>
-
-            <main class="contenido-admin contenido-usuarios-admin">
                 <div class="modulo-usuarios">
                     <div class="encabezado-modulo-usuarios">
                         <div class="texto-encabezado-usuarios">
@@ -231,6 +200,7 @@
         </div>
     </div>
 
-    <script src="../js/usuarios_admin.js"></script>
+    <script src="../js/admin_drupal_shell.js?v=20261202d"></script>
+    <script src="../js/usuarios_admin.js?v=20261202d"></script>
 </body>
 </html>

@@ -1,0 +1,1346 @@
+/* ==========================================================================
+   NewsCMS — Sistema de Diseño Administrativo Inspirado en Drupal (Claro / Gin)
+   Hoja reutilizable bajo body.admin-drupal para migración progresiva sin
+   afectar las páginas administrativas aún no rediseñadas.
+   ========================================================================== */
+
+:root {
+    --drupal-azul: #003cc5;
+    --drupal-azul-hover: #003399;
+    --drupal-azul-claro: #eef4ff;
+    --drupal-azul-claro-borde: #d3e2fd;
+    --drupal-azul-activo: #e6efff;
+    --drupal-fondo: #f5f7fa;
+    --drupal-superficie: #ffffff;
+    --drupal-texto: #222330;
+    --drupal-texto-suave: #545560;
+    --drupal-borde: #d8dce6;
+    --drupal-borde-suave: #eaedf4;
+
+    /* Estados editoriales */
+    --drupal-publicado-bg: #e6f4ea;
+    --drupal-publicado-txt: #137333;
+    --drupal-publicado-borde: #b7dfbf;
+    --drupal-borrador-bg: #f1f3f5;
+    --drupal-borrador-txt: #495057;
+    --drupal-borrador-borde: #d8dde3;
+    --drupal-pendiente-bg: #fef7e0;
+    --drupal-pendiente-txt: #9a5700;
+    --drupal-pendiente-borde: #f5d580;
+    --drupal-error-bg: #fce8e6;
+    --drupal-error-txt: #c5221f;
+    --drupal-error-borde: #f5c2be;
+
+    --drupal-radio: 8px;
+    --drupal-radio-lg: 10px;
+    --drupal-sombra-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --drupal-sombra: 0 2px 8px rgba(15, 23, 42, 0.06);
+}
+
+/* Garantía estricta de atributo HTML hidden (corrige solapamiento con display:flex) */
+body.admin-drupal [hidden] {
+    display: none !important;
+}
+
+body.admin-drupal {
+    background-color: var(--drupal-fondo);
+    color: var(--drupal-texto);
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+/* ==========================================================================
+   Shell principal: Sidebar + Área principal
+   ========================================================================== */
+
+body.admin-drupal .contenedor-admin {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--drupal-fondo);
+}
+
+/* Sidebar vertical estilo Drupal CMS */
+body.admin-drupal .barra-lateral.drupal-sidebar {
+    width: 268px;
+    flex-shrink: 0;
+    background-color: var(--drupal-superficie);
+    color: var(--drupal-texto);
+    border-right: 1px solid var(--drupal-borde);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 40;
+}
+
+body.admin-drupal .marca-admin.drupal-marca {
+    padding: 1rem 1.15rem;
+    border-bottom: 1px solid var(--drupal-borde-suave);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    background-color: var(--drupal-superficie);
+}
+
+body.admin-drupal .drupal-marca-identidad {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-decoration: none;
+    min-width: 0;
+}
+
+body.admin-drupal .drupal-marca-isotipo {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--drupal-azul) 0%, #2563eb 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(0, 60, 197, 0.25);
+}
+
+body.admin-drupal .drupal-marca-textos {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+body.admin-drupal .logo-admin {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.18rem;
+    font-weight: 700;
+    color: var(--drupal-texto);
+    line-height: 1.15;
+    text-decoration: none;
+}
+
+body.admin-drupal .logo-admin span {
+    color: var(--drupal-azul);
+}
+
+body.admin-drupal .drupal-marca-sub {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--drupal-texto-suave);
+}
+
+body.admin-drupal .marca-admin .rol-usuario {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 999px;
+    background-color: var(--drupal-azul-claro);
+    color: var(--drupal-azul);
+    border: 1px solid var(--drupal-azul-claro-borde);
+    flex-shrink: 0;
+}
+
+/* Navegación agrupada en sidebar */
+body.admin-drupal .menu-lateral.drupal-menu {
+    padding: 0.85rem 0.75rem 1rem;
+    flex: 1;
+}
+
+body.admin-drupal .lista-modulos.drupal-nav-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+body.admin-drupal .drupal-nav-seccion {
+    margin-top: 0.55rem;
+    padding: 0.25rem 0.6rem 0.15rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #747786;
+}
+
+body.admin-drupal .drupal-nav-seccion:first-child {
+    margin-top: 0;
+}
+
+body.admin-drupal .drupal-nav-item {
+    display: flex;
+    flex-direction: column;
+}
+
+body.admin-drupal .drupal-nav-link,
+body.admin-drupal .boton-modulo.drupal-nav-link {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.54rem 0.72rem;
+    border-radius: var(--drupal-radio);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--drupal-texto);
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.admin-drupal .drupal-nav-link:hover,
+body.admin-drupal .boton-modulo.drupal-nav-link:hover {
+    background-color: var(--drupal-fondo);
+    color: var(--drupal-azul);
+}
+
+body.admin-drupal .drupal-nav-link.activo,
+body.admin-drupal .boton-modulo.drupal-nav-link.activo {
+    background-color: var(--drupal-azul-activo);
+    color: var(--drupal-azul);
+    border-color: var(--drupal-azul-claro-borde);
+    font-weight: 700;
+}
+
+body.admin-drupal .drupal-nav-icono {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #5d6475;
+}
+
+body.admin-drupal .drupal-nav-link.activo .drupal-nav-icono,
+body.admin-drupal .drupal-nav-link:hover .drupal-nav-icono {
+    color: var(--drupal-azul);
+}
+
+body.admin-drupal .drupal-sublista {
+    list-style: none;
+    margin: 0.15rem 0 0.25rem 1.45rem;
+    padding: 0.15rem 0 0.15rem 0.7rem;
+    border-left: 1px solid var(--drupal-borde);
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+}
+
+body.admin-drupal .drupal-sublink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.33rem 0.55rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--drupal-texto-suave);
+    text-decoration: none;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+body.admin-drupal .drupal-sublink:hover {
+    background-color: var(--drupal-fondo);
+    color: var(--drupal-azul);
+}
+
+body.admin-drupal .drupal-sublink.activo {
+    color: var(--drupal-azul);
+    background-color: var(--drupal-azul-claro);
+    font-weight: 600;
+}
+
+body.admin-drupal .pie-sidebar.drupal-pie-sidebar {
+    padding: 0.85rem 0.9rem;
+    border-top: 1px solid var(--drupal-borde-suave);
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    background-color: #fafbfd;
+}
+
+body.admin-drupal .drupal-pie-enlace {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--drupal-texto-suave);
+    text-decoration: none;
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body.admin-drupal .drupal-pie-enlace:hover {
+    background-color: var(--drupal-azul-claro);
+    color: var(--drupal-azul);
+}
+
+/* ==========================================================================
+   Área principal, Topbar y Breadcrumbs
+   ========================================================================== */
+
+body.admin-drupal .area-principal {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--drupal-fondo);
+}
+
+body.admin-drupal .cabecera-admin.drupal-topbar {
+    background-color: var(--drupal-superficie);
+    border-bottom: 1px solid var(--drupal-borde);
+    padding: 0.72rem 1.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+}
+
+body.admin-drupal .drupal-topbar-izq {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+body.admin-drupal .boton-sidebar {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--drupal-radio);
+    border: 1px solid var(--drupal-borde);
+    background-color: var(--drupal-superficie);
+    color: var(--drupal-texto);
+    font-size: 1.05rem;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+body.admin-drupal .boton-sidebar:hover {
+    border-color: var(--drupal-azul);
+    color: var(--drupal-azul);
+}
+
+/* Breadcrumbs estilo Drupal */
+body.admin-drupal .drupal-breadcrumbs ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.84rem;
+    color: var(--drupal-texto-suave);
+}
+
+body.admin-drupal .drupal-breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+body.admin-drupal .drupal-breadcrumbs li + li::before {
+    content: "›";
+    color: #94a3b8;
+    font-size: 0.95rem;
+    line-height: 1;
+}
+
+body.admin-drupal .drupal-breadcrumbs a {
+    color: var(--drupal-azul);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+body.admin-drupal .drupal-breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+body.admin-drupal .drupal-breadcrumbs [aria-current="page"] {
+    color: var(--drupal-texto);
+    font-weight: 600;
+}
+
+body.admin-drupal .drupal-topbar-der {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-shrink: 0;
+}
+
+body.admin-drupal .drupal-enlace-portal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.7rem;
+    border-radius: 6px;
+    border: 1px solid var(--drupal-borde);
+    background-color: var(--drupal-superficie);
+    color: var(--drupal-texto);
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+
+body.admin-drupal .drupal-enlace-portal:hover {
+    border-color: var(--drupal-azul);
+    color: var(--drupal-azul);
+    background-color: var(--drupal-azul-claro);
+}
+
+body.admin-drupal .ficha-usuario-cabecera {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--drupal-fondo);
+    border: 1px solid var(--drupal-borde-suave);
+}
+
+body.admin-drupal .perfil-previa {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--drupal-texto);
+}
+
+body.admin-drupal .cabecera-derecha .rol-usuario {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.15rem 0.45rem;
+    border-radius: 999px;
+    background-color: var(--drupal-azul-claro);
+    color: var(--drupal-azul);
+}
+
+body.admin-drupal .boton-salir {
+    padding: 0.42rem 0.8rem;
+    border-radius: 6px;
+    border: 1px solid var(--drupal-error-borde);
+    background-color: var(--drupal-error-bg);
+    color: var(--drupal-error-txt);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+body.admin-drupal .boton-salir:hover {
+    background-color: var(--drupal-error-txt);
+    color: #ffffff;
+}
+
+/* ==========================================================================
+   Contenedor principal y cabecera de página estilo Drupal
+   ========================================================================== */
+
+body.admin-drupal .contenido-admin.drupal-contenido {
+    padding: 1.5rem 1.85rem 2.5rem;
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+body.admin-drupal .drupal-page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--drupal-borde);
+}
+
+body.admin-drupal .drupal-page-title {
+    margin: 0;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--drupal-texto);
+    line-height: 1.18;
+}
+
+body.admin-drupal .drupal-page-subtitle {
+    margin: 0.3rem 0 0;
+    font-size: 0.92rem;
+    color: var(--drupal-texto-suave);
+}
+
+body.admin-drupal .drupal-page-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+/* ==========================================================================
+   Componentes Reutilizables: Botones, Cards, Tablas, Badges, Alertas, Forms
+   ========================================================================== */
+
+body.admin-drupal .boton-primario-admin,
+body.admin-drupal .drupal-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.56rem 1.05rem;
+    border-radius: var(--drupal-radio);
+    border: 1px solid var(--drupal-azul);
+    background-color: var(--drupal-azul);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: var(--drupal-sombra-sm);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+body.admin-drupal .boton-primario-admin:hover,
+body.admin-drupal .drupal-btn-primary:hover {
+    background-color: var(--drupal-azul-hover);
+    border-color: var(--drupal-azul-hover);
+    color: #ffffff;
+}
+
+body.admin-drupal .boton-secundario-admin,
+body.admin-drupal .drupal-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.54rem 1rem;
+    border-radius: var(--drupal-radio);
+    border: 1px solid var(--drupal-borde);
+    background-color: var(--drupal-superficie);
+    color: var(--drupal-texto);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+body.admin-drupal .boton-secundario-admin:hover,
+body.admin-drupal .drupal-btn-secondary:hover {
+    background-color: var(--drupal-fondo);
+    border-color: #b7c0d2;
+    color: var(--drupal-azul);
+}
+
+/* Tarjeta Drupal con encabezado azul claro */
+body.admin-drupal .drupal-card {
+    background-color: var(--drupal-superficie);
+    border: 1px solid var(--drupal-borde);
+    border-radius: var(--drupal-radio-lg);
+    box-shadow: var(--drupal-sombra-sm);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+body.admin-drupal .drupal-card-header {
+    background-color: var(--drupal-azul-claro);
+    border-bottom: 1px solid var(--drupal-azul-claro-borde);
+    padding: 0.85rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+body.admin-drupal .drupal-card-header-izq {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-width: 0;
+}
+
+body.admin-drupal .drupal-card-icono {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background-color: #ffffff;
+    border: 1px solid var(--drupal-azul-claro-borde);
+    color: var(--drupal-azul);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+body.admin-drupal .drupal-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0b2459;
+    line-height: 1.25;
+}
+
+body.admin-drupal .drupal-card-subtitle {
+    margin: 0.12rem 0 0;
+    font-size: 0.8rem;
+    color: #425372;
+}
+
+body.admin-drupal .drupal-card-body {
+    padding: 1.15rem 1.2rem;
+}
+
+body.admin-drupal .drupal-card-body-flush {
+    padding: 0;
+}
+
+body.admin-drupal .drupal-card-footer {
+    padding: 0.78rem 1.2rem;
+    background-color: #fafbfd;
+    border-top: 1px solid var(--drupal-borde-suave);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+body.admin-drupal .drupal-link-ver-mas {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--drupal-azul);
+    text-decoration: none;
+}
+
+body.admin-drupal .drupal-link-ver-mas:hover {
+    text-decoration: underline;
+}
+
+/* ==========================================================================
+   KPIs del Dashboard estilo Drupal
+   ========================================================================== */
+
+body.admin-drupal .drupal-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+body.admin-drupal .drupal-kpi-card {
+    background-color: var(--drupal-superficie);
+    border: 1px solid var(--drupal-borde);
+    border-top: 3px solid var(--drupal-azul);
+    border-radius: var(--drupal-radio-lg);
+    padding: 1rem 1.1rem;
+    box-shadow: var(--drupal-sombra-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+body.admin-drupal .drupal-kpi-card.kpi-publicadas {
+    border-top-color: #137333;
+}
+
+body.admin-drupal .drupal-kpi-card.kpi-pendientes {
+    border-top-color: #d97706;
+}
+
+body.admin-drupal .drupal-kpi-card.kpi-usuarios {
+    border-top-color: #4f46e5;
+}
+
+body.admin-drupal .drupal-kpi-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+body.admin-drupal .drupal-kpi-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--drupal-texto-suave);
+}
+
+body.admin-drupal .drupal-kpi-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 7px;
+    background-color: var(--drupal-azul-claro);
+    color: var(--drupal-azul);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.admin-drupal .drupal-kpi-card.kpi-publicadas .drupal-kpi-icon {
+    background-color: var(--drupal-publicado-bg);
+    color: var(--drupal-publicado-txt);
+}
+
+body.admin-drupal .drupal-kpi-card.kpi-pendientes .drupal-kpi-icon {
+    background-color: var(--drupal-pendiente-bg);
+    color: var(--drupal-pendiente-txt);
+}
+
+body.admin-drupal .drupal-kpi-card.kpi-usuarios .drupal-kpi-icon {
+    background-color: #eef2ff;
+    color: #4338ca;
+}
+
+body.admin-drupal .drupal-kpi-icon svg {
+    width: 17px;
+    height: 17px;
+}
+
+body.admin-drupal .drupal-kpi-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--drupal-texto);
+    font-variant-numeric: tabular-nums;
+}
+
+body.admin-drupal .drupal-kpi-note {
+    font-size: 0.78rem;
+    color: var(--drupal-texto-suave);
+}
+
+/* Rejilla principal del Dashboard (contenido + tareas principales) */
+body.admin-drupal .drupal-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2.15fr) minmax(265px, 1fr);
+    gap: 1.15rem;
+    align-items: start;
+}
+
+body.admin-drupal .drupal-dashboard-col-main,
+body.admin-drupal .drupal-dashboard-col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-width: 0;
+}
+
+/* Lista de tareas rápidas y enlaces Drupal */
+body.admin-drupal .drupal-action-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+body.admin-drupal .drupal-action-list li + li {
+    border-top: 1px solid var(--drupal-borde-suave);
+}
+
+body.admin-drupal .drupal-action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.85rem 1.15rem;
+    text-decoration: none;
+    color: var(--drupal-texto);
+    transition: background-color 0.14s ease;
+}
+
+body.admin-drupal .drupal-action-item:hover {
+    background-color: #f8faff;
+}
+
+body.admin-drupal .drupal-action-item-icono {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    background-color: var(--drupal-azul-claro);
+    color: var(--drupal-azul);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+body.admin-drupal .drupal-action-item-texto {
+    display: flex;
+    flex-direction: column;
+    gap: 0.12rem;
+    flex: 1;
+    min-width: 0;
+}
+
+body.admin-drupal .drupal-action-item-titulo {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--drupal-azul);
+}
+
+body.admin-drupal .drupal-action-item:hover .drupal-action-item-titulo {
+    text-decoration: underline;
+}
+
+body.admin-drupal .drupal-action-item-desc {
+    font-size: 0.8rem;
+    color: var(--drupal-texto-suave);
+    line-height: 1.38;
+}
+
+/* Lista de pendientes en Dashboard */
+body.admin-drupal .drupal-pendientes-lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+body.admin-drupal .drupal-pendientes-item {
+    padding: 0.85rem 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.9rem;
+    border-bottom: 1px solid var(--drupal-borde-suave);
+}
+
+body.admin-drupal .drupal-pendientes-item:last-child {
+    border-bottom: none;
+}
+
+body.admin-drupal .drupal-pendientes-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-width: 0;
+}
+
+body.admin-drupal .drupal-pendientes-titulo {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--drupal-texto);
+}
+
+body.admin-drupal .drupal-pendientes-meta {
+    font-size: 0.78rem;
+    color: var(--drupal-texto-suave);
+}
+
+body.admin-drupal .drupal-estado-vacio {
+    padding: 1.35rem 1.2rem;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--drupal-texto-suave);
+}
+
+/* ==========================================================================
+   Tablas limpias y Badges de estado
+   ========================================================================== */
+
+body.admin-drupal .contenedor-tabla {
+    width: 100%;
+    overflow-x: auto;
+}
+
+body.admin-drupal .tabla-datos {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+body.admin-drupal .tabla-datos thead th {
+    background-color: #f8faff;
+    color: #364152;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    text-align: left;
+    padding: 0.68rem 0.65rem;
+    border-bottom: 1px solid var(--drupal-borde);
+    white-space: nowrap;
+}
+
+body.admin-drupal .tabla-datos tbody td {
+    padding: 0.7rem 0.65rem;
+    border-bottom: 1px solid var(--drupal-borde-suave);
+    color: var(--drupal-texto);
+    vertical-align: middle;
+}
+
+body.admin-drupal .celda-fecha-dash,
+body.admin-drupal .celda-acciones-dash {
+    white-space: nowrap;
+}
+
+body.admin-drupal .celda-acciones-dash {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+body.admin-drupal .tabla-datos tbody tr:hover {
+    background-color: #fafcff;
+}
+
+body.admin-drupal .tabla-datos tbody tr:last-child td {
+    border-bottom: none;
+}
+
+body.admin-drupal .titulo-noticia-dash {
+    font-weight: 600;
+    color: var(--drupal-texto);
+}
+
+body.admin-drupal .chip-categoria-dash {
+    display: inline-block;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background-color: var(--drupal-fondo);
+    border: 1px solid var(--drupal-borde);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--drupal-texto-suave);
+}
+
+body.admin-drupal .estado-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.58rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border: 1px solid transparent;
+    white-space: nowrap;
+}
+
+body.admin-drupal .estado-badge.estado-publicada {
+    background-color: var(--drupal-publicado-bg);
+    color: var(--drupal-publicado-txt);
+    border-color: var(--drupal-publicado-borde);
+}
+
+body.admin-drupal .estado-badge.estado-borrador {
+    background-color: var(--drupal-borrador-bg);
+    color: var(--drupal-borrador-txt);
+    border-color: var(--drupal-borrador-borde);
+}
+
+body.admin-drupal .estado-badge.estado-pendiente_revision,
+body.admin-drupal .estado-badge.estado-cambios_solicitados {
+    background-color: var(--drupal-pendiente-bg);
+    color: var(--drupal-pendiente-txt);
+    border-color: var(--drupal-pendiente-borde);
+}
+
+body.admin-drupal .estado-badge.estado-archivada {
+    background-color: var(--drupal-error-bg);
+    color: var(--drupal-error-txt);
+    border-color: var(--drupal-error-borde);
+}
+
+body.admin-drupal .etiqueta-tabla {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.22rem 0.6rem;
+    border-radius: 999px;
+    background-color: #ffffff;
+    border: 1px solid var(--drupal-azul-claro-borde);
+    color: var(--drupal-azul);
+}
+
+body.admin-drupal .enlace-accion {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.62rem;
+    border-radius: 6px;
+    border: 1px solid var(--drupal-borde);
+    background-color: #ffffff;
+    color: var(--drupal-azul);
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+body.admin-drupal .enlace-accion:hover {
+    background-color: var(--drupal-azul-claro);
+    border-color: var(--drupal-azul);
+}
+
+body.admin-drupal .enlace-accion.enlace-ver {
+    color: var(--drupal-texto-suave);
+}
+
+body.admin-drupal .enlace-accion.enlace-ver:hover {
+    color: var(--drupal-texto);
+    background-color: var(--drupal-fondo);
+}
+
+/* ==========================================================================
+   Configuración estilo Drupal (Tarjetas agrupadas + Formularios + Matriz)
+   ========================================================================== */
+
+body.admin-drupal .drupal-config-grupos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+
+body.admin-drupal .modulo-configuracion {
+    display: flex;
+    flex-direction: column;
+    gap: 1.35rem;
+}
+
+body.admin-drupal .campo-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+body.admin-drupal .campo-admin label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--drupal-texto);
+}
+
+body.admin-drupal .campo-admin input[type="text"],
+body.admin-drupal .campo-admin input[type="email"],
+body.admin-drupal .campo-admin input[type="url"],
+body.admin-drupal .campo-admin input[type="search"],
+body.admin-drupal .campo-admin select,
+body.admin-drupal .campo-admin textarea {
+    width: 100%;
+    padding: 0.58rem 0.78rem;
+    border-radius: var(--drupal-radio);
+    border: 1px solid #c5cbd8;
+    background-color: #ffffff;
+    color: var(--drupal-texto);
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+body.admin-drupal .campo-admin input:focus,
+body.admin-drupal .campo-admin select:focus,
+body.admin-drupal .campo-admin textarea:focus {
+    outline: none;
+    border-color: var(--drupal-azul);
+    box-shadow: 0 0 0 3px rgba(0, 60, 197, 0.14);
+}
+
+body.admin-drupal .rejilla-campos-config {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.15rem;
+}
+
+body.admin-drupal .campo-completo {
+    grid-column: 1 / -1;
+}
+
+body.admin-drupal .barra-acciones-config {
+    margin-top: 1.15rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--drupal-borde-suave);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    flex-wrap: wrap;
+}
+
+/* Alertas reutilizables */
+body.admin-drupal .alerta-admin {
+    padding: 0.72rem 1rem;
+    border-radius: var(--drupal-radio);
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+}
+
+body.admin-drupal .alerta-admin-exito {
+    background-color: var(--drupal-publicado-bg);
+    color: var(--drupal-publicado-txt);
+    border-color: var(--drupal-publicado-borde);
+}
+
+body.admin-drupal .alerta-admin-error {
+    background-color: var(--drupal-error-bg);
+    color: var(--drupal-error-txt);
+    border-color: var(--drupal-error-borde);
+}
+
+/* Leyenda y matriz de roles */
+body.admin-drupal .leyenda-matriz {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+body.admin-drupal .badge-leyenda {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+}
+
+body.admin-drupal .badge-editable {
+    background-color: #ffffff;
+    color: var(--drupal-azul);
+    border-color: var(--drupal-azul-claro-borde);
+}
+
+body.admin-drupal .badge-fijo {
+    background-color: var(--drupal-borrador-bg);
+    color: var(--drupal-borrador-txt);
+    border-color: var(--drupal-borrador-borde);
+}
+
+body.admin-drupal .badge-protegido-leyenda {
+    background-color: var(--drupal-pendiente-bg);
+    color: var(--drupal-pendiente-txt);
+    border-color: var(--drupal-pendiente-borde);
+}
+
+body.admin-drupal .fila-grupo-matriz td {
+    background-color: #f3f6fc;
+    color: #0b2459;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.55rem 1rem;
+}
+
+body.admin-drupal .fila-grupo-protegido td {
+    background-color: #fef9ec;
+    color: #92400e;
+}
+
+body.admin-drupal .etiqueta-protegido {
+    margin-left: 0.45rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background-color: var(--drupal-pendiente-bg);
+    color: var(--drupal-pendiente-txt);
+    border: 1px solid var(--drupal-pendiente-borde);
+}
+
+body.admin-drupal .descripcion-permiso {
+    margin: 0.18rem 0 0;
+    font-size: 0.79rem;
+    color: var(--drupal-texto-suave);
+}
+
+body.admin-drupal .nota-dependencias-roles {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--drupal-texto-suave);
+}
+
+/* Paginación y modales base reutilizables */
+body.admin-drupal .drupal-paginacion {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    padding: 0.85rem 1.2rem;
+    border-top: 1px solid var(--drupal-borde-suave);
+}
+
+/* Coherencia visual compartida en módulos integrados */
+body.admin-drupal .panel-tabla,
+body.admin-drupal .panel-lista-publicidad,
+body.admin-drupal .panel-redes-tarjetas,
+body.admin-drupal .panel-galeria-temas,
+body.admin-drupal .barra-estado-tema,
+body.admin-drupal .barra-instalacion-tema,
+body.admin-drupal .tarjeta-form {
+    background-color: var(--drupal-superficie);
+    border-color: var(--drupal-borde);
+    border-radius: var(--drupal-radio-lg);
+}
+
+body.admin-drupal .drupal-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 35;
+}
+
+/* ==========================================================================
+   Responsive (Desktop / Tablet / Móvil)
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+    body.admin-drupal .drupal-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body.admin-drupal .drupal-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 960px) {
+    body.admin-drupal .contenedor-admin {
+        flex-direction: column;
+    }
+
+    body.admin-drupal .boton-sidebar {
+        display: inline-flex;
+    }
+
+    body.admin-drupal .barra-lateral.drupal-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+        z-index: 60;
+    }
+
+    body.admin-drupal .barra-lateral.drupal-sidebar.abierta {
+        transform: translateX(0);
+    }
+
+    body.admin-drupal .cabecera-admin.drupal-topbar {
+        padding: 0.7rem 1rem;
+    }
+
+    body.admin-drupal .contenido-admin.drupal-contenido {
+        padding: 1.15rem 1rem 2rem;
+    }
+
+    body.admin-drupal .drupal-config-grupos {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    body.admin-drupal .drupal-enlace-portal {
+        display: none;
+    }
+
+    body.admin-drupal .ficha-usuario-cabecera .rol-usuario {
+        display: none;
+    }
+
+    body.admin-drupal .drupal-page-title {
+        font-size: 1.5rem;
+    }
+
+    body.admin-drupal .rejilla-campos-config {
+        grid-template-columns: 1fr;
+    }
+
+    body.admin-drupal .tabla-dashboard thead {
+        display: none;
+    }
+
+    body.admin-drupal .tabla-dashboard tbody,
+    body.admin-drupal .tabla-dashboard tr,
+    body.admin-drupal .tabla-dashboard td {
+        display: block;
+        width: 100%;
+    }
+
+    body.admin-drupal .tabla-dashboard tr {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--drupal-borde);
+    }
+
+    body.admin-drupal .tabla-dashboard td {
+        padding: 0.25rem 0;
+        border-bottom: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        text-align: right;
+    }
+
+    body.admin-drupal .tabla-dashboard td::before {
+        content: attr(data-etiqueta);
+        font-size: 0.74rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--drupal-texto-suave);
+        text-align: left;
+    }
+
+    body.admin-drupal .tabla-dashboard td.fila-vacia {
+        display: block;
+        text-align: center;
+    }
+
+    body.admin-drupal .tabla-dashboard td.fila-vacia::before {
+        content: none;
+    }
+}
+
+@media (max-width: 520px) {
+    body.admin-drupal .drupal-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.admin-drupal .cabecera-admin.drupal-topbar {
+        flex-wrap: nowrap;
+        gap: 0.5rem;
+    }
+
+    body.admin-drupal .drupal-breadcrumbs ol {
+        font-size: 0.78rem;
+    }
+
+    body.admin-drupal .boton-salir {
+        padding: 0.35rem 0.6rem;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    body.admin-drupal .drupal-topbar-der {
+        gap: 0.45rem;
+    }
+
+    body.admin-drupal .ficha-usuario-cabecera {
+        display: none;
+    }
+}

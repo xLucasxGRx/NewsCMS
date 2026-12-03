@@ -101,7 +101,7 @@ function tieneRol($rolesPermitidos): bool
 /**
  * Protege una página exigiendo que el usuario haya iniciado sesión.
  */
-function requerirAutenticacion(string $rutaAcceso = 'acceso.php'): void
+function requerirAutenticacion(string $rutaAcceso = 'acceso.html'): void
 {
     if (!estaAutenticado()) {
         header('Location: ' . $rutaAcceso);

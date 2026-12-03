@@ -3,115 +3,264 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Configuración General — NewsCMS</title>
-    <link rel="stylesheet" href="../css/admin.css">
+    <title>Configuración — NewsCMS</title>
+    <link rel="stylesheet" href="../css/admin.css?v=20261202d">
+    <link rel="stylesheet" href="../css/drupal_admin.css?v=20261202d">
 </head>
-<body>
+<body class="admin-drupal">
     <div id="contenedor-admin" class="contenedor-admin" hidden>
-        <aside id="barra-lateral" class="barra-lateral" aria-label="Módulos del panel administrativo">
-            <div class="marca-admin">
-                <a href="index.html" class="logo-admin">News<span>CMS</span></a>
-                <span id="rol-sidebar" class="rol-usuario"></span>
-            </div>
-
-            <nav class="menu-lateral">
-                <p class="grupo-menu">Módulos disponibles</p>
-                <ul id="lista-modulos" class="lista-modulos"></ul>
-            </nav>
-
-            <div class="pie-sidebar">
-                <a href="../index.html" class="enlace-volver">&larr; Volver al portal público</a>
-            </div>
-        </aside>
+        <!-- Barra lateral estilo Drupal -->
+        <aside id="barra-lateral" class="barra-lateral drupal-sidebar" aria-label="Navegación administrativa"></aside>
 
         <div class="area-principal">
-            <header class="cabecera-admin cabecera-dashboard">
-                <div class="cabecera-izquierda">
-                    <button
-                        type="button"
-                        id="boton-sidebar"
-                        class="boton-sidebar"
-                        aria-expanded="false"
-                        aria-controls="barra-lateral"
-                        aria-label="Mostrar u ocultar menú lateral"
-                    >
-                        &#9776;
-                    </button>
-                    <div class="titulo-cabecera-bloque">
-                        <h1 class="titulo-modulo">Configuración General</h1>
-                        <p class="subtitulo-modulo">Identidad institucional del portal y matriz de permisos por rol</p>
+            <header id="cabecera-global-admin" class="cabecera-admin drupal-topbar"></header>
+
+            <main class="contenido-admin drupal-contenido">
+                <div class="drupal-page-header">
+                    <div>
+                        <h1 class="drupal-page-title">Configuración</h1>
+                        <p class="drupal-page-subtitle">Centro de administración general, identidad del portal, roles y accesos a módulos</p>
                     </div>
                 </div>
 
-                <div class="cabecera-derecha cabecera-usuario-dashboard">
-                    <div class="ficha-usuario-cabecera">
-                        <span id="nombre-usuario" class="perfil-previa"></span>
-                        <span id="rol-usuario" class="rol-usuario"></span>
-                    </div>
-                    <button type="button" id="boton-salir" class="boton-salir">Cerrar sesión</button>
-                </div>
-            </header>
+                <!-- Tarjetas agrupadas de configuración estilo Drupal (/admin/config) -->
+                <section class="drupal-config-grupos" aria-label="Categorías de configuración">
+                    <!-- Grupo 1: Sistema y portal -->
+                    <article class="drupal-card">
+                        <div class="drupal-card-header">
+                            <div class="drupal-card-header-izq">
+                                <span class="drupal-card-icono" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="3"/>
+                                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2 class="drupal-card-title">Sistema y portal</h2>
+                                    <p class="drupal-card-subtitle">Identidad pública y sindicación del sitio</p>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="drupal-action-list">
+                            <li>
+                                <a href="#seccion-portal" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Configuración general del portal</span>
+                                        <span class="drupal-action-item-desc">Edita nombre, subtítulo, correo de contacto, descripción y pie de página.</span>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="../php/rss.php" target="_blank" rel="noopener noreferrer" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Canal RSS automático &nearr;</span>
+                                        <span class="drupal-action-item-desc">Verifica la salida XML pública con las 20 noticias publicadas más recientes.</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </article>
 
-            <main class="contenido-admin contenido-dashboard">
+                    <!-- Grupo 2: Personas y control de acceso -->
+                    <article class="drupal-card">
+                        <div class="drupal-card-header">
+                            <div class="drupal-card-header-izq">
+                                <span class="drupal-card-icono" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2 class="drupal-card-title">Personas y control de acceso</h2>
+                                    <p class="drupal-card-subtitle">Cuentas editoriales y permisos dinámicos</p>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="drupal-action-list">
+                            <li>
+                                <a href="#seccion-roles-permisos" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Roles y permisos</span>
+                                        <span class="drupal-action-item-desc">Ajusta permisos editables para Editor y Redactor manteniendo protegidos los de Administrador.</span>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="usuarios.html" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Administración de usuarios</span>
+                                        <span class="drupal-action-item-desc">Crea, edita, activa o restablece contraseñas de administradores, editores y redactores.</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <!-- Grupo 3: Contenido y estructura -->
+                    <article class="drupal-card">
+                        <div class="drupal-card-header">
+                            <div class="drupal-card-header-izq">
+                                <span class="drupal-card-icono" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M4 7h16"/>
+                                        <path d="M4 12h10"/>
+                                        <path d="M4 17h7"/>
+                                        <circle cx="18" cy="15" r="3"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2 class="drupal-card-title">Contenido y estructura</h2>
+                                    <p class="drupal-card-subtitle">Flujo editorial, taxonomía y archivo</p>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="drupal-action-list">
+                            <li>
+                                <a href="categorias.html" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Categorías</span>
+                                        <span class="drupal-action-item-desc">Gestiona las secciones temáticas principales del portal.</span>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="etiquetas.html" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Etiquetas</span>
+                                        <span class="drupal-action-item-desc">Administra el catálogo normalizado de etiquetas de noticias.</span>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="revision.html" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Revisión editorial</span>
+                                        <span class="drupal-action-item-desc">Aprueba borradores nuevos y propuestas de actualización de noticias publicadas.</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </article>
+
+                    <!-- Grupo 4: Apariencia y complementos -->
+                    <article class="drupal-card">
+                        <div class="drupal-card-header">
+                            <div class="drupal-card-header-izq">
+                                <span class="drupal-card-icono" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 3a9 9 0 0 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h4a5 5 0 0 0 0-9h-4Z"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2 class="drupal-card-title">Apariencia y complementos</h2>
+                                    <p class="drupal-card-subtitle">Temas visuales y configuración de plugins activos</p>
+                                </div>
+                            </div>
+                        </div>
+                        <ul class="drupal-action-list">
+                            <li>
+                                <a href="temas.html" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Temas instalados</span>
+                                        <span class="drupal-action-item-desc">Activa Newspaper, Digital Magazine, Tech Blog, Sports News o el diseño original.</span>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="complementos.html" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Extender (Complementos)</span>
+                                        <span class="drupal-action-item-desc">Activa o instala Última hora, Nube de etiquetas, Redes sociales, Comentarios, Boletín y Publicidad.</span>
+                                    </span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="newsletter.html" class="drupal-action-item">
+                                    <span class="drupal-action-item-texto">
+                                        <span class="drupal-action-item-titulo">Boletín informativo (Newsletter)</span>
+                                        <span class="drupal-action-item-desc">Administra suscriptores y envío de boletines SMTP.</span>
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </article>
+                </section>
+
+                <!-- Secciones funcionales existentes de Configuración -->
                 <div class="modulo-configuracion">
-                    <section class="tarjeta-form tarjeta-config-general" aria-labelledby="titulo-form-config">
-                        <div class="cabecera-bloque-config">
-                            <div class="titulo-bloque-config">
-                                <span class="indicador-seccion-config" aria-hidden="true">Portal público</span>
-                                <h2 id="titulo-form-config">Configuración del portal</h2>
-                                <p class="descripcion-seccion">
-                                    Datos básicos de identidad, contacto y pie de página mostrados en el sitio público.
-                                </p>
+                    <section id="seccion-portal" class="drupal-card tarjeta-config-general" aria-labelledby="titulo-form-config">
+                        <div class="drupal-card-header">
+                            <div class="drupal-card-header-izq">
+                                <span class="drupal-card-icono" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 20h9"/>
+                                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2 id="titulo-form-config" class="drupal-card-title">Configuración del portal</h2>
+                                    <p class="drupal-card-subtitle">Datos básicos de identidad, contacto y pie de página mostrados en el sitio público</p>
+                                </div>
                             </div>
                         </div>
 
-                        <div id="mensaje-configuracion" class="alerta-admin" role="status" hidden></div>
+                        <div class="drupal-card-body">
+                            <div id="mensaje-configuracion" class="alerta-admin" role="status" hidden></div>
 
-                        <form id="formulario-configuracion" class="formulario-cambios" novalidate>
-                            <div class="rejilla-campos-config">
-                                <div class="campo-admin">
-                                    <label for="nombre-portal">Nombre del portal</label>
-                                    <input type="text" id="nombre-portal" name="nombre_portal" maxlength="80" required>
+                            <form id="formulario-configuracion" class="formulario-cambios" novalidate>
+                                <div class="rejilla-campos-config">
+                                    <div class="campo-admin">
+                                        <label for="nombre-portal">Nombre del portal</label>
+                                        <input type="text" id="nombre-portal" name="nombre_portal" maxlength="80" required>
+                                    </div>
+
+                                    <div class="campo-admin">
+                                        <label for="subtitulo-portal">Subtítulo del portal</label>
+                                        <input type="text" id="subtitulo-portal" name="subtitulo_portal" maxlength="150">
+                                    </div>
+
+                                    <div class="campo-admin campo-completo campo-correo-config">
+                                        <label for="correo-contacto">Correo de contacto <span class="etiqueta-opcional">(opcional)</span></label>
+                                        <input type="email" id="correo-contacto" name="correo_contacto" maxlength="150" placeholder="contacto@ejemplo.com">
+                                    </div>
+
+                                    <div class="campo-admin campo-textarea-config">
+                                        <label for="descripcion-portal">Descripción del sitio</label>
+                                        <textarea id="descripcion-portal" name="descripcion_portal" rows="3" maxlength="300"></textarea>
+                                    </div>
+
+                                    <div class="campo-admin campo-textarea-config">
+                                        <label for="texto-pie-pagina">Texto del pie de página</label>
+                                        <textarea id="texto-pie-pagina" name="texto_pie_pagina" rows="3" maxlength="300"></textarea>
+                                    </div>
                                 </div>
 
-                                <div class="campo-admin">
-                                    <label for="subtitulo-portal">Subtítulo del portal</label>
-                                    <input type="text" id="subtitulo-portal" name="subtitulo_portal" maxlength="150">
+                                <div class="celda-acciones barra-acciones-config">
+                                    <button type="submit" id="btn-guardar-config" class="boton-primario-admin">Guardar cambios</button>
+                                    <button type="button" id="btn-restaurar-config" class="boton-secundario-admin">
+                                        Restaurar valores del formulario
+                                    </button>
                                 </div>
-
-                                <div class="campo-admin campo-completo campo-correo-config">
-                                    <label for="correo-contacto">Correo de contacto <span class="etiqueta-opcional">(opcional)</span></label>
-                                    <input type="email" id="correo-contacto" name="correo_contacto" maxlength="150" placeholder="contacto@ejemplo.com">
-                                </div>
-
-                                <div class="campo-admin campo-textarea-config">
-                                    <label for="descripcion-portal">Descripción del sitio</label>
-                                    <textarea id="descripcion-portal" name="descripcion_portal" rows="3" maxlength="300"></textarea>
-                                </div>
-
-                                <div class="campo-admin campo-textarea-config">
-                                    <label for="texto-pie-pagina">Texto del pie de página</label>
-                                    <textarea id="texto-pie-pagina" name="texto_pie_pagina" rows="3" maxlength="300"></textarea>
-                                </div>
-                            </div>
-
-                            <div class="celda-acciones barra-acciones-config">
-                                <button type="submit" id="btn-guardar-config" class="boton-primario-admin">Guardar cambios</button>
-                                <button type="button" id="btn-restaurar-config" class="boton-secundario-admin">
-                                    Restaurar valores del formulario
-                                </button>
-                            </div>
-                        </form>
+                            </form>
+                        </div>
                     </section>
 
-                    <section class="panel-tabla seccion-roles-permisos" aria-labelledby="titulo-roles-permisos">
-                        <div class="cabecera-bloque-config cabecera-roles-permisos">
-                            <div class="titulo-bloque-config">
-                                <span class="indicador-seccion-config" aria-hidden="true">Control de acceso</span>
-                                <h2 id="titulo-roles-permisos">Roles y permisos</h2>
-                                <p class="descripcion-seccion">
-                                    Configura los permisos editoriales de Editor y Redactor. Los permisos administrativos son exclusivos del Administrador.
-                                </p>
+                    <section id="seccion-roles-permisos" class="drupal-card seccion-roles-permisos" aria-labelledby="titulo-roles-permisos">
+                        <div class="drupal-card-header">
+                            <div class="drupal-card-header-izq">
+                                <span class="drupal-card-icono" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2 id="titulo-roles-permisos" class="drupal-card-title">Roles y permisos</h2>
+                                    <p class="drupal-card-subtitle">Configura permisos editoriales de Editor y Redactor. Los administrativos son exclusivos del Administrador</p>
+                                </div>
                             </div>
                             <div class="leyenda-matriz" aria-label="Leyenda de permisos">
                                 <span class="badge-leyenda badge-editable">Editable</span>
@@ -120,41 +269,45 @@
                             </div>
                         </div>
 
-                        <div id="mensaje-roles-permisos" class="alerta-admin alerta-bloque-roles" role="status" hidden></div>
+                        <div class="drupal-card-body-flush">
+                            <div class="drupal-card-body" style="padding-bottom: 0;">
+                                <div id="mensaje-roles-permisos" class="alerta-admin alerta-bloque-roles" role="status" hidden></div>
+                            </div>
 
-                        <div class="contenedor-tabla contenedor-matriz-permisos">
-                            <table class="tabla-datos tabla-matriz-permisos">
-                                <thead>
-                                    <tr>
-                                        <th class="col-permiso-matriz">Permiso</th>
-                                        <th class="col-rol-matriz col-rol-fija-head">
-                                            <span class="cabecera-rol-nombre cabecera-rol-admin">
-                                                <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
-                                                    <path d="M11.5 7V5a3.5 3.5 0 1 0-7 0v2H3.5A1.5 1.5 0 0 0 2 8.5v5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 12.5 7h-1Zm-5.5-2a2 2 0 1 1 4 0v2H6V5Z"/>
-                                                </svg>
-                                                <span>Administrador</span>
-                                            </span>
-                                            <span class="cabecera-rol-estado cabecera-rol-estado-fijo">Solo lectura</span>
-                                        </th>
-                                        <th class="col-rol-matriz">
-                                            <span class="cabecera-rol-nombre">Editor</span>
-                                            <span class="cabecera-rol-estado cabecera-rol-estado-editable">Editable</span>
-                                        </th>
-                                        <th class="col-rol-matriz">
-                                            <span class="cabecera-rol-nombre">Redactor</span>
-                                            <span class="cabecera-rol-estado cabecera-rol-estado-editable">Editable</span>
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody id="cuerpo-matriz-permisos">
-                                    <tr>
-                                        <td colspan="4" class="fila-vacia">Cargando matriz de permisos...</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                            <div class="contenedor-tabla contenedor-matriz-permisos">
+                                <table class="tabla-datos tabla-matriz-permisos">
+                                    <thead>
+                                        <tr>
+                                            <th class="col-permiso-matriz">Permiso</th>
+                                            <th class="col-rol-matriz col-rol-fija-head">
+                                                <span class="cabecera-rol-nombre cabecera-rol-admin">
+                                                    <svg viewBox="0 0 16 16" width="13" height="13" fill="currentColor" aria-hidden="true">
+                                                        <path d="M11.5 7V5a3.5 3.5 0 1 0-7 0v2H3.5A1.5 1.5 0 0 0 2 8.5v5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 12.5 7h-1Zm-5.5-2a2 2 0 1 1 4 0v2H6V5Z"/>
+                                                    </svg>
+                                                    <span>Administrador</span>
+                                                </span>
+                                                <span class="cabecera-rol-estado cabecera-rol-estado-fijo">Solo lectura</span>
+                                            </th>
+                                            <th class="col-rol-matriz">
+                                                <span class="cabecera-rol-nombre">Editor</span>
+                                                <span class="cabecera-rol-estado cabecera-rol-estado-editable">Editable</span>
+                                            </th>
+                                            <th class="col-rol-matriz">
+                                                <span class="cabecera-rol-nombre">Redactor</span>
+                                                <span class="cabecera-rol-estado cabecera-rol-estado-editable">Editable</span>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cuerpo-matriz-permisos">
+                                        <tr>
+                                            <td colspan="4" class="fila-vacia">Cargando matriz de permisos...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
-                        <div class="barra-acciones-config barra-acciones-roles">
+                        <div class="drupal-card-footer barra-acciones-roles">
                             <p class="nota-dependencias-roles">
                                 Las dependencias funcionales entre permisos se validan automáticamente y entran en vigor al guardar.
                             </p>
@@ -171,6 +324,7 @@
         </div>
     </div>
 
-    <script src="../js/configuracion_admin.js"></script>
+    <script src="../js/admin_drupal_shell.js?v=20261202d"></script>
+    <script src="../js/configuracion_admin.js?v=20261202d"></script>
 </body>
 </html>

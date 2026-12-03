@@ -33,9 +33,24 @@ async function iniciarListadoNoticias() {
         csrfTokenNoticias = datos.csrf_token || "";
         const permisos = datos.permisos || {};
         mostrarDatosCabecera(datos.usuario);
-        renderizarSidebarNoticias(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilNoticias();
-        inicializarSalirNoticias();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos,
+                activoClave: "content",
+                subActivoHref: "noticias.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Contenido", href: "noticias.html" },
+                    { texto: "Todas las noticias" }
+                ],
+                obtenerCsrf: () => csrfTokenNoticias
+            });
+        } else {
+            renderizarSidebarNoticias(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilNoticias();
+            inicializarSalirNoticias();
+        }
 
         if (datos.permisos && !permisos.crear_noticias) {
             document.querySelectorAll('a[href="editar_noticia.html"]').forEach((enlace) => {
@@ -73,9 +88,12 @@ async function iniciarListadoNoticias() {
 
         const filtroBusqueda = document.getElementById("filtro-busqueda");
         const filtroAutor = document.getElementById("filtro-autor");
+        const filtroCategoria = document.getElementById("filtro-categoria");
         const filtroEstado = document.getElementById("filtro-estado");
         const btnAnterior = document.getElementById("btn-noticias-anterior");
         const btnSiguiente = document.getElementById("btn-noticias-siguiente");
+
+        await cargarCategoriasFiltroNoticias(filtroCategoria);
 
         const recargarInmediatoDesdePagina1 = () => {
             if (temporizadorFiltroNoticias) {
@@ -104,6 +122,9 @@ async function iniciarListadoNoticias() {
         if (filtroAutor) {
             filtroAutor.addEventListener("input", programarRecargaFiltros);
             filtroAutor.addEventListener("search", recargarInmediatoDesdePagina1);
+        }
+        if (filtroCategoria) {
+            filtroCategoria.addEventListener("change", recargarInmediatoDesdePagina1);
         }
         if (filtroEstado) {
             filtroEstado.addEventListener("change", recargarInmediatoDesdePagina1);
@@ -341,9 +362,31 @@ function renderizarEstadoErrorNoticias(cuerpo, detalle) {
     }
 }
 
+async function cargarCategoriasFiltroNoticias(selectEl) {
+    if (!selectEl) {
+        return;
+    }
+    try {
+        const resp = await fetch("../php/catalogos.php", { credentials: "same-origin" });
+        if (!resp.ok) {
+            return;
+        }
+        const datos = await resp.json();
+        (datos.categorias || []).forEach((cat) => {
+            const opt = document.createElement("option");
+            opt.value = String(cat.id);
+            opt.textContent = cat.nombre;
+            selectEl.appendChild(opt);
+        });
+    } catch {
+        // Mantener opción predeterminada
+    }
+}
+
 async function cargarNoticiasAdmin() {
     const q = (document.getElementById("filtro-busqueda")?.value || "").trim();
     const autor = (document.getElementById("filtro-autor")?.value || "").trim();
+    const categoriaId = document.getElementById("filtro-categoria")?.value || "";
     const estado = document.getElementById("filtro-estado")?.value || "";
     const cuerpo = document.getElementById("cuerpo-tabla-noticias");
     const totalEl = document.getElementById("total-registros");
@@ -366,6 +409,9 @@ async function cargarNoticiasAdmin() {
     }
     if (autor) {
         params.set("autor", autor);
+    }
+    if (categoriaId) {
+        params.set("categoria_id", categoriaId);
     }
     if (estado) {
         params.set("estado", estado);

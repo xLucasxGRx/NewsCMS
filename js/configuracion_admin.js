@@ -34,9 +34,23 @@ async function iniciarConfiguracionAdmin() {
 
         csrfTokenConfig = datos.csrf_token || "";
         mostrarCabeceraConfig(datos.usuario);
-        renderizarSidebarConfig(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilConfig();
-        inicializarSalirConfig();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: datos.permisos || {},
+                activoClave: "configuration",
+                subActivoHref: "configuracion.html#seccion-portal",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Configuración" }
+                ],
+                obtenerCsrf: () => csrfTokenConfig
+            });
+        } else {
+            renderizarSidebarConfig(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilConfig();
+            inicializarSalirConfig();
+        }
         inicializarFormularioConfig();
         inicializarEventosRolesPermisos();
 

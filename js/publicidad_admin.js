@@ -31,9 +31,24 @@ async function iniciarPublicidadAdmin() {
 
         csrfTokenPublicidad = datos.csrf_token || "";
         mostrarCabeceraPublicidad(datos.usuario);
-        renderizarSidebarPublicidad(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilPublicidad();
-        inicializarSalirPublicidad();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: datos.permisos || {},
+                activoClave: "extend",
+                subActivoHref: "publicidad.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Extender", href: "complementos.html" },
+                    { texto: "Gestor de publicidad" }
+                ],
+                obtenerCsrf: () => csrfTokenPublicidad
+            });
+        } else {
+            renderizarSidebarPublicidad(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilPublicidad();
+            inicializarSalirPublicidad();
+        }
         inicializarVistaPreviaAnuncio();
         inicializarFormularioPublicidad();
 

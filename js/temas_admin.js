@@ -31,9 +31,23 @@ async function iniciarTemasAdmin() {
 
         csrfTokenTemas = datos.csrf_token || "";
         mostrarCabeceraTemas(datos.usuario);
-        renderizarSidebarTemas(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilTemas();
-        inicializarSalirTemas();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: datos.permisos || {},
+                activoClave: "appearance",
+                subActivoHref: "temas.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Apariencia" }
+                ],
+                obtenerCsrf: () => csrfTokenTemas
+            });
+        } else {
+            renderizarSidebarTemas(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilTemas();
+            inicializarSalirTemas();
+        }
         inicializarFormularioTemas();
 
         document.getElementById("contenedor-admin").hidden = false;
@@ -138,8 +152,8 @@ async function cargarTemasInstalados() {
                 ? "tarjeta-tema tema-activo"
                 : "tarjeta-tema tema-inactiva";
 
-            // Zona superior: representación decorativa neutra de maquetación visual
-            tarjeta.appendChild(crearPreviewDecorativaTema(estaActivo));
+            // Zona superior: vista previa fiel a la paleta y estilo del tema real
+            tarjeta.appendChild(crearPreviewDecorativaTema(item, estaActivo));
 
             // Zona central: nombre, versión, estado y descripción
             const cuerpoTarjeta = document.createElement("div");
@@ -356,32 +370,110 @@ function renderizarEstadoVacioTemas(contenedor) {
     contenedor.appendChild(caja);
 }
 
-function crearPreviewDecorativaTema(estaActivo) {
+function crearPreviewDecorativaTema(tema, estaActivo) {
+    const perfiles = {
+        newspaper: {
+            fondo: "#faf8f4",
+            superficie: "#ffffff",
+            barra: "#111111",
+            acento: "#6b1d1d",
+            borde: "#d6d3cd",
+            radio: "0px",
+            etiqueta: "Periódico · Serif clásico"
+        },
+        digital_magazine: {
+            fondo: "#fbf8f4",
+            superficie: "#ffffff",
+            barra: "#4a1942",
+            acento: "#d1495b",
+            borde: "#eadfd3",
+            radio: "12px",
+            etiqueta: "Revista · Editorial moderno"
+        },
+        tech_blog: {
+            fondo: "#0b1120",
+            superficie: "#111827",
+            barra: "#1e293b",
+            acento: "#38bdf8",
+            borde: "#334155",
+            radio: "8px",
+            etiqueta: "Tech · Modo oscuro"
+        },
+        sports_news: {
+            fondo: "#f3f4f6",
+            superficie: "#ffffff",
+            barra: "#111111",
+            acento: "#d90429",
+            borde: "#d1d5db",
+            radio: "4px",
+            etiqueta: "Deportes · Alto contraste"
+        }
+    };
+
+    const id = String(tema?.identificador || "");
+    const p = perfiles[id] || {
+        fondo: "#f4f6f9",
+        superficie: "#ffffff",
+        barra: "#162a45",
+        acento: "#b91c1c",
+        borde: "#e5e7eb",
+        radio: "6px",
+        etiqueta: "Tema personalizado"
+    };
+
     const preview = document.createElement("div");
     preview.className = estaActivo
         ? "tema-preview-decorativa preview-tema-activa"
         : "tema-preview-decorativa";
+    preview.style.backgroundColor = p.fondo;
+    preview.style.borderBottom = `1px solid ${p.borde}`;
     preview.setAttribute("aria-hidden", "true");
 
     const marco = document.createElement("div");
     marco.className = "esquema-maqueta-tema";
+    marco.style.backgroundColor = p.superficie;
+    marco.style.borderColor = p.borde;
+    marco.style.borderRadius = p.radio;
+    marco.style.overflow = "hidden";
 
     const barra = document.createElement("div");
     barra.className = "esquema-barra";
+    barra.style.backgroundColor = p.barra;
+    barra.style.borderBottom = `2px solid ${p.acento}`;
+    barra.style.height = "16px";
+    barra.style.borderRadius = "0";
 
     const cuerpo = document.createElement("div");
     cuerpo.className = "esquema-cuerpo";
+    cuerpo.style.padding = "8px";
 
     const principal = document.createElement("div");
     principal.className = "esquema-bloque-principal";
+    principal.style.backgroundColor = p.fondo;
+    principal.style.border = `1px solid ${p.borde}`;
+    principal.style.borderTop = `3px solid ${p.acento}`;
+    principal.style.borderRadius = p.radio;
 
     const lateral = document.createElement("div");
     lateral.className = "esquema-bloque-lateral";
+    lateral.style.backgroundColor = p.fondo;
+    lateral.style.border = `1px solid ${p.borde}`;
+    lateral.style.borderRadius = p.radio;
+
+    const pieEtiqueta = document.createElement("div");
+    pieEtiqueta.style.fontSize = "11px";
+    pieEtiqueta.style.fontWeight = "700";
+    pieEtiqueta.style.padding = "4px 8px";
+    pieEtiqueta.style.color = id === "tech_blog" ? "#e2e8f0" : p.barra;
+    pieEtiqueta.style.backgroundColor = p.fondo;
+    pieEtiqueta.style.borderTop = `1px solid ${p.borde}`;
+    pieEtiqueta.textContent = p.etiqueta;
 
     cuerpo.appendChild(principal);
     cuerpo.appendChild(lateral);
     marco.appendChild(barra);
     marco.appendChild(cuerpo);
+    marco.appendChild(pieEtiqueta);
     preview.appendChild(marco);
     return preview;
 }

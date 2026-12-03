@@ -40,9 +40,22 @@ async function iniciarRevisionEditorial() {
 
         csrfTokenRevision = datos.csrf_token || "";
         mostrarCabeceraRevision(datos.usuario);
-        renderizarSidebarRevision(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilRevision();
-        inicializarSalirRevision();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: permisosRevision,
+                activoClave: "revision",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Revisión editorial" }
+                ],
+                obtenerCsrf: () => csrfTokenRevision
+            });
+        } else {
+            renderizarSidebarRevision(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilRevision();
+            inicializarSalirRevision();
+        }
         inicializarCentroRevision();
 
         document.getElementById("contenedor-admin").hidden = false;

@@ -33,9 +33,23 @@ async function iniciarComplementosAdmin() {
         csrfTokenComplementos = datos.csrf_token || "";
         permisosComplementos = datos.permisos || {};
         mostrarCabeceraComplementos(datos.usuario);
-        renderizarSidebarComplementos(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilComplementos();
-        inicializarSalirComplementos();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: permisosComplementos,
+                activoClave: "extend",
+                subActivoHref: "complementos.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Extender" }
+                ],
+                obtenerCsrf: () => csrfTokenComplementos
+            });
+        } else {
+            renderizarSidebarComplementos(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilComplementos();
+            inicializarSalirComplementos();
+        }
         inicializarFormularioZip();
 
         document.getElementById("contenedor-admin").hidden = false;

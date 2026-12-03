@@ -59,9 +59,24 @@ async function iniciarNewsletterAdmin() {
 
         csrfTokenNewsletter = datos.csrf_token || "";
         mostrarCabeceraNewsletter(datos.usuario);
-        renderizarSidebarNewsletter(datos.modulos_permitidos || ["Dashboard"]);
-        inicializarSidebarMovilNewsletter();
-        inicializarSalirNewsletter();
+        if (window.NewsCmsDrupalShell) {
+            window.NewsCmsDrupalShell.aplicarShellPagina({
+                modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
+                permisos: datos.permisos || {},
+                activoClave: "extend",
+                subActivoHref: "newsletter.html",
+                rutaMiga: [
+                    { texto: "Administración", href: "index.html" },
+                    { texto: "Extender", href: "complementos.html" },
+                    { texto: "Boletín informativo" }
+                ],
+                obtenerCsrf: () => csrfTokenNewsletter
+            });
+        } else {
+            renderizarSidebarNewsletter(datos.modulos_permitidos || ["Dashboard"]);
+            inicializarSidebarMovilNewsletter();
+            inicializarSalirNewsletter();
+        }
         inicializarPestanasNewsletter();
         inicializarControlesListadosNewsletter();
         inicializarFormularioBoletin();
