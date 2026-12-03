@@ -70,9 +70,10 @@ async function aplicarConfiguracionPortal() {
             }
         }
 
-        // Texto del pie de página
+        // Texto del pie de página (ignorar texto técnico legado para conservar la descripción editorial)
         const textoPie = document.querySelector(".pie-marca p");
-        if (textoPie && cfg.texto_pie_pagina) {
+        const textoLegadoTecnico = "Sistema de gestión de contenidos de noticias desarrollado sin frameworks con HTML5, CSS3, JavaScript, PHP y MySQL.";
+        if (textoPie && cfg.texto_pie_pagina && cfg.texto_pie_pagina.trim() !== textoLegadoTecnico) {
             textoPie.textContent = cfg.texto_pie_pagina;
         }
 
