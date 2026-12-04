@@ -1,0 +1,303 @@
+/* ==========================================================================
+   NewsCMS — Tema SPORTS NEWS (Periódico Deportivo Profesional)
+   Cabecera deportiva de alto impacto, franja de titulares, hero dividido
+   oscuro de alto contraste, panel de agenda/resultados y titulares bold.
+   ========================================================================== */
+
+:root {
+    --color-fondo: #f1f5f9;
+    --color-superficie: #ffffff;
+    --color-primario: #0b1120;
+    --color-acento: #16a34a;
+    --color-texto: #0f172a;
+    --color-texto-suave: #475569;
+    --color-borde: #cbd5e1;
+}
+
+body.tema-sports_news {
+    background-color: var(--color-fondo);
+    color: var(--color-texto);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+/* 1. Cabecera deportiva de alto impacto */
+body.tema-sports_news .barra-superior {
+    background-color: #16a34a;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.76rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+body.tema-sports_news .encabezado {
+    background-color: #0b1120;
+    color: #ffffff;
+    border-bottom: 4px solid #16a34a;
+}
+
+body.tema-sports_news .logotipo {
+    font-family: Impact, "Arial Narrow", "Segoe UI", sans-serif;
+    font-size: 2.1rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #ffffff;
+}
+
+body.tema-sports_news .logotipo span {
+    color: #22c55e;
+}
+
+body.tema-sports_news .lema {
+    color: #94a3b8;
+    text-transform: uppercase;
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    font-weight: 700;
+}
+
+body.tema-sports_news .buscador input {
+    background: #1e293b;
+    border: 1px solid #334155;
+    color: #ffffff;
+}
+
+body.tema-sports_news .buscador input::placeholder {
+    color: #94a3b8;
+}
+
+body.tema-sports_news .buscador button {
+    background: #16a34a;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+body.tema-sports_news .navegacion {
+    background-color: #111827;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.tema-sports_news .enlace-nav {
+    color: #e2e8f0;
+    font-weight: 800;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-radius: 4px;
+}
+
+body.tema-sports_news .enlace-nav:hover,
+body.tema-sports_news .enlace-nav.activo {
+    background-color: #16a34a;
+    color: #ffffff;
+}
+
+/* 2. Franja deportiva de últimas noticias */
+body.tema-sports_news .sn-ticker-deportivo {
+    background: #0f172a;
+    color: #f8fafc;
+    border-left: 5px solid #dc2626;
+    border-radius: 8px;
+    padding: 0.7rem 1rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+body.tema-sports_news .sn-live-badge {
+    background: #dc2626;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+body.tema-sports_news .sn-ticker-items {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+body.tema-sports_news .sn-ticker-items a {
+    color: #e2e8f0;
+    text-decoration: none;
+}
+
+body.tema-sports_news .sn-ticker-items a:hover {
+    color: #4ade80;
+    text-decoration: underline;
+}
+
+/* 3. Hero deportivo dividido de alto contraste */
+body.tema-sports_news .sn-hero-deportivo {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    background: #111827;
+    color: #ffffff;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    border-bottom: 4px solid #16a34a;
+    box-shadow: 0 14px 32px rgba(11, 17, 32, 0.16);
+}
+
+body.tema-sports_news .sn-hero-media {
+    min-height: 360px;
+    background: #1e293b;
+}
+
+body.tema-sports_news .sn-hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+body.tema-sports_news .sn-hero-panel {
+    padding: 2rem 2.15rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.85rem;
+}
+
+body.tema-sports_news .sn-cat-badge {
+    align-self: flex-start;
+    background: #16a34a;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding: 0.25rem 0.65rem;
+    border-radius: 4px;
+}
+
+body.tema-sports_news .sn-hero-panel h2 {
+    font-size: 1.95rem;
+    font-weight: 900;
+    line-height: 1.12;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+}
+
+body.tema-sports_news .sn-hero-panel h2 a {
+    color: #ffffff;
+    text-decoration: none;
+}
+
+body.tema-sports_news .sn-hero-bajada {
+    color: #cbd5e1;
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
+
+body.tema-sports_news .sn-hero-meta {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #94a3b8;
+    text-transform: uppercase;
+}
+
+body.tema-sports_news .sn-hero-btn {
+    align-self: flex-start;
+    background: #22c55e;
+    color: #052e16;
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 0.05em;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+body.tema-sports_news .sn-hero-btn:hover {
+    background: #4ade80;
+}
+
+/* 4. Panel de Marcador y Agenda (sin datos ficticios) */
+body.tema-sports_news .sn-panel-marcador {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 5px solid #16a34a;
+    border-radius: 8px;
+    padding: 0.95rem 1.25rem;
+    margin-bottom: 1.75rem;
+}
+
+body.tema-sports_news .sn-marcador-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.35rem;
+}
+
+body.tema-sports_news .sn-marcador-head strong {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #0b1120;
+}
+
+body.tema-sports_news .sn-marcador-head a {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #16a34a;
+    text-decoration: none;
+}
+
+body.tema-sports_news .sn-marcador-estado {
+    font-size: 0.86rem;
+    color: #475569;
+}
+
+/* Títulos y tarjetas deportivas */
+body.tema-sports_news .titulo-seccion {
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    border-left: 4px solid #16a34a;
+    padding-left: 0.6rem;
+}
+
+body.tema-sports_news .tarjeta-principal,
+body.tema-sports_news .tarjeta-noticia,
+body.tema-sports_news .tarjeta-seccion {
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    border-top: 3px solid #0b1120;
+}
+
+/* 5. Footer deportivo */
+body.tema-sports_news .pie-pagina {
+    background-color: #0b1120;
+    border-top: 4px solid #16a34a;
+}
+
+/* 6. Responsive Sports News */
+@media (max-width: 960px) {
+    body.tema-sports_news .sn-hero-deportivo {
+        grid-template-columns: 1fr;
+    }
+    body.tema-sports_news .sn-hero-media {
+        min-height: 230px;
+    }
+    body.tema-sports_news .sn-hero-panel {
+        padding: 1.4rem 1.25rem;
+    }
+    body.tema-sports_news .sn-hero-panel h2 {
+        font-size: 1.45rem;
+    }
+}
+
+body.tema-sports_news.sn-hero-activo .bloque-noticia-principal { display: none; }
+
