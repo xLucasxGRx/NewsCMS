@@ -156,6 +156,45 @@ if ($metodo === 'GET') {
             && !empty($bdSesion['host'])
             && !empty($bdSesion['base_datos']);
 
+        // Fase 5.8: limpiar datos temporales obsoletos o de bases ya existentes (salvo recuperación diferida vigente)
+        if ($tieneSesionBd) {
+            $flujoSesion = (string) ($bdSesion['flujo'] ?? '');
+            $verificadoEn = (int) ($bdSesion['verificado_en'] ?? 0);
+            $esReciente = $verificadoEn > 0 && (time() - $verificadoEn) <= 1800;
+            $sesionValida = ($flujoSesion === 'diferido_v2') && $esReciente;
+
+            if ($sesionValida) {
+                try {
+                    $cpActual = $estadoServicio->leerCheckpoint();
+                    $diagCheck = $baseDatosServicio->diagnosticarDestinoServidor(
+                        (string) $bdSesion['host'],
+                        (int) ($bdSesion['puerto'] ?? 3306),
+                        (string) ($bdSesion['usuario'] ?? ''),
+                        (string) ($bdSesion['clave'] ?? ''),
+                        (string) $bdSesion['base_datos'],
+                        $cpActual
+                    );
+                    $bdYaExiste = (bool) ($diagCheck['bd_existe'] ?? false);
+                    $esRecuperacionDiferida = $bdYaExiste
+                        && is_array($cpActual)
+                        && ($cpActual['flujo'] ?? '') === 'diferido_v2'
+                        && strtolower((string) ($cpActual['bd_nombre'] ?? '')) === strtolower((string) $bdSesion['base_datos']);
+
+                    if ($bdYaExiste && !$esRecuperacionDiferida) {
+                        $sesionValida = false;
+                    }
+                } catch (Throwable) {
+                    $sesionValida = false;
+                }
+            }
+
+            if (!$sesionValida) {
+                unset($_SESSION['instalador_bd_temp'], $_SESSION['instalador_config_temp']);
+                $bdSesion = null;
+                $tieneSesionBd = false;
+            }
+        }
+
         $cfgSesion = $_SESSION['instalador_config_temp'] ?? null;
         $tieneSesionCfg = is_array($cfgSesion)
             && !empty($cfgSesion['portal']['nombre_portal'])
@@ -320,6 +359,7 @@ if ($metodo === 'POST') {
             if ($puedeContinuar) {
                 // Conservar credenciales temporalmente SOLO en la sesión PHP del servidor
                 $_SESSION['instalador_bd_temp'] = [
+                    'flujo'             => 'diferido_v2',
                     'host'              => $host,
                     'puerto'            => $puerto,
                     'base_datos'        => $baseDatos,

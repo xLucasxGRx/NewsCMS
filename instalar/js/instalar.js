@@ -217,16 +217,24 @@
 
       renderizarBannerEstado(data);
 
-      // Recuperar información no sensible conservada temporalmente en la sesión PHP durante Etapas 1–5
-      if (data.tiene_conexion_en_sesion && data.destino_en_sesion) {
+      // Fase 5.8: mantener #bd-nombre vacío al iniciar una instalación nueva; solo recuperar si existe un intento vigente en progreso o recuperación diferida
+      const inpBd = document.getElementById("bd-nombre");
+      const debeRecuperarIntento = Boolean(
+        data.tiene_conexion_en_sesion &&
+        data.destino_en_sesion &&
+        (data.tiene_config_en_sesion || data.estado === "recuperable")
+      );
+
+      if (debeRecuperarIntento) {
         estadoApp.conexionValida = true;
         estadoApp.destinoDetectado = data.destino_en_sesion;
         const inpHost = document.getElementById("bd-host");
         const inpPuerto = document.getElementById("bd-puerto");
-        const inpBd = document.getElementById("bd-nombre");
         if (inpHost && data.destino_en_sesion.host) inpHost.value = data.destino_en_sesion.host;
         if (inpPuerto && data.destino_en_sesion.puerto) inpPuerto.value = String(data.destino_en_sesion.puerto);
         if (inpBd && data.destino_en_sesion.base_datos) inpBd.value = data.destino_en_sesion.base_datos;
+      } else if (inpBd) {
+        inpBd.value = "";
       }
 
       if (data.tiene_config_en_sesion && data.config_portal_en_sesion) {

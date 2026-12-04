@@ -248,7 +248,7 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           <form id="form-base-datos" class="formulario-bd" novalidate autocomplete="off">
             <div class="campo-grupo">
               <label for="bd-nombre" class="campo-etiqueta">Nombre de la base de datos <span class="req">*</span></label>
-              <input type="text" id="bd-nombre" name="srv_db_schema" class="campo-control" required maxlength="64" placeholder="newscms_db" autocomplete="off">
+              <input type="text" id="bd-nombre" name="srv_db_schema" class="campo-control" value="" required maxlength="64" placeholder="Ej. newscms_db" autocomplete="one-time-code">
               <span class="campo-error" id="err-bd-nombre" aria-live="polite"></span>
             </div>
 
