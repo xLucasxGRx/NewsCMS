@@ -21,36 +21,199 @@ header('X-Content-Type-Options: nosniff');
 $dirConfig = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'config';
 $estadoServicio = new EstadoServicio($dirConfig);
 
-// 1. Bloqueo estricto cuando NewsCMS ya está formalmente instalado
+// 1. Pantalla de administración local cuando NewsCMS ya está formalmente instalado (Fase 5.9)
 if ($estadoServicio->debeBloquearInstalador()) {
-    http_response_code(403);
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        $esHttpsSes = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+            || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'secure'   => $esHttpsSes,
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ]);
+        session_start();
+    }
+    if (empty($_SESSION['instalador_gestion_csrf'])) {
+        $_SESSION['instalador_gestion_csrf'] = bin2hex(random_bytes(32));
+    }
+    $csrfGestion = (string) $_SESSION['instalador_gestion_csrf'];
+
+    // Detección dinámica del esquema, host, puerto real de Apache y URL del proyecto (sin valores fijos)
+    $esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+    $esquema = $esHttps ? 'https' : 'http';
+    $hostHeader = (string) ($_SERVER['HTTP_HOST'] ?? 'localhost');
+    $hostSinPuerto = preg_replace('/:\d+$/', '', $hostHeader) ?: 'localhost';
+    $puertoDetectado = (int) ($_SERVER['SERVER_PORT'] ?? 0);
+    if ($puertoDetectado <= 0 && preg_match('/:(\d+)$/', $hostHeader, $mPuerto)) {
+        $puertoDetectado = (int) $mPuerto[1];
+    }
+    if ($puertoDetectado <= 0) {
+        $puertoDetectado = $esHttps ? 443 : 80;
+    }
+    $puertoEnUrl = (($esHttps && $puertoDetectado === 443) || (!$esHttps && $puertoDetectado === 80))
+        ? ''
+        : ':' . $puertoDetectado;
+    $scriptDir = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/NewsCMS/instalar/index.php')));
+    $rutaBaseProyecto = preg_replace('#/instalar$#', '', rtrim($scriptDir, '/')) . '/';
+    $urlPortalReal = "{$esquema}://{$hostSinPuerto}{$puertoEnUrl}{$rutaBaseProyecto}";
+    $urlEsc = htmlspecialchars($urlPortalReal, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $csrfEsc = htmlspecialchars($csrfGestion, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     ?>
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Instalador bloqueado — NewsCMS</title>
+  <title>NewsCMS — Administración local</title>
   <link rel="stylesheet" href="css/instalar.css">
 </head>
-<body class="estado-pantalla-unica">
-  <main class="tarjeta-bloqueo" role="main">
-    <div class="marca-bloqueo">
-      <span class="insignia-logo" aria-hidden="true">N</span>
-      <div>
-        <h1>NewsCMS Installer</h1>
-        <p class="subtitulo-bloqueo">Versión 1.0</p>
+<body class="pantalla-gestion-local">
+  <main class="panel-gestion-local" role="main">
+    <header class="cabecera-gestion-local">
+      <div class="marca-gestion-local">
+        <span class="insignia-logo" aria-hidden="true">N</span>
+        <div>
+          <h1>NewsCMS</h1>
+          <span class="estado-instalado-badge">Instalado</span>
+        </div>
+      </div>
+
+      <dl class="meta-gestion-local">
+        <div><dt>Proyecto</dt><dd>NewsCMS</dd></div>
+        <div><dt>Dirección</dt><dd><code><?php echo $urlEsc; ?></code></dd></div>
+        <div><dt>Puerto</dt><dd><?php echo $puertoDetectado; ?></dd></div>
+        <div><dt>Estado</dt><dd>Instalado</dd></div>
+      </dl>
+    </header>
+
+    <div class="acciones-gestion-local" role="group" aria-label="Acciones locales de NewsCMS">
+      <a class="btn-gestion-local" href="<?php echo $urlEsc; ?>" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/>
+          <line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+        <span>Abrir portal</span>
+      </a>
+
+      <button type="button" class="btn-gestion-local" id="btn-abrir-carpeta">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+        </svg>
+        <span>Abrir carpeta</span>
+      </button>
+
+      <button type="button" class="btn-gestion-local btn-gestion-peligro" id="btn-desinstalar">
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+          <path d="M10 11v6"/>
+          <path d="M14 11v6"/>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+        </svg>
+        <span>Desinstalar</span>
+      </button>
+    </div>
+
+    <div id="mensaje-gestion-local" class="mensaje-gestion-local" role="status" hidden></div>
+
+    <div id="modal-desinstalar" class="modal-desinstalar" role="dialog" aria-modal="true" aria-labelledby="titulo-modal-desinstalar" hidden>
+      <div class="modal-desinstalar-caja">
+        <h2 id="titulo-modal-desinstalar">Confirmar desinstalación definitiva</h2>
+        <p>
+          Se eliminará permanentemente la instalación actual de NewsCMS y su base de datos en MariaDB. Esta acción no crea copias de seguridad y no se puede deshacer. El código fuente del proyecto se conservará intacto.
+        </p>
+        <div class="modal-desinstalar-acciones">
+          <button type="button" class="btn-modal-cancelar" id="btn-cancelar-desinstalar">Cancelar</button>
+          <button type="button" class="btn-modal-peligro" id="btn-confirmar-desinstalar">Sí, desinstalar</button>
+        </div>
       </div>
     </div>
-    <div class="alerta alerta-exito" role="status">
-      <strong>Instalación ya finalizada.</strong> NewsCMS se encuentra instalado y el instalador web ha sido bloqueado por seguridad.
-    </div>
-    <p class="texto-secundario">Si necesitas administrar el sitio, accede al portal público o al panel administrativo.</p>
-    <div class="acciones-bloqueo">
-      <a class="btn btn-primario" href="../">Ir al portal público</a>
-      <a class="btn btn-secundario" href="../acceso.html">Acceder al panel</a>
-    </div>
   </main>
+
+  <script>
+  (function () {
+    "use strict";
+    const CSRF_GESTION = "<?php echo $csrfEsc; ?>";
+    const btnCarpeta = document.getElementById("btn-abrir-carpeta");
+    const btnDesinstalar = document.getElementById("btn-desinstalar");
+    const modal = document.getElementById("modal-desinstalar");
+    const btnCancelar = document.getElementById("btn-cancelar-desinstalar");
+    const btnConfirmar = document.getElementById("btn-confirmar-desinstalar");
+    const mensajeBox = document.getElementById("mensaje-gestion-local");
+
+    function mostrarMensaje(texto, esError) {
+      mensajeBox.textContent = texto;
+      mensajeBox.className = "mensaje-gestion-local " + (esError ? "es-error" : "es-ok");
+      mensajeBox.hidden = false;
+    }
+
+    btnCarpeta.addEventListener("click", async () => {
+      btnCarpeta.disabled = true;
+      try {
+        const resp = await fetch("gestion_local.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "X-CSRF-Token": CSRF_GESTION
+          },
+          credentials: "same-origin",
+          body: JSON.stringify({ accion: "abrir_carpeta" })
+        });
+        const data = await resp.json();
+        mostrarMensaje(data.mensaje || (data.ok ? "Carpeta abierta." : "No se pudo abrir la carpeta."), !resp.ok || !data.ok);
+      } catch {
+        mostrarMensaje("Error de comunicación al intentar abrir la carpeta.", true);
+      } finally {
+        btnCarpeta.disabled = false;
+      }
+    });
+
+    btnDesinstalar.addEventListener("click", () => {
+      modal.hidden = false;
+    });
+
+    btnCancelar.addEventListener("click", () => {
+      modal.hidden = true;
+    });
+
+    btnConfirmar.addEventListener("click", async () => {
+      btnConfirmar.disabled = true;
+      btnCancelar.disabled = true;
+      btnConfirmar.textContent = "Desinstalando...";
+      try {
+        const resp = await fetch("gestion_local.php", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+            "X-CSRF-Token": CSRF_GESTION
+          },
+          credentials: "same-origin",
+          body: JSON.stringify({ accion: "desinstalar", confirmado: true })
+        });
+        const data = await resp.json();
+        if (resp.ok && data.ok) {
+          window.location.href = data.redirigir || "index.php";
+          return;
+        }
+        modal.hidden = true;
+        mostrarMensaje(data.mensaje || "No se pudo completar la desinstalación.", true);
+      } catch {
+        modal.hidden = true;
+        mostrarMensaje("Error de comunicación durante la desinstalación.", true);
+      } finally {
+        btnConfirmar.disabled = false;
+        btnCancelar.disabled = false;
+        btnConfirmar.textContent = "Sí, desinstalar";
+      }
+    });
+  })();
+  </script>
 </body>
 </html>
     <?php

@@ -748,6 +748,10 @@
       const ind = item.querySelector(".etapa-indicador");
       if (ind) ind.textContent = "✓";
     });
+    // Fase 5.9: recargar para mostrar inmediatamente la pantalla de administración local con puerto detectado
+    window.setTimeout(() => {
+      window.location.reload();
+    }, 600);
   }
 
   async function validarFormularioEtapa6(evento) {
