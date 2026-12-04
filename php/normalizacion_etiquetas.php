@@ -4,6 +4,11 @@
  * Impide duplicados por mayúsculas, minúsculas, tildes, diéresis, espacios o formas NFD/NFC.
  */
 
+if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(403);
+    exit('Acceso denegado.');
+}
+
 /**
  * Limpia espacios al inicio/final y colapsa espacios consecutivos conservando el texto legible.
  */

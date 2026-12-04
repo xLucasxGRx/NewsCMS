@@ -65,6 +65,8 @@ if ($usuario && password_verify($contrasena, $usuario['contrasena'])) {
     }
 
     session_regenerate_id(true);
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $_SESSION['ultimo_acceso'] = $tiempoActual;
     unset($_SESSION['intentos_acceso'], $_SESSION['bloqueo_acceso_hasta']);
 
     $_SESSION['usuario_id']     = (int) $usuario['id'];

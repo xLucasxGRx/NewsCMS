@@ -18,10 +18,15 @@ function iniciarSesionSegura(): void
         return;
     }
 
+    $esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+
+    ini_set('session.use_only_cookies', '1');
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
+        'secure'   => $esHttps,
         'httponly' => true,
         'samesite' => 'Lax',
     ]);
@@ -38,6 +43,15 @@ function estaAutenticado(): bool
     if (!isset($_SESSION['usuario_id']) || !is_int($_SESSION['usuario_id'])) {
         return false;
     }
+
+    // Caducidad por inactividad (30 minutos)
+    $ahora = time();
+    $maxInactividad = 1800;
+    if (isset($_SESSION['ultimo_acceso']) && ($ahora - (int) $_SESSION['ultimo_acceso']) > $maxInactividad) {
+        cerrarSesion();
+        return false;
+    }
+    $_SESSION['ultimo_acceso'] = $ahora;
 
     global $pdo, $conexionActiva;
     if (!isset($pdo)) {

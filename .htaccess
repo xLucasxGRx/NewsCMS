@@ -1,9 +1,20 @@
-# NewsCMS — Punto de entrada y protección global de vistas HTML (Fase 2C - Etapa 1)
-# Nota: reglas específicas para Apache 2.4 (DirectoryIndex y mod_rewrite).
+# NewsCMS — Punto de entrada, protección global de vistas HTML y seguridad local (Fase 4B)
+# Nota: reglas específicas para Apache 2.4 (DirectoryIndex, mod_rewrite y mod_headers).
+Options -Indexes
 DirectoryIndex index.php index.html
+
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always unset X-Powered-By
+</IfModule>
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
+
+    # Bloquear acceso HTTP directo al repositorio interno .git/
+    RewriteRule ^\.git(/|$) - [F,L,NC]
 
     # Interceptar únicamente las 6 vistas HTML públicas de la raíz (conservando query strings con QSA)
     RewriteRule ^(index|noticias|noticia|archivo|acceso|baja_newsletter)\.html$ index.php?__vista_html=$1.html [END,QSA]

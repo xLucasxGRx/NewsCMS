@@ -12,8 +12,24 @@ if (PHP_SAPI !== 'cli' && realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception as PHPMailerException;
 
-const NEWSCMS_URL_BAJA_BASE = 'http://localhost:8081/NewsCMS/baja_newsletter.html';
 const NEWSCMS_MAX_ENVIOS_BOLETIN = 25;
+
+/**
+ * Calcula dinámicamente la URL de baja de newsletter según el host y carpeta actuales.
+ */
+function obtenerUrlBajaNewsletter(): string
+{
+    $esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+    $esquema = $esHttps ? 'https' : 'http';
+    $hostHttp = trim((string) ($_SERVER['HTTP_HOST'] ?? 'localhost:8081'));
+    if (!preg_match('/^[a-zA-Z0-9.\-:\[\]]+$/', $hostHttp)) {
+        $hostHttp = 'localhost:8081';
+    }
+    $dirScript = str_replace('\\', '/', dirname(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/NewsCMS_Fase3D_Adopcion/php/newsletter.php'))));
+    $rutaBase = ($dirScript === '/' || $dirScript === '.' || $dirScript === '') ? '' : rtrim($dirScript, '/');
+    return $esquema . '://' . $hostHttp . $rutaBase . '/baja_newsletter.html';
+}
 
 /**
  * Devuelve la ruta del archivo privado SMTP ubicado fuera del DocumentRoot.
@@ -279,7 +295,7 @@ function construirHtmlBoletin(string $asunto, string $contenidoTexto, ?string $t
             . 'En los envíos reales a suscriptores se incluirá aquí su enlace individual para cancelar la suscripción.'
             . '</p>';
     } else {
-        $urlBaja = NEWSCMS_URL_BAJA_BASE . '?token=' . rawurlencode((string) $tokenBaja);
+        $urlBaja = obtenerUrlBajaNewsletter() . '?token=' . rawurlencode((string) $tokenBaja);
         $urlBajaHtml = htmlspecialchars($urlBaja, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $pieHtml = '<p style="margin:0 0 6px;color:#64748b;font-size:12px;line-height:1.5;">'
             . 'Recibes este mensaje porque te suscribiste al boletín informativo de NewsCMS.'
@@ -323,7 +339,7 @@ function construirTextoPlanoBoletin(string $asunto, string $contenidoTexto, ?str
     if ($esPrueba) {
         $cuerpo .= "Correo de prueba administrativo. En los envíos reales se incluye el enlace individual de cancelación.\n";
     } else {
-        $urlBaja = NEWSCMS_URL_BAJA_BASE . '?token=' . rawurlencode((string) $tokenBaja);
+        $urlBaja = obtenerUrlBajaNewsletter() . '?token=' . rawurlencode((string) $tokenBaja);
         $cuerpo .= "Para cancelar tu suscripción visita:\n" . $urlBaja . "\n";
     }
 

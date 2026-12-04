@@ -43,7 +43,16 @@ if (
 
 header('Content-Type: application/rss+xml; charset=UTF-8');
 
-$urlBase = 'http://localhost:8081/NewsCMS';
+$esHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || ((int) ($_SERVER['SERVER_PORT'] ?? 80) === 443);
+$esquema = $esHttps ? 'https' : 'http';
+$hostHttp = trim((string) ($_SERVER['HTTP_HOST'] ?? 'localhost:8081'));
+if (!preg_match('/^[a-zA-Z0-9.\-:\[\]]+$/', $hostHttp)) {
+    $hostHttp = 'localhost:8081';
+}
+$dirScript = str_replace('\\', '/', dirname(dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/NewsCMS/php/rss.php'))));
+$rutaBase = ($dirScript === '/' || $dirScript === '.' || $dirScript === '') ? '' : rtrim($dirScript, '/');
+$urlBase = $esquema . '://' . $hostHttp . $rutaBase;
 $noticias = [];
 
 $consulta = $pdo->query(
