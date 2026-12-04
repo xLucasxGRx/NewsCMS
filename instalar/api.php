@@ -292,10 +292,10 @@ if ($metodo === 'POST') {
                     }
                 }
 
-                // Fase 5.4: instalación exclusivamente nueva; rechazar cualquier base ya existente (vacía o con datos)
+                // Fase 5.4 / 5.5: instalación exclusivamente nueva; rechazar cualquier base ya existente (vacía o con datos)
                 if ($modoRecomendado === null) {
                     $puedeContinuar = false;
-                    $mensajeRespuesta = "La base de datos «{$baseDatos}» ya existe en el servidor y no será adoptada, reutilizada ni modificada. Ingresa un nombre de base de datos disponible.";
+                    $mensajeRespuesta = 'La base de datos indicada ya existe. Para realizar una instalación nueva, utiliza un nombre de base de datos que todavía no esté creado.';
                 }
             }
 

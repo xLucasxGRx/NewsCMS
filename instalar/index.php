@@ -238,51 +238,48 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           </div>
         </section>
 
-        <!-- ETAPA 4: BASE DE DATOS -->
+        <!-- ETAPA 4: BASE DE DATOS (Fase 5.5: diseño minimalista ref. Drupal 10) -->
         <section class="panel-etapa" data-panel="4" aria-labelledby="h2-etapa-4" hidden>
           <h2 id="h2-etapa-4" class="sr-only">Configurar base de datos</h2>
           <p class="intro-etapa">
-            Ingresa los datos de acceso al servidor MariaDB/MySQL y el nombre de la base de datos. Si la base no existe, NewsCMS podrá crearla automáticamente en la siguiente etapa; si ya contiene NewsCMS, podrás adoptarla conservando todos tus datos.
+            Introduce los datos de acceso al servidor MariaDB/MySQL para configurar la base de datos de NewsCMS.
           </p>
 
-          <form id="form-base-datos" class="formulario-grid" novalidate autocomplete="off">
+          <form id="form-base-datos" class="formulario-bd" novalidate autocomplete="off">
             <div class="campo-grupo">
-              <label for="bd-host" class="campo-etiqueta">Servidor (Host) <span class="req">*</span></label>
-              <input type="text" id="bd-host" name="srv_db_host" class="campo-control" value="127.0.0.1" required maxlength="120" placeholder="127.0.0.1" autocomplete="off">
-              <span class="campo-error" id="err-bd-host" aria-live="polite"></span>
-            </div>
-
-            <div class="campo-grupo">
-              <label for="bd-puerto" class="campo-etiqueta">Puerto <span class="req">*</span></label>
-              <input type="number" id="bd-puerto" name="srv_db_port" class="campo-control" value="3306" required min="1" max="65535" placeholder="3306" autocomplete="off">
-              <span class="campo-error" id="err-bd-puerto" aria-live="polite"></span>
-            </div>
-
-            <div class="campo-grupo campo-ancho-completo">
               <label for="bd-nombre" class="campo-etiqueta">Nombre de la base de datos <span class="req">*</span></label>
-              <input type="text" id="bd-nombre" name="srv_db_schema" class="campo-control" required maxlength="64" placeholder="Ej. newscms_db o newscms_instalacion_prueba" autocomplete="off">
-              <p class="campo-ayuda">Puedes indicar una base inexistente (se creará en la Etapa 5 con <code>utf8mb4</code>), una base vacía o una instalación NewsCMS existente.</p>
+              <input type="text" id="bd-nombre" name="srv_db_schema" class="campo-control" required maxlength="64" placeholder="newscms_db" autocomplete="off">
               <span class="campo-error" id="err-bd-nombre" aria-live="polite"></span>
             </div>
 
             <div class="campo-grupo">
               <label for="bd-usuario" class="campo-etiqueta">Usuario de base de datos <span class="req">*</span></label>
-              <input type="text" id="bd-usuario" name="srv_db_ident" class="campo-control" required maxlength="80" autocomplete="one-time-code" readonly placeholder="Ingresa el usuario MySQL">
+              <input type="text" id="bd-usuario" name="srv_db_ident" class="campo-control" required maxlength="80" autocomplete="one-time-code" readonly placeholder="root">
               <span class="campo-error" id="err-bd-usuario" aria-live="polite"></span>
             </div>
 
             <div class="campo-grupo">
               <label for="bd-clave" class="campo-etiqueta">Contraseña</label>
-              <input type="password" id="bd-clave" name="srv_db_secret" class="campo-control" autocomplete="new-password" readonly placeholder="Contraseña (puede estar vacía en local)">
+              <input type="password" id="bd-clave" name="srv_db_secret" class="campo-control" autocomplete="new-password" readonly placeholder="Opcional en servidor local">
               <span class="campo-error" id="err-bd-clave" aria-live="polite"></span>
             </div>
 
-            <div class="campo-ancho-completo acciones-inline">
-              <button type="submit" class="btn btn-primario" id="btn-probar-conexion">
-                Probar conexión
-              </button>
-              <span class="texto-ayuda-inline">Probar conexión solo diagnostica en lectura. Las credenciales válidas solo se conservan en la sesión PHP del servidor.</span>
-            </div>
+            <details class="opciones-avanzadas-bd" id="opciones-avanzadas-bd">
+              <summary>Opciones avanzadas</summary>
+              <div class="opciones-avanzadas-contenido">
+                <div class="campo-grupo">
+                  <label for="bd-host" class="campo-etiqueta">Servidor (Host) <span class="req">*</span></label>
+                  <input type="text" id="bd-host" name="srv_db_host" class="campo-control" value="127.0.0.1" required maxlength="120" placeholder="127.0.0.1" autocomplete="off">
+                  <span class="campo-error" id="err-bd-host" aria-live="polite"></span>
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="bd-puerto" class="campo-etiqueta">Puerto <span class="req">*</span></label>
+                  <input type="number" id="bd-puerto" name="srv_db_port" class="campo-control" value="3306" required min="1" max="65535" placeholder="3306" autocomplete="off">
+                  <span class="campo-error" id="err-bd-puerto" aria-live="polite"></span>
+                </div>
+              </div>
+            </details>
           </form>
 
           <div id="resultado-conexion" class="bloque-diagnostico" aria-live="polite" hidden></div>

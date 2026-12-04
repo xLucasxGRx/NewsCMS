@@ -61,7 +61,7 @@
   const contenedorReq = document.getElementById("contenedor-requisitos");
 
   const formBd = document.getElementById("form-base-datos");
-  const btnProbarConexion = document.getElementById("btn-probar-conexion");
+  const opcionesAvanzadasBd = document.getElementById("opciones-avanzadas-bd");
   const resultadoConexion = document.getElementById("resultado-conexion");
 
   const resModo = document.getElementById("res-modo");
@@ -182,7 +182,7 @@
     if (n === 3) {
       btnSiguiente.disabled = !estadoApp.requisitosOk;
     } else if (n === 4) {
-      btnSiguiente.disabled = !estadoApp.conexionValida;
+      btnSiguiente.disabled = false;
     } else if (n === 5) {
       btnSiguiente.disabled = !estadoApp.etapa5Confirmada;
     } else {
@@ -401,10 +401,15 @@
   }
 
   async function probarConexionBd(evento) {
-    evento.preventDefault();
+    if (evento && typeof evento.preventDefault === "function") {
+      evento.preventDefault();
+    }
     if (estadoApp.ocupado) return;
 
     limpiarErroresBd();
+    resultadoConexion.hidden = true;
+    resultadoConexion.innerHTML = "";
+
     const host = document.getElementById("bd-host").value.trim();
     const puerto = parseInt(document.getElementById("bd-puerto").value, 10);
     const baseDatos = document.getElementById("bd-nombre").value.trim();
@@ -412,31 +417,41 @@
     const clave = document.getElementById("bd-clave").value;
 
     let valido = true;
-    if (!host) {
-      marcarErrorCampo("bd-host", "Ingresa el servidor de base de datos.");
+    let errorAvanzado = false;
+
+    if (!baseDatos) {
+      marcarErrorCampo("bd-nombre", "Ingresa el nombre de la base de datos.");
       valido = false;
-    }
-    if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
-      marcarErrorCampo("bd-puerto", "El puerto debe estar entre 1 y 65535.");
-      valido = false;
-    }
-    if (!/^[a-zA-Z0-9_$-]{1,64}$/.test(baseDatos)) {
-      marcarErrorCampo("bd-nombre", "Nombre de base de datos no válido.");
+    } else if (!/^[a-zA-Z0-9_$-]{1,64}$/.test(baseDatos)) {
+      marcarErrorCampo("bd-nombre", "Nombre de base de datos no válido (usa letras, números o guion bajo).");
       valido = false;
     }
     if (!usuario.trim()) {
       marcarErrorCampo("bd-usuario", "Ingresa el usuario de base de datos.");
       valido = false;
     }
+    if (!host || /[\s;]/.test(host)) {
+      marcarErrorCampo("bd-host", "Ingresa un servidor (host) válido.");
+      valido = false;
+      errorAvanzado = true;
+    }
+    if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65535) {
+      marcarErrorCampo("bd-puerto", "El puerto debe estar entre 1 y 65535.");
+      valido = false;
+      errorAvanzado = true;
+    }
+
+    if (errorAvanzado && opcionesAvanzadasBd) {
+      opcionesAvanzadasBd.open = true;
+    }
     if (!valido) return;
 
     estadoApp.ocupado = true;
     estadoApp.conexionValida = false;
-    btnProbarConexion.disabled = true;
-    btnProbarConexion.textContent = "Probando conexión...";
-    resultadoConexion.hidden = false;
-    resultadoConexion.innerHTML = '<div class="alerta alerta-info">Conectando y diagnosticando esquema en solo lectura...</div>';
     actualizarBotonesNavegacion();
+    btnSiguiente.textContent = "Comprobando...";
+
+    let avanzarEtapa5 = false;
 
     try {
       const resp = await fetch("api.php", {
@@ -461,7 +476,8 @@
       if (!resp.ok || !data.ok) {
         estadoApp.conexionValida = false;
         estadoApp.modoDetectado = null;
-        resultadoConexion.innerHTML = `<div class="alerta alerta-error"><strong>No se pudo validar la conexión:</strong> ${escaparHtml(data.mensaje || "Error desconocido.")}</div>`;
+        resultadoConexion.hidden = false;
+        resultadoConexion.innerHTML = `<div class="alerta alerta-error"><strong>No se pudo conectar con la base de datos:</strong> ${escaparHtml(data.mensaje || "Verifica los datos de acceso e inténtalo de nuevo.")}</div>`;
         return;
       }
 
@@ -472,15 +488,23 @@
       estadoApp.conexionValida = Boolean(data.puede_continuar);
       estadoApp.etapa5Confirmada = false;
 
-      renderizarResultadoConexion(data);
+      if (data.puede_continuar) {
+        avanzarEtapa5 = true;
+      } else {
+        resultadoConexion.hidden = false;
+        renderizarResultadoConexion(data);
+      }
     } catch {
       estadoApp.conexionValida = false;
-      resultadoConexion.innerHTML = '<div class="alerta alerta-error">Error de red al probar la conexión.</div>';
+      resultadoConexion.hidden = false;
+      resultadoConexion.innerHTML = '<div class="alerta alerta-error">Error de comunicación con el servidor al comprobar la conexión.</div>';
     } finally {
       estadoApp.ocupado = false;
-      btnProbarConexion.disabled = false;
-      btnProbarConexion.textContent = "Probar conexión";
-      actualizarBotonesNavegacion();
+      if (avanzarEtapa5) {
+        irAEtapa(5);
+      } else {
+        actualizarBotonesNavegacion();
+      }
     }
   }
 
@@ -904,6 +928,10 @@
   });
 
   btnSiguiente.addEventListener("click", () => {
+    if (estadoApp.etapaActual === 4) {
+      probarConexionBd();
+      return;
+    }
     if (estadoApp.etapaActual < 6) {
       irAEtapa(estadoApp.etapaActual + 1);
     }

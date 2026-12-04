@@ -406,6 +406,44 @@ code {
   gap: 1rem;
 }
 
+.formulario-bd {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  max-width: 460px;
+}
+
+.opciones-avanzadas-bd {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--borde-suave);
+  padding-top: 0.75rem;
+}
+
+.opciones-avanzadas-bd summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primario-azul);
+  user-select: none;
+  list-style: disclosure-closed inside;
+  padding: 0.15rem 0;
+}
+
+.opciones-avanzadas-bd[open] summary {
+  list-style: disclosure-open inside;
+  margin-bottom: 0.85rem;
+}
+
+.opciones-avanzadas-bd summary:hover {
+  text-decoration: underline;
+}
+
+.opciones-avanzadas-contenido {
+  display: grid;
+  grid-template-columns: 1fr 120px;
+  gap: 0.85rem;
+}
+
 .formulario-secciones {
   display: flex;
   flex-direction: column;
@@ -951,6 +989,7 @@ body.estado-pantalla-unica {
   }
 
   .formulario-grid,
+  .opciones-avanzadas-contenido,
   .rejilla-componentes,
   .lista-resumen {
     grid-template-columns: 1fr;
