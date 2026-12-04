@@ -1,20 +1,22 @@
 /* ==========================================================================
-   NewsCMS Installer — Hoja de estilos independiente (Fase 3A)
-   Identidad visual NewsCMS (azul editorial + acento carmesí), diseño inspirado
-   en Drupal Installer, 100% CSS nativo sin frameworks ni CDN.
+   NewsCMS Installer — Hoja de estilos limpia inspirada en Drupal 10 (Fase 5.1)
+   Superficie blanca, navegación vertical compacta, etapa activa #E8EEFF y
+   botón principal azul #1645C5, conservando la identidad NewsCMS.
+   100% CSS nativo sin frameworks ni CDN.
    ========================================================================== */
 
 :root {
-  --bg-pagina: #f1f4f9;
+  --bg-pagina: #f5f7fa;
   --bg-superficie: #ffffff;
-  --bg-sidebar: #162a45;
-  --bg-sidebar-hover: #1e3759;
-  --primario: #162a45;
-  --primario-hover: #223f66;
-  --acento: #b91c1c;
+  --bg-sidebar: #fafbfc;
+  --primario-azul: #1645c5;
+  --primario-azul-hover: #1037a3;
+  --activa-bg: #e8eeff;
+  --acento-logo: #b91c1c;
   --texto: #1e293b;
   --texto-suave: #475569;
-  --borde: #dbe2ec;
+  --borde: #d8dee9;
+  --borde-suave: #e6ebf2;
   --exito-bg: #dcfce7;
   --exito-fg: #166534;
   --exito-borde: #86efac;
@@ -24,11 +26,10 @@
   --error-bg: #fee2e2;
   --error-fg: #991b1b;
   --error-borde: #fca5a5;
-  --info-bg: #e0f2fe;
-  --info-fg: #075985;
-  --info-borde: #7dd3fc;
-  --radio: 8px;
-  --sombra: 0 8px 28px rgba(15, 23, 42, 0.06);
+  --info-bg: #eff6ff;
+  --info-fg: #1e40af;
+  --info-borde: #bfdbfe;
+  --radio: 4px;
 }
 
 *,
@@ -65,89 +66,105 @@ body {
   overflow-x: hidden;
 }
 
+body {
+  padding: 2rem 1.25rem;
+}
+
 code {
   font-family: Consolas, "Courier New", monospace;
-  font-size: 0.9em;
-  background: #e2e8f0;
+  font-size: 0.88em;
+  background: #f1f5f9;
   color: #0f172a;
   padding: 0.1rem 0.35rem;
-  border-radius: 4px;
+  border-radius: 3px;
 }
 
 /* ==========================================================================
-   Layout principal (Escritorio: sidebar + área central)
+   Contenedor principal centrado (Escritorio: sidebar 250px + contenido)
    ========================================================================== */
 
 .layout-instalador {
+  max-width: 920px;
+  margin: 0 auto;
+  background: var(--bg-superficie);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
-  min-height: 100vh;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 540px;
+  overflow: hidden;
 }
 
+/* ==========================================================================
+   Navegación lateral blanca y compacta
+   ========================================================================== */
+
 .sidebar-instalador {
-  background: linear-gradient(180deg, var(--bg-sidebar) 0%, #102036 100%);
-  color: #e2e8f0;
-  padding: 2rem 1.5rem;
+  background: var(--bg-sidebar);
+  color: var(--texto);
+  padding: 1.75rem 1.1rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 1.5rem;
+  border-right: 1px solid var(--borde-suave);
 }
 
 .sidebar-marca {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.75rem;
+  padding: 0 0.4rem;
 }
 
 .insignia-logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: var(--acento);
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  background: var(--acento-logo);
   color: #ffffff;
   font-weight: 800;
-  font-size: 1.35rem;
+  font-size: 1.2rem;
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.35);
 }
 
 .marca-titulo {
   display: block;
-  font-size: 1.25rem;
-  letter-spacing: -0.02em;
-  color: #ffffff;
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+  line-height: 1.2;
 }
 
 .marca-version {
   display: block;
-  font-size: 0.8rem;
-  color: #94a3b8;
+  font-size: 0.78rem;
+  color: var(--texto-suave);
 }
 
 .progreso-movil {
   display: none;
 }
 
-/* Lista vertical de las 6 etapas */
 .lista-etapas {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.25rem;
 }
 
 .etapa-item {
   display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  padding: 0.7rem 0.8rem;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.7rem;
   border-radius: var(--radio);
-  transition: background-color 0.2s ease, opacity 0.2s ease;
+  background: transparent;
+  transition: background-color 0.15s ease;
   cursor: default;
 }
 
@@ -156,35 +173,36 @@ code {
 }
 
 .etapa-item.completada:hover {
-  background-color: var(--bg-sidebar-hover);
+  background-color: #eef2f7;
 }
 
 .etapa-item.activa {
-  background-color: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 3px 0 0 var(--acento);
+  background-color: var(--activa-bg);
+  box-shadow: inset 3px 0 0 var(--primario-azul);
 }
 
 .etapa-item.pendiente {
-  opacity: 0.65;
+  opacity: 0.78;
 }
 
 .etapa-indicador {
-  width: 28px;
-  height: 28px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  border: 2px solid rgba(226, 232, 240, 0.35);
+  border: 1.5px solid #94a3b8;
+  color: #475569;
+  background: #ffffff;
   display: grid;
   place-items: center;
-  font-size: 0.82rem;
+  font-size: 0.75rem;
   font-weight: 700;
   flex-shrink: 0;
-  margin-top: 0.1rem;
 }
 
 .etapa-item.activa .etapa-indicador {
-  background-color: #ffffff;
-  color: var(--primario);
-  border-color: #ffffff;
+  background-color: var(--primario-azul);
+  color: #ffffff;
+  border-color: var(--primario-azul);
 }
 
 .etapa-item.completada .etapa-indicador {
@@ -195,107 +213,119 @@ code {
 
 .etapa-nombre {
   display: block;
-  font-size: 0.94rem;
-  font-weight: 600;
-  color: #f8fafc;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--texto);
+  line-height: 1.3;
+}
+
+.etapa-item.activa .etapa-nombre {
+  font-weight: 700;
+  color: var(--primario-azul);
 }
 
 .etapa-desc {
-  display: block;
-  font-size: 0.78rem;
-  color: #cbd5e1;
+  display: none;
 }
 
 .sidebar-estado {
   margin-top: auto;
-  padding-top: 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 1rem 0.4rem 0;
+  border-top: 1px solid var(--borde-suave);
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.35rem;
 }
 
 .etiqueta-estado-titulo {
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: #94a3b8;
+  letter-spacing: 0.04em;
+  color: #64748b;
 }
 
 .pildora-estado {
   display: inline-block;
   align-self: flex-start;
-  padding: 0.25rem 0.65rem;
+  padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background: #eef2f7;
+  color: #334155;
 }
 
 /* ==========================================================================
-   Área central
+   Área central alineada a la izquierda
    ========================================================================== */
 
 .area-contenido {
   display: flex;
   flex-direction: column;
-  padding: 2rem 2.75rem;
-  max-width: 960px;
-  width: 100%;
-  margin: 0 auto;
+  padding: 2rem 2.25rem 1.5rem;
+  min-width: 0;
 }
 
 .encabezado-instalador {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
   margin-bottom: 1.25rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--borde-suave);
 }
 
 .eyebrow {
-  margin: 0 0 0.2rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--acento);
+  display: none;
 }
 
 .encabezado-instalador h1 {
   margin: 0;
-  font-size: 1.65rem;
-  color: var(--primario);
-  letter-spacing: -0.02em;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.015em;
 }
 
 .badge-fase {
   display: inline-block;
-  padding: 0.3rem 0.75rem;
+  padding: 0.2rem 0.6rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 600;
-  background: #e2e8f0;
-  color: var(--primario);
+  background: #f1f5f9;
+  color: #475569;
 }
 
 .panel-principal {
-  background: var(--bg-superficie);
-  border: 1px solid var(--borde);
-  border-radius: 12px;
-  padding: 2rem;
-  box-shadow: var(--sombra);
   flex: 1;
   display: flex;
   flex-direction: column;
 }
 
 .intro-etapa {
-  margin: 0 0 1.4rem;
+  margin: 0 0 1.25rem;
   color: var(--texto-suave);
-  font-size: 0.96rem;
+  font-size: 0.94rem;
+  max-width: 560px;
+}
+
+/* ==========================================================================
+   Etapa 1 — Selector de idioma compacto
+   ========================================================================== */
+
+#select-idioma {
+  width: 240px;
+  max-width: 100%;
+  height: 42px;
+  padding: 0 0.75rem;
+  border: 1px solid #94a3b8;
+  border-radius: var(--radio);
+  background-color: #ffffff;
+  font-size: 0.94rem;
+  color: var(--texto);
 }
 
 /* ==========================================================================
@@ -303,11 +333,11 @@ code {
    ========================================================================== */
 
 .alerta {
-  padding: 0.9rem 1.05rem;
+  padding: 0.85rem 1rem;
   border-radius: var(--radio);
   border: 1px solid var(--borde);
-  margin-bottom: 1.25rem;
-  font-size: 0.92rem;
+  margin-bottom: 1.15rem;
+  font-size: 0.9rem;
 }
 
 .alerta-exito {
@@ -336,16 +366,16 @@ code {
 
 .badge {
   display: inline-block;
-  padding: 0.18rem 0.55rem;
+  padding: 0.16rem 0.5rem;
   border-radius: 999px;
-  font-size: 0.74rem;
+  font-size: 0.73rem;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .badge-primario {
-  background: #dbeafe;
-  color: #1e40af;
+  background: var(--activa-bg);
+  color: var(--primario-azul);
 }
 
 .badge-ok {
@@ -364,19 +394,19 @@ code {
 }
 
 /* ==========================================================================
-   Formularios y subtarjetas
+   Formularios y subtarjetas (conservando compatibilidad etapas 2–6)
    ========================================================================== */
 
 .formulario-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem;
+  gap: 1rem;
 }
 
 .formulario-secciones {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.15rem;
 }
 
 .campo-grupo {
@@ -392,19 +422,19 @@ code {
 .campo-etiqueta {
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--texto);
+  color: #0f172a;
 }
 
 .req {
-  color: var(--acento);
+  color: var(--acento-logo);
 }
 
 .campo-control {
   width: 100%;
-  padding: 0.65rem 0.85rem;
-  border: 1px solid #cbd5e1;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #94a3b8;
   border-radius: var(--radio);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-family: inherit;
   color: var(--texto);
   background: #ffffff;
@@ -413,18 +443,19 @@ code {
 
 .campo-control:focus {
   outline: none;
-  border-color: var(--primario);
-  box-shadow: 0 0 0 3px rgba(22, 42, 69, 0.14);
+  border-color: var(--primario-azul);
+  box-shadow: 0 0 0 3px rgba(22, 69, 197, 0.15);
 }
 
 .campo-control.invalido {
-  border-color: var(--acento);
+  border-color: var(--acento-logo);
 }
 
 .campo-ayuda {
-  margin: 0;
-  font-size: 0.8rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.82rem;
   color: var(--texto-suave);
+  max-width: 540px;
 }
 
 .campo-error {
@@ -434,59 +465,58 @@ code {
 }
 
 .subtarjeta {
-  border: 1px solid var(--borde);
+  border: 1px solid var(--borde-suave);
   border-radius: var(--radio);
-  padding: 1.15rem 1.25rem;
-  background: #fafcff;
-  margin-bottom: 1.1rem;
+  padding: 1rem 1.15rem;
+  background: #fafbfc;
+  margin-bottom: 1rem;
 }
 
 .subtarjeta h3,
 .subtarjeta legend {
-  margin: 0 0 0.85rem;
-  font-size: 0.98rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
   font-weight: 700;
-  color: var(--primario);
+  color: #0f172a;
 }
 
 fieldset.subtarjeta {
   margin: 0;
 }
 
-/* Perfil */
 .grupo-perfil {
   border: 0;
   padding: 0;
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.15rem;
 }
 
 .tarjeta-perfil {
   display: flex;
   align-items: flex-start;
-  gap: 0.9rem;
-  padding: 1.15rem 1.25rem;
-  border: 2px solid var(--primario);
-  border-radius: 10px;
-  background: #f8fbff;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  border: 1.5px solid var(--primario-azul);
+  border-radius: var(--radio);
+  background: #f8faff;
   cursor: pointer;
 }
 
 .tarjeta-perfil input {
   margin-top: 0.25rem;
-  accent-color: var(--primario);
+  accent-color: var(--primario-azul);
 }
 
 .tarjeta-perfil-cabecera {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   flex-wrap: wrap;
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.3rem;
 }
 
 .tarjeta-perfil p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--texto-suave);
 }
 
@@ -502,7 +532,7 @@ fieldset.subtarjeta {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .lista-componentes li {
@@ -510,9 +540,9 @@ fieldset.subtarjeta {
   justify-content: space-between;
   align-items: flex-start;
   gap: 0.5rem;
-  font-size: 0.86rem;
+  font-size: 0.85rem;
   padding-bottom: 0.45rem;
-  border-bottom: 1px solid #edf2f7;
+  border-bottom: 1px solid var(--borde-suave);
 }
 
 .lista-componentes li:last-child {
@@ -521,12 +551,11 @@ fieldset.subtarjeta {
 }
 
 .nota-pequena {
-  margin: 0.75rem 0 0;
+  margin: 0.7rem 0 0;
   font-size: 0.8rem;
   color: var(--texto-suave);
 }
 
-/* Requisitos */
 .cabecera-seccion-inline {
   display: flex;
   justify-content: space-between;
@@ -543,32 +572,32 @@ fieldset.subtarjeta {
 .lista-requisitos {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 .grupo-req {
-  border: 1px solid var(--borde);
+  border: 1px solid var(--borde-suave);
   border-radius: var(--radio);
   overflow: hidden;
 }
 
 .grupo-req-titulo {
   background: #f8fafc;
-  padding: 0.65rem 1rem;
-  font-size: 0.85rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  color: var(--primario);
-  border-bottom: 1px solid var(--borde);
+  color: #0f172a;
+  border-bottom: 1px solid var(--borde-suave);
 }
 
 .fila-req {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 0.85rem;
-  padding: 0.65rem 1rem;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
   border-bottom: 1px solid #f1f5f9;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
 }
 
 .fila-req:last-child {
@@ -577,51 +606,49 @@ fieldset.subtarjeta {
 
 .fila-req-detalle {
   display: block;
-  font-size: 0.79rem;
+  font-size: 0.78rem;
   color: var(--texto-suave);
 }
 
-/* Diagnóstico de BD */
 .bloque-diagnostico {
-  margin-top: 1.25rem;
+  margin-top: 1.15rem;
 }
 
 .conteos-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 0.65rem;
-  margin-top: 0.85rem;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
 }
 
 .conteo-caja {
   background: #ffffff;
   border: 1px solid var(--borde);
-  border-radius: 6px;
-  padding: 0.6rem 0.75rem;
+  border-radius: var(--radio);
+  padding: 0.55rem 0.65rem;
   text-align: center;
 }
 
 .conteo-caja strong {
   display: block;
-  font-size: 1.25rem;
-  color: var(--primario);
+  font-size: 1.2rem;
+  color: var(--primario-azul);
 }
 
 .conteo-caja span {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   color: var(--texto-suave);
 }
 
-/* Etapa 5 progreso */
 .lista-resumen {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem 1.25rem;
+  gap: 0.7rem 1.15rem;
   margin: 0;
 }
 
 .lista-resumen dt {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--texto-suave);
@@ -638,21 +665,21 @@ fieldset.subtarjeta {
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem;
-  margin-bottom: 0.6rem;
-  font-size: 0.88rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.86rem;
 }
 
 .barra-progreso {
-  height: 10px;
+  height: 8px;
   background: #e2e8f0;
   border-radius: 999px;
   overflow: hidden;
-  margin-bottom: 1.1rem;
+  margin-bottom: 1rem;
 }
 
 .barra-progreso-relleno {
   height: 100%;
-  background: linear-gradient(90deg, var(--primario), #2b5285);
+  background: var(--primario-azul);
   transition: width 0.3s ease;
 }
 
@@ -662,37 +689,38 @@ fieldset.subtarjeta {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.5rem;
 }
 
 .paso-motor {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
-  font-size: 0.88rem;
+  gap: 0.6rem;
+  font-size: 0.86rem;
   color: var(--texto-suave);
 }
 
 .paso-motor .punto {
-  width: 10px;
-  height: 10px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: #cbd5e1;
   flex-shrink: 0;
 }
 
 /* ==========================================================================
-   Botones y navegación inferior
+   Botones (estilo Drupal: azul #1645C5, altura 40px, sin Anterior en Etapa 1)
    ========================================================================== */
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1.2rem;
+  gap: 0.4rem;
+  height: 40px;
+  padding: 0 1.25rem;
   border-radius: var(--radio);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 600;
   font-family: inherit;
   border: 1px solid transparent;
@@ -707,17 +735,17 @@ fieldset.subtarjeta {
 }
 
 .btn-primario {
-  background: var(--primario);
+  background: var(--primario-azul);
   color: #ffffff;
 }
 
 .btn-primario:hover:not(:disabled) {
-  background: var(--primario-hover);
+  background: var(--primario-azul-hover);
 }
 
 .btn-secundario {
   background: #ffffff;
-  color: var(--primario);
+  color: #334155;
   border-color: #cbd5e1;
 }
 
@@ -726,14 +754,15 @@ fieldset.subtarjeta {
 }
 
 .btn-sm {
-  padding: 0.45rem 0.85rem;
-  font-size: 0.83rem;
+  height: 34px;
+  padding: 0 0.8rem;
+  font-size: 0.82rem;
 }
 
 .acciones-inline {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.9rem;
   flex-wrap: wrap;
 }
 
@@ -742,29 +771,35 @@ fieldset.subtarjeta {
   color: var(--texto-suave);
 }
 
+/* En Etapa 1 ocultar Anterior deshabilitado para alinear Guardar y continuar debajo del selector */
+#btn-anterior:disabled {
+  display: none;
+}
+
 .navegacion-etapas {
-  margin-top: auto;
-  padding-top: 1.5rem;
-  border-top: 1px solid var(--borde);
+  margin-top: 1.5rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--borde-suave);
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
 }
 
 .pie-instalador {
-  margin-top: 1.25rem;
+  margin-top: auto;
+  padding-top: 1.25rem;
   display: flex;
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem;
-  font-size: 0.82rem;
-  color: var(--texto-suave);
+  font-size: 0.78rem;
+  color: #64748b;
 }
 
 .pie-instalador a {
-  color: var(--primario);
+  color: var(--primario-azul);
   text-decoration: none;
   font-weight: 600;
 }
@@ -785,38 +820,37 @@ body.estado-pantalla-unica {
 }
 
 .tarjeta-bloqueo {
-  max-width: 540px;
+  max-width: 520px;
   width: 100%;
   background: var(--bg-superficie);
   border: 1px solid var(--borde);
-  border-radius: 12px;
-  padding: 2rem;
-  box-shadow: var(--sombra);
+  border-radius: 6px;
+  padding: 1.75rem;
 }
 
 .marca-bloqueo {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  margin-bottom: 1.25rem;
+  gap: 0.85rem;
+  margin-bottom: 1.15rem;
 }
 
 .marca-bloqueo h1 {
   margin: 0;
-  font-size: 1.35rem;
-  color: var(--primario);
+  font-size: 1.3rem;
+  color: #0f172a;
 }
 
 .subtitulo-bloqueo {
   margin: 0.1rem 0 0;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--texto-suave);
 }
 
 .texto-secundario {
   color: var(--texto-suave);
-  font-size: 0.92rem;
-  margin: 0 0 1.25rem;
+  font-size: 0.9rem;
+  margin: 0 0 1.15rem;
 }
 
 .acciones-bloqueo {
@@ -827,21 +861,31 @@ body.estado-pantalla-unica {
 
 .cargando-texto {
   color: var(--texto-suave);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 /* ==========================================================================
-   Responsive (Tablets y móviles <= 900px)
+   Responsive (Tablets y móviles <= 768px)
    ========================================================================== */
 
-@media (max-width: 900px) {
+@media (max-width: 768px) {
+  body {
+    padding: 0;
+    background: #ffffff;
+  }
+
   .layout-instalador {
     grid-template-columns: 1fr;
+    border: 0;
+    border-radius: 0;
+    min-height: 100vh;
   }
 
   .sidebar-instalador {
-    padding: 1rem 1.25rem;
-    gap: 0.85rem;
+    padding: 1rem 1.15rem;
+    gap: 0.75rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--borde-suave);
   }
 
   .lista-etapas-nav,
@@ -855,35 +899,35 @@ body.estado-pantalla-unica {
 
   .progreso-movil-texto {
     display: block;
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     font-weight: 600;
-    color: #f8fafc;
-    margin-bottom: 0.4rem;
+    color: var(--texto);
+    margin-bottom: 0.35rem;
   }
 
   .barra-mini {
     height: 6px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.2);
+    background: #e2e8f0;
     overflow: hidden;
   }
 
   .barra-mini-relleno {
     height: 100%;
-    background: #38bdf8;
+    background: var(--primario-azul);
     transition: width 0.25s ease;
   }
 
   .area-contenido {
-    padding: 1.25rem 1rem 2rem;
-  }
-
-  .panel-principal {
-    padding: 1.25rem;
+    padding: 1.25rem 1.15rem 1.75rem;
   }
 
   .encabezado-instalador h1 {
-    font-size: 1.35rem;
+    font-size: 1.3rem;
+  }
+
+  #select-idioma {
+    width: 100%;
   }
 
   .formulario-grid,
@@ -900,6 +944,6 @@ body.estado-pantalla-unica {
   .navegacion-etapas .btn,
   .acciones-inline .btn {
     width: 100%;
-    min-height: 44px;
+    height: 44px;
   }
 }

@@ -151,7 +151,6 @@ if ($metodo === 'GET') {
         $estadoReal = $instalacionMalformada ? 'invalido' : $diagnostico['estado'];
         $csrf = obtenerTokenCsrfInstalador();
 
-        $pluginsInfo = $instaladorServicio->inspeccionarPluginsBase(InstaladorServicio::PERFIL_ESTANDAR);
         $temasInfo = $instaladorServicio->inspeccionarTemasBase(null);
 
         $bdSesion = $_SESSION['instalador_bd_temp'] ?? null;
@@ -160,23 +159,24 @@ if ($metodo === 'GET') {
             && !empty($bdSesion['base_datos']);
 
         responderJson(200, [
-            'ok'                        => true,
-            'fase'                      => '3C_finalizacion',
-            'solo_lectura'              => false,
-            'csrf_token'                => $csrf,
-            'estado'                    => $estadoReal,
-            'instalacion_malformada'    => $instalacionMalformada,
-            'diagnostico'               => $diagnostico,
-            'idioma_defecto'            => 'es',
-            'perfil_unico'              => InstaladorServicio::PERFIL_ESTANDAR,
-            'tiene_conexion_en_sesion'  => $tieneSesionBd,
-            'destino_en_sesion'         => $tieneSesionBd ? [
+            'ok'                         => true,
+            'fase'                       => '5.2_nucleo_independiente',
+            'solo_lectura'               => false,
+            'csrf_token'                 => $csrf,
+            'estado'                     => $estadoReal,
+            'instalacion_malformada'     => $instalacionMalformada,
+            'diagnostico'                => $diagnostico,
+            'idioma_defecto'             => 'es',
+            'perfil_unico'               => InstaladorServicio::PERFIL_ESTANDAR,
+            'plugins_incluidos_en_nucleo'=> false,
+            'tiene_conexion_en_sesion'   => $tieneSesionBd,
+            'destino_en_sesion'          => $tieneSesionBd ? [
                 'host'       => (string) $bdSesion['host'],
                 'puerto'     => (int) $bdSesion['puerto'],
                 'base_datos' => (string) $bdSesion['base_datos'],
             ] : null,
-            'plugins_base'              => $pluginsInfo['ok'] ? $pluginsInfo['plugins'] : [],
-            'temas_base'                => $temasInfo['ok'] ? $temasInfo['temas'] : [],
+            'plugins_base'               => [],
+            'temas_base'                 => $temasInfo['ok'] ? $temasInfo['temas'] : [],
         ]);
     }
 

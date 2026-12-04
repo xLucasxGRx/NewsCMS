@@ -868,20 +868,13 @@ final class InstaladorServicio
             ? trim((string) $opciones['tema_inicial'])
             : null;
 
-        // Validar esquema SQL y manifiestos ANTES de abrir conexión o escribir nada
         $esquema = $this->analizarEsquemaAutorizado();
         if (!$esquema['ok']) {
             return ['ok' => false, 'mensaje' => $esquema['mensaje']];
         }
 
-        $pluginsInfo = $this->inspeccionarPluginsBase($perfil);
-        if (!$pluginsInfo['ok']) {
-            return [
-                'ok'      => false,
-                'mensaje' => 'Error al validar los manifiestos de plugins base.',
-                'errores' => $pluginsInfo['errores'],
-            ];
-        }
+        // Fase 5.2: los plugins son extensiones opcionales ZIP; el núcleo solo valida y registra los 4 temas base
+        $pluginsInfo = ['ok' => true, 'plugins' => [], 'errores' => []];
 
         $temasInfo = $this->inspeccionarTemasBase($temaInicial);
         if (!$temasInfo['ok']) {
@@ -1051,10 +1044,8 @@ final class InstaladorServicio
             return ['ok' => false, 'mensaje' => $esquema['mensaje']];
         }
 
-        $pluginsInfo = $this->inspeccionarPluginsBase($perfil);
-        if (!$pluginsInfo['ok']) {
-            return ['ok' => false, 'mensaje' => 'Error al validar manifiestos de plugins base.', 'errores' => $pluginsInfo['errores']];
-        }
+        // Fase 5.2: no exigir plugins físicos en plugins/ al reanudar una instalación nueva
+        $pluginsInfo = ['ok' => true, 'plugins' => [], 'errores' => []];
 
         $temasInfo = $this->inspeccionarTemasBase($temaInicial);
         if (!$temasInfo['ok']) {
@@ -1668,21 +1659,19 @@ final class InstaladorServicio
             }
 
             // -----------------------------------------------------------------
-            // ETAPA 4: REGISTRAR 6 PLUGINS Y 4 TEMAS (DML dentro de transacción PDO)
+            // ETAPA 4: REGISTRAR LOS 4 TEMAS BASE (Fase 5.2: 0 plugins preinstalados)
             // -----------------------------------------------------------------
             $extensionesRealesCompletas = $this->verificarExtensionesPresentes($pdo);
             if (!in_array(self::ETAPA_EXTENSIONES_REGISTRADAS, $pasos, true) || !$extensionesRealesCompletas) {
                 $pdo->beginTransaction();
 
-                $pluginsRegistrados = $this->registrarPluginsBase($pdo, $pluginsInfo['plugins']);
                 $temasRegistrados = $this->registrarTemasBase($pdo, $temasInfo['temas']);
 
-                $totalPlugins = (int) $pdo->query('SELECT COUNT(*) FROM complementos')->fetchColumn();
                 $totalTemas = (int) $pdo->query('SELECT COUNT(*) FROM temas')->fetchColumn();
 
-                if ($totalPlugins < count(self::PLUGINS_BASE) || $totalTemas < count(self::TEMAS_BASE)) {
+                if ($totalTemas < count(self::TEMAS_BASE)) {
                     throw new RuntimeException(
-                        "Verificación de extensiones incompleta (complementos={$totalPlugins}, temas={$totalTemas})."
+                        "Verificación de temas incompleta (temas={$totalTemas})."
                     );
                 }
 
@@ -1691,12 +1680,11 @@ final class InstaladorServicio
                 $pasos[] = self::ETAPA_EXTENSIONES_REGISTRADAS;
                 $checkpoint = $this->actualizarCheckpoint($checkpoint, self::ETAPA_EXTENSIONES_REGISTRADAS, $pasos);
                 $resumenEtapas['extensiones'] = [
-                    'plugins_nuevos'             => $pluginsRegistrados['insertados'],
-                    'plugins_existentes'         => $pluginsRegistrados['existentes'],
-                    'plugins_pendientes_config'  => array_keys(self::PLUGINS_PENDIENTES_CONFIGURACION),
-                    'temas_nuevos'               => $temasRegistrados['insertados'],
-                    'temas_existentes'           => $temasRegistrados['existentes'],
-                    'tema_activo'                => $temasInfo['tema_activo'],
+                    'plugins_nuevos'   => 0,
+                    'plugins_opcional' => true,
+                    'temas_nuevos'     => $temasRegistrados['insertados'],
+                    'temas_existentes' => $temasRegistrados['existentes'],
+                    'tema_activo'      => $temasInfo['tema_activo'],
                 ];
             }
 
@@ -2081,9 +2069,8 @@ final class InstaladorServicio
 
     private function verificarExtensionesPresentes(PDO $pdo): bool
     {
-        $totalPlugins = (int) $pdo->query('SELECT COUNT(*) FROM complementos')->fetchColumn();
         $totalTemas = (int) $pdo->query('SELECT COUNT(*) FROM temas')->fetchColumn();
-        return $totalPlugins >= count(self::PLUGINS_BASE) && $totalTemas >= count(self::TEMAS_BASE);
+        return $totalTemas >= count(self::TEMAS_BASE);
     }
 
     private function asegurarColumnaPredeterminado(PDO $pdo, string $baseDatos, string $tabla): void

@@ -110,7 +110,7 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
         <div class="insignia-logo" aria-hidden="true">N</div>
         <div>
           <strong class="marca-titulo">NewsCMS</strong>
-          <span class="marca-version">Instalador v1.0</span>
+          <span class="marca-version">1.0.0</span>
         </div>
       </div>
 
@@ -208,11 +208,11 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           </div>
         </section>
 
-        <!-- ETAPA 2: PERFIL -->
+        <!-- ETAPA 2: PERFIL (Fase 5.2: núcleo independiente sin plugins preinstalados) -->
         <section class="panel-etapa" data-panel="2" aria-labelledby="h2-etapa-2" hidden>
           <h2 id="h2-etapa-2" class="sr-only">Seleccionar perfil</h2>
           <p class="intro-etapa">
-            El perfil define la estructura editorial, los complementos base y los temas visuales que NewsCMS preparará durante la instalación.
+            Elige el perfil de instalación para configurar el núcleo de NewsCMS.
           </p>
 
           <fieldset class="grupo-perfil">
@@ -222,31 +222,27 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
               <div class="tarjeta-perfil-cuerpo">
                 <div class="tarjeta-perfil-cabecera">
                   <strong>NewsCMS Estándar</strong>
-                  <span class="badge badge-primario">Único perfil v1.0</span>
+                  <span class="badge badge-primario">Perfil recomendado</span>
                 </div>
                 <p>
-                  Configuración editorial completa con flujo de redacción y revisión, 5 categorías iniciales, 39 permisos RBAC, 6 complementos base y 4 temas visuales editoriales.
+                  Instalación del núcleo de NewsCMS con las herramientas esenciales para gestionar noticias, usuarios, categorías, permisos y contenido editorial.
                 </p>
               </div>
             </label>
           </fieldset>
 
-          <div class="rejilla-componentes">
-            <div class="subtarjeta">
-              <h3>Complementos base incluidos (<span id="conteo-plugins-base">6</span>)</h3>
-              <ul class="lista-componentes" id="lista-plugins-base">
-                <li class="cargando-texto">Cargando manifiestos reales...</li>
-              </ul>
-            </div>
-            <div class="subtarjeta">
-              <h3>Temas visuales incluidos (<span id="conteo-temas-base">4</span>)</h3>
-              <ul class="lista-componentes" id="lista-temas-base">
-                <li class="cargando-texto">Cargando manifiestos reales...</li>
-              </ul>
-              <p class="nota-pequena">
-                Al finalizar una instalación nueva se conserva el <strong>diseño original</strong> de NewsCMS hasta que el administrador active otro tema desde Apariencia.
-              </p>
-            </div>
+          <div class="alerta alerta-info" role="note">
+            <strong>Extensiones opcionales:</strong> Los plugins son extensiones opcionales. Podrás instalarlos posteriormente desde el panel administrativo mediante paquetes ZIP.
+          </div>
+
+          <div class="subtarjeta">
+            <h3>Temas visuales incluidos (<span id="conteo-temas-base">4</span>)</h3>
+            <ul class="lista-componentes" id="lista-temas-base">
+              <li class="cargando-texto">Cargando temas disponibles...</li>
+            </ul>
+            <p class="nota-pequena">
+              Al finalizar una instalación nueva se conserva el <strong>diseño original</strong> de NewsCMS hasta que el administrador active otro tema desde Apariencia.
+            </p>
           </div>
         </section>
 
@@ -351,7 +347,7 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
               <li class="paso-motor pendiente" data-hito="huella_registrada"><span class="punto"></span> Crear tabla <code>configuracion</code> y registrar huella criptográfica</li>
               <li class="paso-motor pendiente" data-hito="esquema_creado"><span class="punto"></span> Crear las 16 tablas restantes y columnas <code>es_predeterminado</code></li>
               <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto"></span> Cargar 5 categorías, 5 configuraciones base y 39 permisos RBAC</li>
-              <li class="paso-motor pendiente" data-hito="extensiones_registradas"><span class="punto"></span> Registrar los 6 complementos base y 4 temas visuales</li>
+              <li class="paso-motor pendiente" data-hito="extensiones_registradas"><span class="punto"></span> Registrar los 4 temas visuales base (plugins opcionales vía ZIP)</li>
               <li class="paso-motor pendiente" data-hito="pendiente_archivos_finales"><span class="punto"></span> Marcar estado <code>pendiente_archivos_finales</code> (listo para Fase 3C)</li>
             </ul>
 
@@ -502,7 +498,7 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
             &larr; Anterior
           </button>
           <button type="button" class="btn btn-primario" id="btn-siguiente">
-            Guardar y continuar &rarr;
+            Guardar y continuar
           </button>
         </div>
       </main>

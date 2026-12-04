@@ -56,9 +56,7 @@
   const listaEtapasItems = Array.from(document.querySelectorAll("#lista-etapas .etapa-item"));
   const paneles = Array.from(document.querySelectorAll(".panel-etapa"));
 
-  const listaPluginsBase = document.getElementById("lista-plugins-base");
   const listaTemasBase = document.getElementById("lista-temas-base");
-  const conteoPluginsBase = document.getElementById("conteo-plugins-base");
   const conteoTemasBase = document.getElementById("conteo-temas-base");
 
   const btnReverificarReq = document.getElementById("btn-reverificar-req");
@@ -223,7 +221,7 @@
       pildoraEstado.textContent = ETIQUETAS_ESTADO[estadoApp.estadoServidor] || estadoApp.estadoServidor;
 
       renderizarBannerEstado(data);
-      renderizarComponentesPerfil(data.plugins_base || [], data.temas_base || []);
+      renderizarComponentesPerfil(data.temas_base || []);
     } catch {
       mostrarAlerta(
         bannerContexto,
@@ -258,22 +256,12 @@
     }
   }
 
-  function renderizarComponentesPerfil(plugins, temas) {
-    conteoPluginsBase.textContent = String(plugins.length);
-    conteoTemasBase.textContent = String(temas.length);
-
-    if (plugins.length === 0) {
-      listaPluginsBase.innerHTML = "<li>No se encontraron manifiestos de plugins base.</li>";
-    } else {
-      listaPluginsBase.innerHTML = plugins
-        .map((p) => {
-          const badge = p.pendiente_configuracion
-            ? '<span class="badge badge-adv" title="Requiere credenciales externas">Pendiente config.</span>'
-            : '<span class="badge badge-ok">Activo por defecto</span>';
-          return `<li><span><strong>${escaparHtml(p.nombre)}</strong> <small>(v${escaparHtml(p.version)})</small></span>${badge}</li>`;
-        })
-        .join("");
+  function renderizarComponentesPerfil(temas) {
+    if (conteoTemasBase) {
+      conteoTemasBase.textContent = String(temas.length);
     }
+
+    if (!listaTemasBase) return;
 
     if (temas.length === 0) {
       listaTemasBase.innerHTML = "<li>No se encontraron manifiestos de temas base.</li>";
