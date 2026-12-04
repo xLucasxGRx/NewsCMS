@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gestión de Publicidad — NewsCMS</title>
-    <link rel="stylesheet" href="../css/admin.css?v=20261202g">
-    <link rel="stylesheet" href="../css/drupal_admin.css?v=20261202g">
+    <title>Gestión de Publicidad 2.0 — NewsCMS</title>
+    <link rel="stylesheet" href="../css/admin.css?v=20261204c">
+    <link rel="stylesheet" href="../css/drupal_admin.css?v=20261204c">
+    <link rel="stylesheet" href="../css/publicidad_20.css?v=20261204c">
 </head>
 <body class="admin-drupal">
     <div id="contenedor-admin" class="contenedor-admin" hidden>
@@ -18,7 +19,7 @@
                 <div class="drupal-page-header">
                     <div>
                         <h1 class="drupal-page-title">Gestor de publicidad</h1>
-                        <p class="drupal-page-subtitle">Banners y campañas visibles en la portada inferior del portal (hasta 3 activos)</p>
+                        <p class="drupal-page-subtitle">Administra campañas, programación por fechas, orden de aparición y métricas reales (hasta 3 anuncios visibles en portada)</p>
                     </div>
                 </div>
 
@@ -29,16 +30,59 @@
 
                 <div id="mensaje-publicidad" class="alerta-admin" role="status" hidden></div>
 
+                <!-- 1. Panel de resumen KPI -->
+                <section class="pub20-resumen-grid" aria-label="Resumen de publicidad">
+                    <article class="pub20-kpi-card">
+                        <span class="pub20-kpi-label">Total anuncios</span>
+                        <strong id="kpi-total" class="pub20-kpi-valor">0</strong>
+                        <span class="pub20-kpi-sub">Campañas registradas</span>
+                    </article>
+                    <article class="pub20-kpi-card pub20-kpi-card--visibles">
+                        <span class="pub20-kpi-label">Visibles</span>
+                        <strong id="kpi-visibles" class="pub20-kpi-valor">0</strong>
+                        <span id="kpi-en-portada" class="pub20-kpi-sub">0 / 3 en portada</span>
+                    </article>
+                    <article class="pub20-kpi-card pub20-kpi-card--programados">
+                        <span class="pub20-kpi-label">Programados</span>
+                        <strong id="kpi-programados" class="pub20-kpi-valor">0</strong>
+                        <span class="pub20-kpi-sub">Pendientes de inicio</span>
+                    </article>
+                    <article class="pub20-kpi-card pub20-kpi-card--inactivos">
+                        <span class="pub20-kpi-label">Inactivos</span>
+                        <strong id="kpi-inactivos" class="pub20-kpi-valor">0</strong>
+                        <span id="kpi-finalizados" class="pub20-kpi-sub">0 finalizados</span>
+                    </article>
+                    <article class="pub20-kpi-card pub20-kpi-card--impresiones">
+                        <span class="pub20-kpi-label">Impresiones</span>
+                        <strong id="kpi-impresiones" class="pub20-kpi-valor">0</strong>
+                        <span class="pub20-kpi-sub">Vistas acumuladas</span>
+                    </article>
+                    <article class="pub20-kpi-card pub20-kpi-card--clics">
+                        <span class="pub20-kpi-label">Clics</span>
+                        <strong id="kpi-clics" class="pub20-kpi-valor">0</strong>
+                        <span id="kpi-ctr" class="pub20-kpi-sub">CTR global: 0.00%</span>
+                    </article>
+                </section>
+
+                <!-- 2. Listado de anuncios -->
                 <section class="panel-lista-publicidad" aria-labelledby="titulo-tabla-publicidad">
                     <div class="cabecera-panel-publicidad">
                         <div class="cabecera-panel-publicidad-info">
                             <h2 id="titulo-tabla-publicidad">Anuncios registrados</h2>
-                            <p class="descripcion-panel-publicidad">El portal público muestra hasta 3 anuncios con estado Visible en la zona inferior de portada.</p>
+                            <p class="descripcion-panel-publicidad">El portal público muestra los 3 primeros anuncios con estado Visible y dentro de su fecha programada, según el orden definido.</p>
                         </div>
                         <div class="cabecera-panel-publicidad-meta">
-                            <span id="contador-activos-publicidad" class="chip-estado-publicidad">0 activos</span>
+                            <span id="contador-activos-publicidad" class="chip-estado-publicidad">0 / 3 en portada</span>
                             <span id="total-anuncios" class="etiqueta-tabla">0 anuncios</span>
                         </div>
+                    </div>
+
+                    <div id="barra-filtros-publicidad" class="pub20-filtros-barra" role="tablist" aria-label="Filtrar anuncios por estado">
+                        <button type="button" class="pub20-filtro-btn activo" data-filtro="todos">Todos</button>
+                        <button type="button" class="pub20-filtro-btn" data-filtro="visible">Visibles</button>
+                        <button type="button" class="pub20-filtro-btn" data-filtro="programado">Programados</button>
+                        <button type="button" class="pub20-filtro-btn" data-filtro="finalizado">Finalizados</button>
+                        <button type="button" class="pub20-filtro-btn" data-filtro="inactivo">Inactivos</button>
                     </div>
 
                     <div id="cuerpo-tabla-publicidad" class="lista-anuncios-admin" aria-live="polite">
@@ -46,93 +90,183 @@
                     </div>
                 </section>
 
-    <div
-        id="panel-formulario-publicidad"
-        class="modal-publicidad-admin"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-form-publicidad"
-        hidden
-    >
-        <div class="modal-publicidad-dialogo">
-            <div class="cabecera-modal-publicidad">
-                <div class="cabecera-modal-publicidad-titulo">
-                    <span class="eyebrow-modal-publicidad">Gestor de Publicidad</span>
-                    <h2 id="titulo-form-publicidad">Nuevo anuncio</h2>
-                </div>
-                <button
-                    type="button"
-                    id="btn-cerrar-modal-publicidad"
-                    class="boton-cerrar-modal-publicidad"
-                    aria-label="Cerrar ventana"
+                <!-- 3. Modal crear / editar anuncio con vista previa en vivo -->
+                <div
+                    id="panel-formulario-publicidad"
+                    class="modal-publicidad-admin"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="titulo-form-publicidad"
+                    hidden
                 >
-                    &times;
-                </button>
-            </div>
-
-            <div id="mensaje-modal-publicidad" class="alerta-admin alerta-modal-publicidad" role="alert" hidden></div>
-
-            <form id="formulario-publicidad" class="formulario-publicidad-modal" enctype="multipart/form-data" novalidate>
-                <input type="hidden" id="anuncio-id" name="id" value="0">
-
-                <div class="rejilla-form-publicidad">
-                    <div class="columna-datos-publicidad">
-                        <div class="campo-admin">
-                            <label for="anuncio-titulo">Título del anuncio</label>
-                            <input type="text" id="anuncio-titulo" name="titulo" maxlength="120" placeholder="Ej. Inscripciones abiertas Aula Nova" required>
+                    <div class="modal-publicidad-dialogo pub20-modal-grande">
+                        <div class="cabecera-modal-publicidad">
+                            <div class="cabecera-modal-publicidad-titulo">
+                                <span class="eyebrow-modal-publicidad">Gestor de Publicidad 2.0</span>
+                                <h2 id="titulo-form-publicidad">Nuevo anuncio</h2>
+                            </div>
+                            <button
+                                type="button"
+                                id="btn-cerrar-modal-publicidad"
+                                class="boton-cerrar-modal-publicidad"
+                                aria-label="Cerrar ventana"
+                            >&times;</button>
                         </div>
 
-                        <div class="campo-admin">
-                            <label for="anuncio-descripcion">Descripción breve (opcional)</label>
-                            <textarea id="anuncio-descripcion" name="descripcion" rows="3" maxlength="255" placeholder="Texto de apoyo o llamado a la acción"></textarea>
-                        </div>
+                        <div id="mensaje-modal-publicidad" class="alerta-admin alerta-modal-publicidad" role="alert" hidden></div>
 
-                        <div class="fila-campos-publicidad">
-                            <div class="campo-admin">
-                                <label for="anuncio-enlace">URL de destino (HTTP o HTTPS)</label>
-                                <input type="url" id="anuncio-enlace" name="enlace" maxlength="500" placeholder="https://... o http://localhost:8081/..." required>
+                        <form id="formulario-publicidad" enctype="multipart/form-data" novalidate>
+                            <input type="hidden" id="anuncio-id" name="id" value="0">
+                            <input type="hidden" id="anuncio-eliminar-imagen" name="eliminar_imagen" value="0">
+
+                            <div class="pub20-form-layout">
+                                <!-- Columna izquierda: 10 campos + encuadre -->
+                                <div class="pub20-form-columna">
+                                    <div class="pub20-campo">
+                                        <label for="anuncio-titulo">1. Título del anuncio *</label>
+                                        <input type="text" id="anuncio-titulo" name="titulo" maxlength="120" placeholder="Ej. Diplomado en Periodismo Digital" required>
+                                    </div>
+
+                                    <div class="pub20-campo">
+                                        <label for="anuncio-descripcion">2. Descripción breve (opcional)</label>
+                                        <textarea id="anuncio-descripcion" name="descripcion" rows="2" maxlength="255" placeholder="Mensaje comercial breve que acompaña al título"></textarea>
+                                    </div>
+
+                                    <div class="pub20-campo">
+                                        <label for="anuncio-imagen">3. Imagen publicitaria (JPG, PNG o WEBP — máx. 3 MB)</label>
+                                        <div class="pub20-archivo-bar">
+                                            <label for="anuncio-imagen" class="selector-archivo-publicidad">
+                                                <span class="selector-archivo-boton">Elegir imagen</span>
+                                                <span id="nombre-archivo-anuncio" class="selector-archivo-nombre">Ningún archivo seleccionado</span>
+                                                <input type="file" id="anuncio-imagen" name="imagen" class="input-archivo-oculto" accept="image/jpeg,image/png,image/webp">
+                                            </label>
+                                            <button type="button" id="btn-quitar-imagen-anuncio" class="pub20-btn pub20-btn--eliminar" hidden>Quitar imagen</button>
+                                        </div>
+                                        <p id="ayuda-optimizacion-imagen" class="pub20-ayuda">Opcional. Si no subes imagen, se mostrará una tarjeta textual limpia.</p>
+                                    </div>
+
+                                    <div class="pub20-fila-2col">
+                                        <div class="pub20-campo">
+                                            <label for="anuncio-texto-boton">4. Texto del botón de acción</label>
+                                            <input type="text" id="anuncio-texto-boton" name="texto_boton" maxlength="60" placeholder="Ej. Visitar sitio, Más información" value="Visitar sitio">
+                                        </div>
+
+                                        <div class="pub20-campo">
+                                            <label for="anuncio-encuadre">Encuadre de imagen</label>
+                                            <select id="anuncio-encuadre" name="encuadre">
+                                                <option value="cover">Ajustar al marco (cover)</option>
+                                                <option value="contain">Mostrar completa (contain)</option>
+                                                <option value="center">Enfocar parte superior (center)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="pub20-campo">
+                                        <label for="anuncio-enlace">5. URL de destino (HTTP o HTTPS) *</label>
+                                        <input type="url" id="anuncio-enlace" name="enlace" maxlength="500" placeholder="https://ejemplo.com/campana" required>
+                                    </div>
+
+                                    <div class="pub20-campo">
+                                        <label for="anuncio-texto-alt">6. Texto alternativo (accesibilidad / SEO)</label>
+                                        <input type="text" id="anuncio-texto-alt" name="texto_alt" maxlength="160" placeholder="Describe brevemente la imagen para lectores de pantalla">
+                                    </div>
+
+                                    <div class="pub20-fila-2col">
+                                        <div class="pub20-campo">
+                                            <label for="anuncio-fecha-inicio">7. Fecha y hora de inicio (opcional)</label>
+                                            <input type="datetime-local" id="anuncio-fecha-inicio" name="fecha_inicio">
+                                        </div>
+
+                                        <div class="pub20-campo">
+                                            <label for="anuncio-fecha-fin">8. Fecha y hora de finalización (opcional)</label>
+                                            <input type="datetime-local" id="anuncio-fecha-fin" name="fecha_fin">
+                                        </div>
+                                    </div>
+
+                                    <div class="pub20-fila-2col">
+                                        <div class="pub20-campo">
+                                            <label for="anuncio-orden">9. Orden de aparición</label>
+                                            <input type="number" id="anuncio-orden" name="orden" min="-9999" max="9999" value="0">
+                                            <p class="pub20-ayuda">Menor número aparece primero.</p>
+                                        </div>
+
+                                        <div class="pub20-campo">
+                                            <label for="anuncio-visible">10. Estado del anuncio</label>
+                                            <select id="anuncio-visible" name="visible">
+                                                <option value="1">Visible (sujeto a fechas)</option>
+                                                <option value="0">Inactivo (oculto)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Columna derecha: Vista previa en tiempo real -->
+                                <aside class="pub20-preview-panel" aria-label="Vista previa en tiempo real">
+                                    <div class="pub20-preview-header">
+                                        <h3>Vista previa en vivo</h3>
+                                        <div class="pub20-preview-switch" role="group" aria-label="Modo de vista previa">
+                                            <button type="button" id="btn-previa-escritorio" class="pub20-switch-btn activo">Escritorio</button>
+                                            <button type="button" id="btn-previa-movil" class="pub20-switch-btn">Móvil</button>
+                                        </div>
+                                    </div>
+
+                                    <div id="previa-escenario" class="pub20-preview-stage">
+                                        <span class="pub20-preview-etiqueta">Publicidad</span>
+                                        <article id="previa-tarjeta" class="pub20-preview-card es-textual">
+                                            <div id="previa-marco-img" class="pub20-preview-marco encuadre-cover" hidden>
+                                                <img id="imagen-previa-anuncio" src="" alt="Vista previa del anuncio">
+                                            </div>
+                                            <div class="pub20-preview-body">
+                                                <h4 id="previa-titulo" class="pub20-preview-titulo">Título de tu anuncio</h4>
+                                                <p id="previa-descripcion" class="pub20-preview-desc" hidden></p>
+                                                <span id="previa-cta" class="pub20-preview-cta">Visitar sitio &nearr;</span>
+                                                <span id="previa-url" class="pub20-preview-url">https://ejemplo.com</span>
+                                            </div>
+                                        </article>
+                                    </div>
+                                </aside>
                             </div>
 
-                            <div class="campo-admin">
-                                <label for="anuncio-visible">Visibilidad en el portal</label>
-                                <select id="anuncio-visible" name="visible">
-                                    <option value="1">Visible</option>
-                                    <option value="0">Inactivo</option>
-                                </select>
+                            <div class="pie-modal-publicidad">
+                                <button type="button" id="btn-cancelar-publicidad" class="boton-secundario-admin">Cancelar</button>
+                                <button type="submit" id="btn-guardar-publicidad" class="boton-primario-admin">Guardar anuncio</button>
                             </div>
-                        </div>
-                    </div>
-
-                    <div class="columna-imagen-publicidad">
-                        <div class="campo-admin campo-imagen-publicidad">
-                            <label for="anuncio-imagen">Banner publicitario (opcional — JPG, PNG, WEBP máx. 2 MB)</label>
-                            <label for="anuncio-imagen" class="selector-archivo-publicidad">
-                                <span class="selector-archivo-boton">Elegir imagen</span>
-                                <span id="nombre-archivo-anuncio" class="selector-archivo-nombre">Ningún archivo seleccionado</span>
-                                <input type="file" id="anuncio-imagen" name="imagen" class="input-archivo-oculto" accept="image/jpeg,image/png,image/webp">
-                            </label>
-                            <p class="ayuda-campo-publicidad">Opcional. Si no adjuntas imagen, el anuncio se mostrará como un bloque textual limpio en el portal.</p>
-
-                            <div id="contenedor-previa-anuncio" class="vista-previa-publicidad" hidden>
-                                <img id="imagen-previa-anuncio" src="" alt="Vista previa del anuncio">
-                            </div>
-                        </div>
+                        </form>
                     </div>
                 </div>
 
-                <div class="pie-modal-publicidad">
-                    <button type="button" id="btn-cancelar-publicidad" class="boton-secundario-admin">Cancelar</button>
-                    <button type="submit" id="btn-guardar-publicidad" class="boton-primario-admin">Guardar anuncio</button>
+                <!-- 4. Modal personalizado de confirmación de eliminación -->
+                <div
+                    id="modal-confirmar-eliminar-publicidad"
+                    class="modal-publicidad-admin"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="titulo-confirmar-eliminar"
+                    hidden
+                >
+                    <div class="pub20-modal-confirmar-dialogo">
+                        <div class="cabecera-modal-publicidad">
+                            <div class="cabecera-modal-publicidad-titulo">
+                                <span class="eyebrow-modal-publicidad">Confirmación</span>
+                                <h2 id="titulo-confirmar-eliminar">Eliminar anuncio</h2>
+                            </div>
+                            <button type="button" id="btn-cerrar-confirmar-eliminar" class="boton-cerrar-modal-publicidad" aria-label="Cerrar">&times;</button>
+                        </div>
+                        <div class="pub20-modal-confirmar-cuerpo">
+                            <p id="texto-confirmar-eliminar">¿Deseas eliminar este anuncio? Esta acción no se puede deshacer.</p>
+                        </div>
+                        <div class="pie-modal-publicidad">
+                            <button type="button" id="btn-cancelar-eliminar" class="boton-secundario-admin">Cancelar</button>
+                            <button type="button" id="btn-confirmar-eliminar" class="pub20-btn-peligro">Eliminar anuncio</button>
+                        </div>
+                    </div>
                 </div>
-            </form>
-        </div>
-    </div>
             </main>
         </div>
     </div>
 
     <script src="../js/admin_drupal_shell.js?v=20261204a"></script>
     <script src="../js/admin_router.js?v=20261202g"></script>
-    <script src="../js/publicidad_admin.js?v=20261202g"></script>
+    <script src="../js/publicidad_admin.js?v=20261204c"></script>
 </body>
 </html>

@@ -1,8 +1,12 @@
 /**
- * NewsCMS - Script administrativo del complemento Gestor de Publicidad
+ * NewsCMS - Script administrativo del complemento Gestor de Publicidad 2.0
  */
 
 let csrfTokenPublicidad = "";
+let anunciosCachePublicidad = [];
+let filtroEstadoPublicidad = "todos";
+let anuncioPendienteEliminar = null;
+let vistaPreviaImagenActual = "";
 
 document.addEventListener("DOMContentLoaded", () => {
     iniciarPublicidadAdmin();
@@ -49,8 +53,11 @@ async function iniciarPublicidadAdmin() {
             ],
             obtenerCsrf: () => csrfTokenPublicidad
         });
-        inicializarVistaPreviaAnuncio();
+
+        inicializarFiltrosPublicidad();
+        inicializarVistaPreviaEnVivo();
         inicializarFormularioPublicidad();
+        inicializarModalEliminarPublicidad();
 
         document.getElementById("contenedor-admin").hidden = false;
         await cargarAnuncios();
@@ -60,9 +67,12 @@ async function iniciarPublicidadAdmin() {
 }
 
 function mostrarCabeceraPublicidad(usuario) {
-    document.getElementById("nombre-usuario").textContent = usuario.nombre || "";
-    document.getElementById("rol-usuario").textContent = usuario.rol || "";
-    document.getElementById("rol-sidebar").textContent = usuario.rol || "";
+    const nombreEl = document.getElementById("nombre-usuario");
+    const rolEl = document.getElementById("rol-usuario");
+    const rolSide = document.getElementById("rol-sidebar");
+    if (nombreEl) nombreEl.textContent = usuario.nombre || "";
+    if (rolEl) rolEl.textContent = usuario.rol || "";
+    if (rolSide) rolSide.textContent = usuario.rol || "";
 }
 
 async function peticionGetPublicidad(modo) {
@@ -70,7 +80,6 @@ async function peticionGetPublicidad(modo) {
     try {
         return await fetch(`../php/publicidad.php?modo=${encodeURIComponent(modo)}`, opciones);
     } catch {
-        // Respaldo si el navegador o una extension bloquea /php/publicidad.php
         return await fetch(`../php/complementos.php?canal=patrocinios&modo=${encodeURIComponent(modo)}`, opciones);
     }
 }
@@ -84,7 +93,6 @@ async function enviarOperacionPublicidad(formData) {
     try {
         return await fetch("../php/publicidad.php", opciones);
     } catch {
-        // Respaldo si el navegador o una extension bloquea /php/publicidad.php
         formData.set("canal", "patrocinios");
         return await fetch("../php/complementos.php?canal=patrocinios", opciones);
     }
@@ -99,35 +107,126 @@ function esUrlHttpValida(valor) {
     }
 }
 
-function mostrarEstadoCargandoPublicidad(contenedor) {
-    if (!contenedor) {
-        return;
-    }
-    contenedor.textContent = "";
-    const p = document.createElement("p");
-    p.className = "cargando-publicidad";
-    p.textContent = "Cargando anuncios...";
-    contenedor.appendChild(p);
+function formatearFechaLegible(valorSql) {
+    if (!valorSql) return "Sin límite";
+    const partes = String(valorSql).trim().split(" ");
+    if (partes.length < 2) return valorSql;
+    const [anio, mes, dia] = partes[0].split("-");
+    const hora = partes[1].slice(0, 5);
+    return `${dia}/${mes}/${anio} ${hora}`;
 }
 
-function mostrarEstadoErrorPublicidad(contenedor, totalEl, activosEl, detalle) {
-    if (totalEl) {
-        totalEl.textContent = "—";
+function convertirSqlADatetimeLocal(valorSql) {
+    if (!valorSql) return "";
+    const limpio = String(valorSql).trim().replace(" ", "T");
+    return limpio.slice(0, 16);
+}
+
+function formatearNumero(n) {
+    return Number(n || 0).toLocaleString("es-PE");
+}
+
+function inicializarFiltrosPublicidad() {
+    const barra = document.getElementById("barra-filtros-publicidad");
+    if (!barra || barra.dataset.iniciado === "1") return;
+    barra.dataset.iniciado = "1";
+
+    barra.addEventListener("click", (e) => {
+        const btn = e.target.closest(".pub20-filtro-btn");
+        if (!btn) return;
+        filtroEstadoPublicidad = btn.dataset.filtro || "todos";
+        barra.querySelectorAll(".pub20-filtro-btn").forEach((b) => {
+            b.classList.toggle("activo", b === btn);
+        });
+        renderizarListadoAnuncios();
+    });
+}
+
+function actualizarResumenKpi(resumen) {
+    const r = resumen || {};
+    const limite = Number(r.limite_publico || 3);
+    const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+    };
+
+    setText("kpi-total", formatearNumero(r.total || 0));
+    setText("kpi-visibles", formatearNumero(r.visibles || 0));
+    setText("kpi-en-portada", `${r.en_portada || 0} / ${limite} en portada`);
+    setText("kpi-programados", formatearNumero(r.programados || 0));
+    setText("kpi-inactivos", formatearNumero((r.inactivos || 0) + (r.finalizados || 0)));
+    setText("kpi-finalizados", `${r.finalizados || 0} finalizados · ${r.inactivos || 0} ocultos`);
+    setText("kpi-impresiones", formatearNumero(r.impresiones_totales || 0));
+    setText("kpi-clics", formatearNumero(r.clics_totales || 0));
+    setText("kpi-ctr", `CTR global: ${Number(r.ctr_global || 0).toFixed(2)}%`);
+
+    setText("contador-activos-publicidad", `${r.en_portada || 0} / ${limite} en portada`);
+    const total = Number(r.total || 0);
+    setText("total-anuncios", `${total} ${total === 1 ? "anuncio" : "anuncios"}`);
+}
+
+async function cargarAnuncios() {
+    const contenedor = document.getElementById("cuerpo-tabla-publicidad");
+    if (contenedor) {
+        contenedor.textContent = "";
+        const p = document.createElement("p");
+        p.className = "cargando-publicidad";
+        p.textContent = "Cargando anuncios...";
+        contenedor.appendChild(p);
     }
-    if (activosEl) {
-        activosEl.textContent = "—";
+
+    try {
+        const respuesta = await peticionGetPublicidad("admin_lista");
+        let datos = null;
+        try {
+            datos = await respuesta.json();
+        } catch {
+            datos = null;
+        }
+
+        if (!respuesta.ok || !datos || datos.ok !== true || !Array.isArray(datos.anuncios)) {
+            const detalle = (datos && datos.mensaje)
+                ? datos.mensaje
+                : `No se pudieron cargar los anuncios (HTTP ${respuesta.status}).`;
+            mostrarErrorListadoPublicidad(detalle);
+            return;
+        }
+
+        anunciosCachePublicidad = datos.anuncios;
+        actualizarResumenKpi(datos.resumen);
+
+        const ayudaImg = document.getElementById("ayuda-optimizacion-imagen");
+        if (ayudaImg && datos.capacidades) {
+            if (datos.capacidades.webp_disponible) {
+                ayudaImg.textContent = "Las imágenes se redimensionan y convierten automáticamente a WebP.";
+            } else {
+                ayudaImg.textContent = "Opcional. Se conserva el formato validado (JPG, PNG o WEBP) porque GD/WebP no está habilitado en este servidor PHP.";
+            }
+        }
+
+        const alerta = document.getElementById("mensaje-publicidad");
+        if (alerta && alerta.classList.contains("alerta-admin-error")) {
+            alerta.textContent = "";
+            alerta.hidden = true;
+        }
+
+        renderizarListadoAnuncios();
+    } catch {
+        mostrarErrorListadoPublicidad("No se pudieron cargar los anuncios. Verifica la conexión con el servidor.");
     }
+}
+
+function mostrarErrorListadoPublicidad(detalle) {
+    const contenedor = document.getElementById("cuerpo-tabla-publicidad");
     if (contenedor) {
         contenedor.textContent = "";
         const caja = document.createElement("div");
         caja.className = "estado-error-publicidad";
 
         const titulo = document.createElement("h3");
-        titulo.className = "titulo-error-publicidad";
         titulo.textContent = "No se pudieron cargar los anuncios";
 
         const texto = document.createElement("p");
-        texto.className = "texto-error-publicidad";
         texto.textContent = detalle;
 
         const btnReintentar = document.createElement("button");
@@ -144,63 +243,32 @@ function mostrarEstadoErrorPublicidad(contenedor, totalEl, activosEl, detalle) {
     mostrarMensajePublicidad(detalle, true);
 }
 
-async function cargarAnuncios() {
+function renderizarListadoAnuncios() {
     const contenedor = document.getElementById("cuerpo-tabla-publicidad");
-    const totalEl = document.getElementById("total-anuncios");
-    const activosEl = document.getElementById("contador-activos-publicidad");
+    if (!contenedor) return;
 
-    mostrarEstadoCargandoPublicidad(contenedor);
+    contenedor.textContent = "";
+    const filtrados = filtroEstadoPublicidad === "todos"
+        ? anunciosCachePublicidad
+        : anunciosCachePublicidad.filter((a) => a.estado_efectivo === filtroEstadoPublicidad);
 
-    try {
-        const respuesta = await peticionGetPublicidad("admin_lista");
-        let datos = null;
-        try {
-            datos = await respuesta.json();
-        } catch {
-            datos = null;
-        }
-
-        if (!respuesta.ok || !datos || datos.ok !== true || !Array.isArray(datos.anuncios)) {
-            const detalle = (datos && datos.mensaje)
-                ? datos.mensaje
-                : `No se pudieron cargar los anuncios (HTTP ${respuesta.status}).`;
-            mostrarEstadoErrorPublicidad(contenedor, totalEl, activosEl, detalle);
-            return;
-        }
-
-        const anuncios = datos.anuncios;
-        const activos = anuncios.filter((item) => Number(item.visible) === 1).length;
-
-        const alerta = document.getElementById("mensaje-publicidad");
-        if (alerta && alerta.classList.contains("alerta-admin-error")) {
-            alerta.textContent = "";
-            alerta.hidden = true;
-        }
-
-        if (totalEl) {
-            totalEl.textContent = `${anuncios.length} ${anuncios.length === 1 ? "anuncio" : "anuncios"}`;
-        }
-        if (activosEl) {
-            activosEl.textContent = `${activos} ${activos === 1 ? "activo" : "activos"}`;
-        }
-
-        contenedor.textContent = "";
-        if (anuncios.length === 0) {
-            contenedor.appendChild(construirEstadoVacioPublicidad());
-            return;
-        }
-
-        anuncios.forEach((item) => {
-            contenedor.appendChild(construirFilaAnuncio(item));
-        });
-    } catch {
-        mostrarEstadoErrorPublicidad(
-            contenedor,
-            totalEl,
-            activosEl,
-            "No se pudieron cargar los anuncios. Verifica la conexión con el servidor."
-        );
+    if (anunciosCachePublicidad.length === 0) {
+        contenedor.appendChild(construirEstadoVacioPublicidad());
+        return;
     }
+
+    if (filtrados.length === 0) {
+        const p = document.createElement("p");
+        p.className = "cargando-publicidad";
+        p.textContent = "No hay anuncios en este estado.";
+        contenedor.appendChild(p);
+        return;
+    }
+
+    filtrados.forEach((item) => {
+        const idxGlobal = anunciosCachePublicidad.findIndex((a) => a.id === item.id);
+        contenedor.appendChild(construirTarjetaAnuncio(item, idxGlobal, anunciosCachePublicidad.length));
+    });
 }
 
 function construirEstadoVacioPublicidad() {
@@ -217,7 +285,7 @@ function construirEstadoVacioPublicidad() {
 
     const texto = document.createElement("p");
     texto.className = "texto-vacio-publicidad";
-    texto.textContent = "Crea anuncios de texto o con banner (JPG, PNG o WEBP) para mostrarlos en el bloque inferior de la portada pública (máximo 3 visibles).";
+    texto.textContent = "Crea tu primera campaña con vista previa en tiempo real, programación por fechas y seguimiento de impresiones y clics.";
 
     const boton = document.createElement("button");
     boton.type = "button";
@@ -230,26 +298,6 @@ function construirEstadoVacioPublicidad() {
     caja.appendChild(texto);
     caja.appendChild(boton);
     return caja;
-}
-
-function construirMarcadorSoloTextoAdmin(marco) {
-    marco.textContent = "";
-    marco.classList.remove("marco-error-imagen");
-    marco.classList.add("marco-solo-texto");
-    const chip = document.createElement("span");
-    chip.className = "badge-solo-texto-admin";
-    chip.textContent = "Solo texto";
-    marco.appendChild(chip);
-}
-
-function construirMarcadorErrorImagenAdmin(marco) {
-    marco.textContent = "";
-    marco.classList.remove("marco-solo-texto");
-    marco.classList.add("marco-error-imagen");
-    const chip = document.createElement("span");
-    chip.className = "badge-error-imagen-admin";
-    chip.textContent = "Imagen no disponible";
-    marco.appendChild(chip);
 }
 
 function asignarImagenConRespaldoAdmin(img, rutaImagen, idAnuncio, onFalloTotal) {
@@ -271,171 +319,382 @@ function asignarImagenConRespaldoAdmin(img, rutaImagen, idAnuncio, onFalloTotal)
     img.src = `../${rutaImagen}`;
 }
 
-function construirFilaAnuncio(item) {
-    const esVisible = Number(item.visible) === 1;
+function etiquetaEstadoPublicidad(estado) {
+    if (estado === "visible") return "Visible";
+    if (estado === "programado") return "Programado";
+    if (estado === "finalizado") return "Finalizado";
+    return "Inactivo";
+}
+
+function construirTarjetaAnuncio(item, idxGlobal, totalGlobal) {
+    const estado = item.estado_efectivo || (Number(item.visible) === 1 ? "visible" : "inactivo");
+    const encuadre = ["cover", "contain", "center"].includes(item.encuadre) ? item.encuadre : "cover";
     const rutaImagen = typeof item.imagen === "string" ? item.imagen.trim() : "";
+    const esVisibleFlag = Number(item.visible) === 1;
 
     const fila = document.createElement("article");
-    fila.className = esVisible ? "item-anuncio-admin" : "item-anuncio-admin item-inactivo";
-    if (!rutaImagen) {
-        fila.classList.add("item-solo-texto");
-    }
+    fila.className = `pub20-item estado-${estado}`;
 
-    const marco = document.createElement("div");
-    marco.className = "marco-miniatura-publicidad";
+    // Miniatura
+    const thumb = document.createElement("div");
+    thumb.className = `pub20-thumb encuadre-${encuadre}`;
 
     if (rutaImagen !== "") {
         const img = document.createElement("img");
-        img.alt = item.titulo || "Banner publicitario";
-        img.className = "miniatura-publicidad";
+        img.alt = item.texto_alt || item.titulo || "Banner publicitario";
         img.loading = "lazy";
-        asignarImagenConRespaldoAdmin(img, rutaImagen, item.id, () => construirMarcadorErrorImagenAdmin(marco));
-        marco.appendChild(img);
+        asignarImagenConRespaldoAdmin(img, rutaImagen, item.id, () => {
+            thumb.textContent = "";
+            const span = document.createElement("span");
+            span.className = "pub20-thumb-texto";
+            span.textContent = "Imagen no disponible";
+            thumb.appendChild(span);
+        });
+        thumb.appendChild(img);
     } else {
-        construirMarcadorSoloTextoAdmin(marco);
+        const span = document.createElement("span");
+        span.className = "pub20-thumb-texto";
+        span.textContent = "Solo texto";
+        thumb.appendChild(span);
     }
 
+    if (item.en_portada) {
+        const cinta = document.createElement("span");
+        cinta.className = "pub20-badge-portada";
+        cinta.textContent = "En portada";
+        thumb.appendChild(cinta);
+    }
+
+    // Cuerpo informativo
     const cuerpo = document.createElement("div");
-    cuerpo.className = "cuerpo-item-publicidad";
+    cuerpo.className = "pub20-cuerpo";
 
     const cabecera = document.createElement("div");
-    cabecera.className = "cabecera-item-publicidad";
+    cabecera.className = "pub20-cabecera-fila";
 
     const titulo = document.createElement("h3");
-    titulo.className = "titulo-item-publicidad";
+    titulo.className = "pub20-titulo";
     titulo.textContent = item.titulo || "";
 
     const badge = document.createElement("span");
-    badge.className = esVisible
-        ? "badge-estado-publicidad estado-visible"
-        : "badge-estado-publicidad estado-inactivo";
-    badge.textContent = esVisible ? "Visible" : "Inactivo";
+    badge.className = `pub20-badge pub20-badge--${estado}`;
+    badge.textContent = etiquetaEstadoPublicidad(estado);
+
+    const ordenChip = document.createElement("span");
+    ordenChip.className = "pub20-orden-chip";
+    ordenChip.textContent = `Orden #${item.orden}`;
 
     cabecera.appendChild(titulo);
     cabecera.appendChild(badge);
+    cabecera.appendChild(ordenChip);
     cuerpo.appendChild(cabecera);
 
     if (item.descripcion) {
         const desc = document.createElement("p");
-        desc.className = "descripcion-item-publicidad";
+        desc.className = "pub20-desc";
         desc.textContent = item.descripcion;
         cuerpo.appendChild(desc);
     }
 
     const meta = document.createElement("div");
-    meta.className = "metadatos-item-publicidad";
+    meta.className = "pub20-meta-linea";
 
-    const ubicacion = document.createElement("span");
-    ubicacion.className = "meta-ubicacion-publicidad";
-    ubicacion.textContent = "Portada inferior · Máx. 3 activos";
+    const ctaInfo = document.createElement("span");
+    ctaInfo.textContent = `Botón: "${item.texto_boton || "Visitar sitio"}"`;
 
     const enlace = document.createElement("a");
     enlace.href = item.enlace;
     enlace.target = "_blank";
     enlace.rel = "noopener noreferrer";
-    enlace.className = "enlace-destino-publicidad";
+    enlace.className = "pub20-enlace";
     enlace.textContent = item.enlace;
 
-    meta.appendChild(ubicacion);
+    meta.appendChild(ctaInfo);
     meta.appendChild(enlace);
     cuerpo.appendChild(meta);
 
+    const fechas = document.createElement("div");
+    fechas.className = "pub20-fechas";
+
+    const fInicio = document.createElement("span");
+    fInicio.textContent = `Inicio: ${formatearFechaLegible(item.fecha_inicio)}`;
+
+    const fFin = document.createElement("span");
+    fFin.textContent = `Fin: ${formatearFechaLegible(item.fecha_fin)}`;
+
+    fechas.appendChild(fInicio);
+    fechas.appendChild(fFin);
+    cuerpo.appendChild(fechas);
+
+    // Métricas reales
+    const metricas = document.createElement("div");
+    metricas.className = "pub20-metricas";
+
+    const mImp = document.createElement("span");
+    mImp.className = "pub20-metrica";
+    mImp.innerHTML = `Impresiones: <strong>${formatearNumero(item.impresiones)}</strong>`;
+
+    const mClics = document.createElement("span");
+    mClics.className = "pub20-metrica";
+    mClics.innerHTML = `Clics: <strong>${formatearNumero(item.clics)}</strong>`;
+
+    const mCtr = document.createElement("span");
+    mCtr.className = "pub20-metrica pub20-metrica--ctr";
+    mCtr.innerHTML = `CTR: <strong>${Number(item.ctr || 0).toFixed(2)}%</strong>`;
+
+    metricas.appendChild(mImp);
+    metricas.appendChild(mClics);
+    metricas.appendChild(mCtr);
+    cuerpo.appendChild(metricas);
+
+    // Acciones y orden
     const acciones = document.createElement("div");
-    acciones.className = "acciones-item-publicidad";
+    acciones.className = "pub20-acciones";
+
+    const ordenGrupo = document.createElement("div");
+    ordenGrupo.className = "pub20-orden-botones";
+
+    const btnArriba = document.createElement("button");
+    btnArriba.type = "button";
+    btnArriba.className = "pub20-btn-orden";
+    btnArriba.title = "Subir orden";
+    btnArriba.setAttribute("aria-label", "Subir orden");
+    btnArriba.textContent = "↑";
+    btnArriba.disabled = idxGlobal <= 0;
+    btnArriba.addEventListener("click", () => reordenarAnuncio(item.id, "arriba", fila));
+
+    const btnAbajo = document.createElement("button");
+    btnAbajo.type = "button";
+    btnAbajo.className = "pub20-btn-orden";
+    btnAbajo.title = "Bajar orden";
+    btnAbajo.setAttribute("aria-label", "Bajar orden");
+    btnAbajo.textContent = "↓";
+    btnAbajo.disabled = idxGlobal < 0 || idxGlobal >= totalGlobal - 1;
+    btnAbajo.addEventListener("click", () => reordenarAnuncio(item.id, "abajo", fila));
+
+    ordenGrupo.appendChild(btnArriba);
+    ordenGrupo.appendChild(btnAbajo);
+
+    const botonesAccion = document.createElement("div");
+    botonesAccion.className = "pub20-acciones-botones";
 
     const btnEditar = document.createElement("button");
     btnEditar.type = "button";
-    btnEditar.className = "btn-accion-publicidad btn-editar-publicidad";
+    btnEditar.className = "pub20-btn pub20-btn--editar";
     btnEditar.textContent = "Editar";
     btnEditar.addEventListener("click", () => abrirEdicionAnuncio(item));
 
     const btnVis = document.createElement("button");
     btnVis.type = "button";
-    btnVis.className = esVisible
-        ? "btn-accion-publicidad btn-desactivar-publicidad"
-        : "btn-accion-publicidad btn-activar-publicidad";
-    btnVis.textContent = esVisible ? "Desactivar" : "Activar";
-    btnVis.addEventListener("click", () => cambiarVisibilidadAnuncio(item.id, esVisible ? 0 : 1, fila));
+    btnVis.className = esVisibleFlag
+        ? "pub20-btn pub20-btn--desactivar"
+        : "pub20-btn pub20-btn--activar";
+    btnVis.textContent = esVisibleFlag ? "Desactivar" : "Activar";
+    btnVis.addEventListener("click", () => cambiarVisibilidadAnuncio(item.id, esVisibleFlag ? 0 : 1, fila));
 
     const btnElim = document.createElement("button");
     btnElim.type = "button";
-    btnElim.className = "btn-accion-publicidad btn-eliminar-publicidad";
+    btnElim.className = "pub20-btn pub20-btn--eliminar";
     btnElim.textContent = "Eliminar";
-    btnElim.addEventListener("click", () => eliminarAnuncioItem(item, fila));
+    btnElim.addEventListener("click", () => abrirModalEliminar(item));
 
-    acciones.appendChild(btnEditar);
-    acciones.appendChild(btnVis);
-    acciones.appendChild(btnElim);
+    botonesAccion.appendChild(btnEditar);
+    botonesAccion.appendChild(btnVis);
+    botonesAccion.appendChild(btnElim);
 
-    fila.appendChild(marco);
+    acciones.appendChild(ordenGrupo);
+    acciones.appendChild(botonesAccion);
+
+    fila.appendChild(thumb);
     fila.appendChild(cuerpo);
     fila.appendChild(acciones);
     return fila;
 }
 
 function establecerEstadoBotonesFila(fila, deshabilitado) {
-    if (!fila) {
-        return;
-    }
+    if (!fila) return;
     fila.querySelectorAll("button").forEach((btn) => {
         btn.disabled = deshabilitado;
     });
 }
 
-function inicializarVistaPreviaAnuncio() {
-    const input = document.getElementById("anuncio-imagen");
-    const cont = document.getElementById("contenedor-previa-anuncio");
-    const img = document.getElementById("imagen-previa-anuncio");
-    const nombreArchivo = document.getElementById("nombre-archivo-anuncio");
+/* ================= VISTA PREVIA EN TIEMPO REAL ================= */
 
-    input?.addEventListener("change", () => {
-        const archivo = input.files && input.files[0];
-        if (!archivo) {
-            if (nombreArchivo) {
-                nombreArchivo.textContent = "Ningún archivo seleccionado";
-            }
-            return;
-        }
-        if (nombreArchivo) {
-            nombreArchivo.textContent = archivo.name;
-        }
-        const lector = new FileReader();
-        lector.onload = (e) => {
-            img.src = e.target.result;
-            cont.hidden = false;
-        };
-        lector.readAsDataURL(archivo);
+function inicializarVistaPreviaEnVivo() {
+    const camposTexto = [
+        "anuncio-titulo",
+        "anuncio-descripcion",
+        "anuncio-texto-boton",
+        "anuncio-enlace",
+        "anuncio-texto-alt",
+        "anuncio-encuadre"
+    ];
+
+    camposTexto.forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el || el.dataset.previaVinculada === "1") return;
+        el.dataset.previaVinculada = "1";
+        el.addEventListener("input", actualizarVistaPreviaEnVivo);
+        el.addEventListener("change", actualizarVistaPreviaEnVivo);
     });
+
+    const inputImagen = document.getElementById("anuncio-imagen");
+    const nombreArchivo = document.getElementById("nombre-archivo-anuncio");
+    const btnQuitarImg = document.getElementById("btn-quitar-imagen-anuncio");
+
+    if (inputImagen && inputImagen.dataset.previaVinculada !== "1") {
+        inputImagen.dataset.previaVinculada = "1";
+        inputImagen.addEventListener("change", () => {
+            const archivo = inputImagen.files && inputImagen.files[0];
+            if (!archivo) {
+                return;
+            }
+            document.getElementById("anuncio-eliminar-imagen").value = "0";
+            if (nombreArchivo) nombreArchivo.textContent = archivo.name;
+
+            const lector = new FileReader();
+            lector.onload = (e) => {
+                vistaPreviaImagenActual = String(e.target.result || "");
+                actualizarVistaPreviaEnVivo();
+            };
+            lector.readAsDataURL(archivo);
+        });
+    }
+
+    if (btnQuitarImg && btnQuitarImg.dataset.previaVinculada !== "1") {
+        btnQuitarImg.dataset.previaVinculada = "1";
+        btnQuitarImg.addEventListener("click", () => {
+            if (inputImagen) inputImagen.value = "";
+            vistaPreviaImagenActual = "";
+            document.getElementById("anuncio-eliminar-imagen").value = "1";
+            if (nombreArchivo) nombreArchivo.textContent = "Sin imagen seleccionada";
+            actualizarVistaPreviaEnVivo();
+        });
+    }
+
+    const btnDesk = document.getElementById("btn-previa-escritorio");
+    const btnMob = document.getElementById("btn-previa-movil");
+    const stage = document.getElementById("previa-escenario");
+
+    if (btnDesk && btnMob && stage && btnDesk.dataset.vinculado !== "1") {
+        btnDesk.dataset.vinculado = "1";
+        btnDesk.addEventListener("click", () => {
+            btnDesk.classList.add("activo");
+            btnMob.classList.remove("activo");
+            stage.classList.remove("modo-movil");
+        });
+        btnMob.addEventListener("click", () => {
+            btnMob.classList.add("activo");
+            btnDesk.classList.remove("activo");
+            stage.classList.add("modo-movil");
+        });
+    }
 }
+
+function actualizarVistaPreviaEnVivo() {
+    const titulo = (document.getElementById("anuncio-titulo")?.value || "").trim();
+    const desc = (document.getElementById("anuncio-descripcion")?.value || "").trim();
+    const cta = (document.getElementById("anuncio-texto-boton")?.value || "").trim() || "Visitar sitio";
+    const enlace = (document.getElementById("anuncio-enlace")?.value || "").trim();
+    const alt = (document.getElementById("anuncio-texto-alt")?.value || "").trim();
+    const encuadre = document.getElementById("anuncio-encuadre")?.value || "cover";
+
+    const prevTitulo = document.getElementById("previa-titulo");
+    const prevDesc = document.getElementById("previa-descripcion");
+    const prevCta = document.getElementById("previa-cta");
+    const prevUrl = document.getElementById("previa-url");
+    const prevMarco = document.getElementById("previa-marco-img");
+    const prevImg = document.getElementById("imagen-previa-anuncio");
+    const prevCard = document.getElementById("previa-tarjeta");
+    const btnQuitar = document.getElementById("btn-quitar-imagen-anuncio");
+
+    if (prevTitulo) prevTitulo.textContent = titulo || "Título de tu anuncio";
+    if (prevDesc) {
+        prevDesc.textContent = desc;
+        prevDesc.hidden = desc === "";
+    }
+    if (prevCta) prevCta.textContent = `${cta} ↗`;
+    if (prevUrl) prevUrl.textContent = enlace || "https://ejemplo.com";
+
+    if (prevMarco && prevImg && prevCard) {
+        prevMarco.className = `pub20-preview-marco encuadre-${encuadre}`;
+        if (vistaPreviaImagenActual !== "") {
+            prevImg.src = vistaPreviaImagenActual;
+            prevImg.alt = alt || titulo || "Vista previa del anuncio";
+            prevMarco.hidden = false;
+            prevCard.classList.remove("es-textual");
+            if (btnQuitar) btnQuitar.hidden = false;
+        } else {
+            prevImg.src = "";
+            prevMarco.hidden = true;
+            prevCard.classList.add("es-textual");
+            if (btnQuitar) btnQuitar.hidden = true;
+        }
+    }
+}
+
+/* ================= MODALES Y CRUD ================= */
 
 function abrirModalPublicidad() {
     const modal = document.getElementById("panel-formulario-publicidad");
     ocultarMensajeModalPublicidad();
-    if (modal) {
-        modal.hidden = false;
-    }
+    if (modal) modal.hidden = false;
     document.getElementById("anuncio-titulo")?.focus();
 }
 
 function cerrarModalPublicidad() {
     const modal = document.getElementById("panel-formulario-publicidad");
     ocultarMensajeModalPublicidad();
-    if (modal) {
-        modal.hidden = true;
-    }
+    if (modal) modal.hidden = true;
 }
 
 function abrirNuevoAnuncio() {
     const formulario = document.getElementById("formulario-publicidad");
     formulario?.reset();
     document.getElementById("anuncio-id").value = "0";
-    document.getElementById("contenedor-previa-anuncio").hidden = true;
-    document.getElementById("imagen-previa-anuncio").src = "";
+    document.getElementById("anuncio-eliminar-imagen").value = "0";
+    document.getElementById("anuncio-texto-boton").value = "Visitar sitio";
+    document.getElementById("anuncio-encuadre").value = "cover";
+    document.getElementById("anuncio-orden").value = String(anunciosCachePublicidad.length + 1);
+    document.getElementById("anuncio-visible").value = "1";
+
+    vistaPreviaImagenActual = "";
     const nombreArchivo = document.getElementById("nombre-archivo-anuncio");
-    if (nombreArchivo) {
-        nombreArchivo.textContent = "Ningún archivo seleccionado";
-    }
+    if (nombreArchivo) nombreArchivo.textContent = "Ningún archivo seleccionado";
     document.getElementById("titulo-form-publicidad").textContent = "Nuevo anuncio";
+
+    actualizarVistaPreviaEnVivo();
+    abrirModalPublicidad();
+}
+
+function abrirEdicionAnuncio(item) {
+    document.getElementById("anuncio-id").value = String(item.id);
+    document.getElementById("anuncio-eliminar-imagen").value = "0";
+    document.getElementById("anuncio-titulo").value = item.titulo || "";
+    document.getElementById("anuncio-descripcion").value = item.descripcion || "";
+    document.getElementById("anuncio-texto-boton").value = item.texto_boton || "Visitar sitio";
+    document.getElementById("anuncio-encuadre").value = item.encuadre || "cover";
+    document.getElementById("anuncio-enlace").value = item.enlace || "";
+    document.getElementById("anuncio-texto-alt").value = item.texto_alt || "";
+    document.getElementById("anuncio-fecha-inicio").value = convertirSqlADatetimeLocal(item.fecha_inicio);
+    document.getElementById("anuncio-fecha-fin").value = convertirSqlADatetimeLocal(item.fecha_fin);
+    document.getElementById("anuncio-orden").value = String(item.orden ?? 0);
+    document.getElementById("anuncio-visible").value = String(Number(item.visible) === 1 ? 1 : 0);
+    document.getElementById("anuncio-imagen").value = "";
+
+    const nombreArchivo = document.getElementById("nombre-archivo-anuncio");
+    const rutaImagen = typeof item.imagen === "string" ? item.imagen.trim() : "";
+
+    if (rutaImagen !== "") {
+        vistaPreviaImagenActual = `../${rutaImagen}`;
+        if (nombreArchivo) nombreArchivo.textContent = "Imagen actual conservada (opcional reemplazar)";
+    } else {
+        vistaPreviaImagenActual = "";
+        if (nombreArchivo) nombreArchivo.textContent = "Sin imagen (anuncio textual). Opcional subir una.";
+    }
+
+    document.getElementById("titulo-form-publicidad").textContent = "Editar anuncio";
+    actualizarVistaPreviaEnVivo();
     abrirModalPublicidad();
 }
 
@@ -447,21 +706,28 @@ function inicializarFormularioPublicidad() {
     const formulario = document.getElementById("formulario-publicidad");
     const btnGuardar = document.getElementById("btn-guardar-publicidad");
 
+    if (formulario && formulario.dataset.iniciado === "1") return;
+    if (formulario) formulario.dataset.iniciado = "1";
+
     btnNuevo?.addEventListener("click", abrirNuevoAnuncio);
     btnCancelar?.addEventListener("click", cerrarModalPublicidad);
     btnCerrar?.addEventListener("click", cerrarModalPublicidad);
 
     modal?.addEventListener("click", (e) => {
-        if (e.target === modal) {
-            cerrarModalPublicidad();
-        }
+        if (e.target === modal) cerrarModalPublicidad();
     });
 
     if (!window.__newscmsKeydownPublicidad) {
         window.__newscmsKeydownPublicidad = true;
         document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            const modalElim = document.getElementById("modal-confirmar-eliminar-publicidad");
+            if (modalElim && !modalElim.hidden) {
+                cerrarModalEliminar();
+                return;
+            }
             const modalActual = document.getElementById("panel-formulario-publicidad");
-            if (e.key === "Escape" && modalActual && !modalActual.hidden) {
+            if (modalActual && !modalActual.hidden) {
                 cerrarModalPublicidad();
             }
         });
@@ -472,6 +738,8 @@ function inicializarFormularioPublicidad() {
         const id = Number(document.getElementById("anuncio-id").value || 0);
         const titulo = document.getElementById("anuncio-titulo").value.trim();
         const enlace = document.getElementById("anuncio-enlace").value.trim();
+        const fInicio = document.getElementById("anuncio-fecha-inicio").value.trim();
+        const fFin = document.getElementById("anuncio-fecha-fin").value.trim();
 
         if (!titulo || !enlace) {
             mostrarMensajeModalPublicidad("El título y la URL de destino son obligatorios.");
@@ -480,6 +748,11 @@ function inicializarFormularioPublicidad() {
 
         if (!esUrlHttpValida(enlace)) {
             mostrarMensajeModalPublicidad("Ingresa una URL de destino válida (HTTP o HTTPS).");
+            return;
+        }
+
+        if (fInicio !== "" && fFin !== "" && fFin < fInicio) {
+            mostrarMensajeModalPublicidad("La fecha de finalización debe ser posterior o igual a la fecha de inicio.");
             return;
         }
 
@@ -515,43 +788,6 @@ function inicializarFormularioPublicidad() {
     });
 }
 
-function abrirEdicionAnuncio(item) {
-    document.getElementById("anuncio-id").value = String(item.id);
-    document.getElementById("anuncio-titulo").value = item.titulo || "";
-    document.getElementById("anuncio-descripcion").value = item.descripcion || "";
-    document.getElementById("anuncio-enlace").value = item.enlace || "";
-    document.getElementById("anuncio-visible").value = String(Number(item.visible) === 1 ? 1 : 0);
-    document.getElementById("anuncio-imagen").value = "";
-
-    const nombreArchivo = document.getElementById("nombre-archivo-anuncio");
-    const contPrevia = document.getElementById("contenedor-previa-anuncio");
-    const imgPrevia = document.getElementById("imagen-previa-anuncio");
-    const rutaImagen = typeof item.imagen === "string" ? item.imagen.trim() : "";
-
-    if (rutaImagen !== "") {
-        asignarImagenConRespaldoAdmin(imgPrevia, rutaImagen, item.id, () => {
-            contPrevia.hidden = true;
-            if (nombreArchivo) {
-                nombreArchivo.textContent = "Archivo registrado no disponible. Puedes subir uno nuevo.";
-            }
-        });
-        contPrevia.hidden = false;
-        if (nombreArchivo) {
-            nombreArchivo.textContent = "Imagen actual conservada (opcional reemplazar)";
-        }
-    } else {
-        imgPrevia.onerror = null;
-        imgPrevia.src = "";
-        contPrevia.hidden = true;
-        if (nombreArchivo) {
-            nombreArchivo.textContent = "Sin imagen (anuncio textual). Opcional subir una.";
-        }
-    }
-
-    document.getElementById("titulo-form-publicidad").textContent = "Editar anuncio";
-    abrirModalPublicidad();
-}
-
 async function cambiarVisibilidadAnuncio(id, visible, fila) {
     const form = new FormData();
     form.append("csrf_token", csrfTokenPublicidad);
@@ -576,38 +812,96 @@ async function cambiarVisibilidadAnuncio(id, visible, fila) {
     }
 }
 
-async function eliminarAnuncioItem(item, fila) {
-    if (!window.confirm(`¿Deseas eliminar el anuncio "${item.titulo}"?`)) {
-        return;
-    }
-
+async function reordenarAnuncio(id, direccion, fila) {
     const form = new FormData();
     form.append("csrf_token", csrfTokenPublicidad);
-    form.append("accion", "eliminar");
-    form.append("id", String(item.id));
+    form.append("accion", "reordenar");
+    form.append("id", String(id));
+    form.append("direccion", direccion);
 
     establecerEstadoBotonesFila(fila, true);
     try {
         const respuesta = await enviarOperacionPublicidad(form);
         const resultado = await respuesta.json();
         if (respuesta.ok && resultado.ok) {
-            mostrarMensajePublicidad(resultado.mensaje || "Anuncio eliminado.", false);
+            mostrarMensajePublicidad(resultado.mensaje || "Orden actualizado.", false);
             await cargarAnuncios();
         } else {
-            mostrarMensajePublicidad(resultado.mensaje || "No se pudo eliminar el anuncio.", true);
+            mostrarMensajePublicidad(resultado.mensaje || "No se pudo cambiar el orden.", true);
         }
     } catch {
-        mostrarMensajePublicidad("Error al eliminar el anuncio.", true);
+        mostrarMensajePublicidad("Error al actualizar el orden.", true);
     } finally {
         establecerEstadoBotonesFila(fila, false);
     }
 }
 
+function inicializarModalEliminarPublicidad() {
+    const modal = document.getElementById("modal-confirmar-eliminar-publicidad");
+    const btnCerrar = document.getElementById("btn-cerrar-confirmar-eliminar");
+    const btnCancelar = document.getElementById("btn-cancelar-eliminar");
+    const btnConfirmar = document.getElementById("btn-confirmar-eliminar");
+
+    if (!modal || modal.dataset.iniciado === "1") return;
+    modal.dataset.iniciado = "1";
+
+    btnCerrar?.addEventListener("click", cerrarModalEliminar);
+    btnCancelar?.addEventListener("click", cerrarModalEliminar);
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) cerrarModalEliminar();
+    });
+
+    btnConfirmar?.addEventListener("click", async () => {
+        if (!anuncioPendienteEliminar) return;
+        const id = anuncioPendienteEliminar.id;
+        btnConfirmar.disabled = true;
+        btnConfirmar.textContent = "Eliminando...";
+
+        const form = new FormData();
+        form.append("csrf_token", csrfTokenPublicidad);
+        form.append("accion", "eliminar");
+        form.append("id", String(id));
+
+        try {
+            const respuesta = await enviarOperacionPublicidad(form);
+            const resultado = await respuesta.json();
+            if (respuesta.ok && resultado.ok) {
+                mostrarMensajePublicidad(resultado.mensaje || "Anuncio eliminado.", false);
+                cerrarModalEliminar();
+                await cargarAnuncios();
+            } else {
+                mostrarMensajePublicidad(resultado.mensaje || "No se pudo eliminar el anuncio.", true);
+                cerrarModalEliminar();
+            }
+        } catch {
+            mostrarMensajePublicidad("Error al eliminar el anuncio.", true);
+            cerrarModalEliminar();
+        } finally {
+            btnConfirmar.disabled = false;
+            btnConfirmar.textContent = "Eliminar anuncio";
+        }
+    });
+}
+
+function abrirModalEliminar(item) {
+    anuncioPendienteEliminar = item;
+    const texto = document.getElementById("texto-confirmar-eliminar");
+    if (texto) {
+        texto.textContent = `¿Deseas eliminar permanentemente el anuncio "${item.titulo}"? También se limpiará su imagen asociada si no la utiliza otro anuncio.`;
+    }
+    const modal = document.getElementById("modal-confirmar-eliminar-publicidad");
+    if (modal) modal.hidden = false;
+}
+
+function cerrarModalEliminar() {
+    anuncioPendienteEliminar = null;
+    const modal = document.getElementById("modal-confirmar-eliminar-publicidad");
+    if (modal) modal.hidden = true;
+}
+
 function mostrarMensajePublicidad(texto, esError) {
     const alerta = document.getElementById("mensaje-publicidad");
-    if (!alerta) {
-        return;
-    }
+    if (!alerta) return;
     alerta.textContent = texto;
     alerta.className = esError ? "alerta-admin alerta-admin-error" : "alerta-admin alerta-admin-exito";
     alerta.hidden = false;

@@ -1,0 +1,9 @@
+{
+  "identificador": "gestor_publicidad",
+  "nombre": "Gestor de Publicidad",
+  "descripcion": "Muestra hasta tres anuncios publicitarios vigentes en la portada de NewsCMS con programación por fechas, encuadre configurable y métricas reales.",
+  "version": "2.0.0",
+  "zona": "portada_inferior",
+  "archivo_js": "principal.js",
+  "archivo_css": "estilos.css"
+}

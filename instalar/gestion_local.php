@@ -2,18 +2,18 @@
 declare(strict_types=1);
 
 /**
- * NewsCMS — Endpoint de Administración Local Post-Instalación (Fase 5.9)
+ * NewsCMS — Endpoint de Administración Local Post-Instalación
  *
  * Operaciones permitidas únicamente desde localhost (127.0.0.1 / ::1),
  * mediante POST con validación CSRF estricta y cuando NewsCMS está instalado:
  * - abrir_carpeta: abre el Explorador de Windows en la raíz fija del proyecto.
- * - desinstalar: elimina definitivamente la BD de esta instalación y sus archivos
- *   de configuración generados (db_local.php, instalacion.php y checkpoint),
+ * - desinstalar: elimina definitivamente la BD de esta instalación, complementos opcionales,
+ *   temas opcionales, archivos multimedia de usuario y configuración generada,
  *   restableciendo el estado a no_iniciada sin crear respaldos.
  */
 
 require_once __DIR__ . '/servicios/EstadoServicio.php';
-require_once __DIR__ . '/servicios/BaseDatosServicio.php';
+require_once __DIR__ . '/servicios/DesinstalacionServicio.php';
 
 ini_set('display_errors', '0');
 ob_start();
@@ -31,29 +31,6 @@ function responderGestion(int $codigo, array $payload): never
     http_response_code($codigo);
     echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
-}
-
-/**
- * Comprueba en solo lectura si el usuario MySQL posee privilegio DROP sobre la BD objetivo.
- */
-function verificarPrivilegioDropBd(PDO $pdoSrv, string $baseDatos): bool
-{
-    try {
-        $grants = $pdoSrv->query('SHOW GRANTS FOR CURRENT_USER()')->fetchAll(PDO::FETCH_COLUMN);
-        if (!is_array($grants) || count($grants) === 0) {
-            return true;
-        }
-        $bdEsc = preg_quote($baseDatos, '/');
-        foreach ($grants as $g) {
-            $linea = (string) $g;
-            if (preg_match('/GRANT\s+(?:ALL\s+PRIVILEGES|[^;]*\bDROP\b)[^;]*\s+ON\s+(?:\*\.\*|`?' . $bdEsc . '`?\.\*)/i', $linea)) {
-                return true;
-            }
-        }
-        return false;
-    } catch (Throwable) {
-        return true;
-    }
 }
 
 // 1. Solo método POST (prohibido GET)
@@ -149,7 +126,6 @@ if ($accion === 'abrir_carpeta') {
         ]);
     }
 
-    // Ruta estrictamente fija resuelta en servidor (sin entradas del cliente)
     $comando = 'start "" explorer.exe ' . escapeshellarg($dirRaiz);
     $proceso = @popen($comando, 'r');
     if ($proceso === false) {
@@ -169,7 +145,7 @@ if ($accion === 'abrir_carpeta') {
 }
 
 // =============================================================================
-// ACCIÓN 2: DESINSTALAR DEFINITIVAMENTE (sin respaldos, verificando pertenencia)
+// ACCIÓN 2: DESINSTALAR DEFINITIVAMENTE (limpieza integral real, sin respaldos)
 // =============================================================================
 if ($accion === 'desinstalar') {
     if (($entrada['confirmado'] ?? false) !== true) {
@@ -179,127 +155,25 @@ if ($accion === 'desinstalar') {
         ]);
     }
 
-    $rutaInstalacion = $estadoServicio->obtenerRutaInstalacion();
-    $rutaDbLocal = $dirConfig . DIRECTORY_SEPARATOR . 'db_local.php';
+    $servicio = new DesinstalacionServicio($dirRaiz);
+    $resultado = $servicio->ejecutarDesinstalacionCompleta();
+    $codigo = (int) ($resultado['codigo'] ?? ($resultado['ok'] ? 200 : 500));
+    unset($resultado['codigo']);
 
-    if (!is_file($rutaInstalacion) || !is_file($rutaDbLocal)) {
-        responderGestion(409, [
-            'ok'      => false,
-            'mensaje' => 'No se encontraron ambos archivos de configuración de la instalación actual. Operación detenida.',
-        ]);
+    if (!empty($resultado['ok'])) {
+        unset(
+            $_SESSION['instalador_bd_temp'],
+            $_SESSION['instalador_config_temp'],
+            $_SESSION['instalador_csrf'],
+            $_SESSION['instalador_gestion_csrf'],
+            $_SESSION['usuario_id'],
+            $_SESSION['usuario_nombre'],
+            $_SESSION['usuario_rol'],
+            $_SESSION['csrf_token']
+        );
     }
 
-    if (!is_writable($dirConfig) || !is_writable($rutaDbLocal) || !is_writable($rutaInstalacion)) {
-        responderGestion(500, [
-            'ok'      => false,
-            'mensaje' => 'No hay permisos de escritura suficientes sobre config/ para retirar los archivos de configuración.',
-        ]);
-    }
-
-    $metaInst = @require $rutaInstalacion;
-    $cfgDb = @require $rutaDbLocal;
-
-    if (!is_array($metaInst) || !is_array($cfgDb) || ($metaInst['instalado'] ?? false) !== true) {
-        responderGestion(409, [
-            'ok'      => false,
-            'mensaje' => 'No se pudo verificar con certeza la instalación actual. Operación detenida.',
-        ]);
-    }
-
-    // Nunca aceptar nombres de BD enviados por el navegador; leer y cruzar exclusivamente ambos archivos del servidor
-    $bdInst = trim((string) ($metaInst['base_datos'] ?? ''));
-    $bdLocal = trim((string) ($cfgDb['base_datos'] ?? ''));
-
-    $esquemasSistema = ['mysql', 'information_schema', 'performance_schema', 'sys', 'phpmyadmin'];
-    if (
-        $bdInst === '' ||
-        $bdInst !== $bdLocal ||
-        !preg_match('/^[a-zA-Z0-9_$-]{1,64}$/', $bdInst) ||
-        in_array(strtolower($bdInst), $esquemasSistema, true)
-    ) {
-        responderGestion(409, [
-            'ok'      => false,
-            'mensaje' => 'La base de datos de la instalación no coincide o no es segura para eliminar. Operación detenida.',
-        ]);
-    }
-
-    $host = trim((string) ($cfgDb['host'] ?? '127.0.0.1'));
-    $puerto = (int) ($cfgDb['puerto'] ?? 3306);
-    $usuario = (string) ($cfgDb['usuario'] ?? '');
-    $clave = (string) ($cfgDb['clave'] ?? '');
-
-    $baseDatosServicio = new BaseDatosServicio();
-
-    try {
-        // 1. Verificar que la base existe y corresponde realmente a NewsCMS antes de eliminarla
-        $pdoBd = $baseDatosServicio->conectarTemporal($host, $puerto, $usuario, $clave, $bdInst);
-        $firma = $baseDatosServicio->comprobarFirmaNewsCMS($pdoBd, $bdInst);
-        if (!($firma['es_firma_valida'] ?? false)) {
-            responderGestion(409, [
-                'ok'      => false,
-                'mensaje' => 'La base de datos configurada no coincide con la estructura verificada de NewsCMS. Operación detenida.',
-            ]);
-        }
-        $pdoBd = null;
-
-        // 2. Comprobar privilegio DROP y eliminar exclusivamente la base de datos de esta instalación (sin respaldos)
-        $pdoSrv = $baseDatosServicio->conectarTemporal($host, $puerto, $usuario, $clave, null);
-        if (!verificarPrivilegioDropBd($pdoSrv, $bdInst)) {
-            responderGestion(403, [
-                'ok'      => false,
-                'mensaje' => 'El usuario de MariaDB no tiene permisos DROP suficientes para eliminar la base de datos.',
-            ]);
-        }
-        $bdEscapada = str_replace('`', '``', $bdInst);
-        $pdoSrv->exec("DROP DATABASE `{$bdEscapada}`");
-        $pdoSrv = null;
-    } catch (Throwable $e) {
-        error_log('NewsCMS gestion_local desinstalar error: ' . $e->getMessage());
-        responderGestion(500, [
-            'ok'      => false,
-            'mensaje' => 'No se pudo eliminar la base de datos de la instalación actual. Verifica el servicio MariaDB y los permisos.',
-        ]);
-    }
-
-    // 3. Eliminar archivos de configuración generados durante la instalación (conservando todo el código fuente)
-    if (is_file($rutaDbLocal) && !@unlink($rutaDbLocal)) {
-        responderGestion(500, [
-            'ok'      => false,
-            'mensaje' => 'La base fue eliminada pero no se pudo retirar config/db_local.php.',
-        ]);
-    }
-    if (is_file($rutaInstalacion) && !@unlink($rutaInstalacion)) {
-        responderGestion(500, [
-            'ok'      => false,
-            'mensaje' => 'La base fue eliminada pero no se pudo retirar config/instalacion.php.',
-        ]);
-    }
-
-    $rutaCheckpoint = $estadoServicio->obtenerRutaCheckpoint();
-    if (is_file($rutaCheckpoint)) {
-        $cp = $estadoServicio->leerCheckpoint();
-        if ($cp === null || strtolower((string) ($cp['bd_nombre'] ?? '')) === strtolower($bdInst)) {
-            @unlink($rutaCheckpoint);
-        }
-    }
-
-    // 4. Limpiar estados temporales del instalador en sesión PHP
-    unset(
-        $_SESSION['instalador_bd_temp'],
-        $_SESSION['instalador_config_temp'],
-        $_SESSION['instalador_csrf'],
-        $_SESSION['instalador_gestion_csrf']
-    );
-
-    // 5. Confirmar restablecimiento a no_iniciada
-    $estadoFinal = $estadoServicio->obtenerEstadoActual();
-
-    responderGestion(200, [
-        'ok'        => true,
-        'estado'    => $estadoFinal,
-        'redirigir' => 'index.php',
-        'mensaje'   => 'NewsCMS y su base de datos fueron desinstalados definitivamente.',
-    ]);
+    responderGestion($codigo, $resultado);
 }
 
 responderGestion(400, [

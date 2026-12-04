@@ -371,10 +371,40 @@ function instalarComplementoZip(PDO $pdo): void
     }
 
     if (file_exists($directorioDestino)) {
-        $zip->close();
-        http_response_code(409);
-        echo json_encode(['ok' => false, 'mensaje' => 'La carpeta del complemento ya existe en plugins/.']);
-        return;
+        // Si no existe registro en BD, verificar si es una carpeta residual verificada del mismo complemento
+        $dirPluginsBase = realpath(__DIR__ . '/../plugins');
+        $destinoReal = realpath($directorioDestino);
+        $esResidualVerificado = false;
+
+        if (
+            is_dir($directorioDestino)
+            && $dirPluginsBase !== false
+            && $destinoReal !== false
+            && stripos($destinoReal, $dirPluginsBase . DIRECTORY_SEPARATOR) === 0
+        ) {
+            $rutaManifestResidual = $destinoReal . DIRECTORY_SEPARATOR . 'plugin.json';
+            if (is_file($rutaManifestResidual) && is_readable($rutaManifestResidual)) {
+                $manifestResidual = json_decode((string) @file_get_contents($rutaManifestResidual), true);
+                if (
+                    is_array($manifestResidual)
+                    && trim((string) ($manifestResidual['identificador'] ?? '')) === $identificador
+                ) {
+                    $esResidualVerificado = true;
+                }
+            }
+        }
+
+        if ($esResidualVerificado) {
+            eliminarDirectorioRecursivo($directorioDestino);
+        } else {
+            $zip->close();
+            http_response_code(409);
+            echo json_encode([
+                'ok'      => false,
+                'mensaje' => 'Se detectó una carpeta residual de origen no verificado en plugins/. Revísala manualmente antes de instalar.',
+            ]);
+            return;
+        }
     }
 
     if (!mkdir($directorioDestino, 0755, true)) {
