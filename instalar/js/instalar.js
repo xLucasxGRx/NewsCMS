@@ -56,9 +56,6 @@
   const listaEtapasItems = Array.from(document.querySelectorAll("#lista-etapas .etapa-item"));
   const paneles = Array.from(document.querySelectorAll(".panel-etapa"));
 
-  const listaTemasBase = document.getElementById("lista-temas-base");
-  const conteoTemasBase = document.getElementById("conteo-temas-base");
-
   const btnReverificarReq = document.getElementById("btn-reverificar-req");
   const resumenReq = document.getElementById("resumen-requisitos");
   const contenedorReq = document.getElementById("contenedor-requisitos");
@@ -221,7 +218,6 @@
       pildoraEstado.textContent = ETIQUETAS_ESTADO[estadoApp.estadoServidor] || estadoApp.estadoServidor;
 
       renderizarBannerEstado(data);
-      renderizarComponentesPerfil(data.temas_base || []);
     } catch {
       mostrarAlerta(
         bannerContexto,
@@ -253,25 +249,6 @@
       );
     } else {
       ocultarAlerta(bannerContexto);
-    }
-  }
-
-  function renderizarComponentesPerfil(temas) {
-    if (conteoTemasBase) {
-      conteoTemasBase.textContent = String(temas.length);
-    }
-
-    if (!listaTemasBase) return;
-
-    if (temas.length === 0) {
-      listaTemasBase.innerHTML = "<li>No se encontraron manifiestos de temas base.</li>";
-    } else {
-      listaTemasBase.innerHTML = temas
-        .map(
-          (t) =>
-            `<li><span><strong>${escaparHtml(t.nombre)}</strong> <small>(v${escaparHtml(t.version)})</small></span><span class="badge badge-primario">Incluido</span></li>`
-        )
-        .join("");
     }
   }
 

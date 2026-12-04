@@ -151,8 +151,6 @@ if ($metodo === 'GET') {
         $estadoReal = $instalacionMalformada ? 'invalido' : $diagnostico['estado'];
         $csrf = obtenerTokenCsrfInstalador();
 
-        $temasInfo = $instaladorServicio->inspeccionarTemasBase(null);
-
         $bdSesion = $_SESSION['instalador_bd_temp'] ?? null;
         $tieneSesionBd = is_array($bdSesion)
             && !empty($bdSesion['host'])
@@ -160,7 +158,7 @@ if ($metodo === 'GET') {
 
         responderJson(200, [
             'ok'                         => true,
-            'fase'                       => '5.2_nucleo_independiente',
+            'fase'                       => '5.3_nucleo_independiente',
             'solo_lectura'               => false,
             'csrf_token'                 => $csrf,
             'estado'                     => $estadoReal,
@@ -169,6 +167,7 @@ if ($metodo === 'GET') {
             'idioma_defecto'             => 'es',
             'perfil_unico'               => InstaladorServicio::PERFIL_ESTANDAR,
             'plugins_incluidos_en_nucleo'=> false,
+            'temas_incluidos_en_nucleo'  => false,
             'tiene_conexion_en_sesion'   => $tieneSesionBd,
             'destino_en_sesion'          => $tieneSesionBd ? [
                 'host'       => (string) $bdSesion['host'],
@@ -176,7 +175,7 @@ if ($metodo === 'GET') {
                 'base_datos' => (string) $bdSesion['base_datos'],
             ] : null,
             'plugins_base'               => [],
-            'temas_base'                 => $temasInfo['ok'] ? $temasInfo['temas'] : [],
+            'temas_base'                 => [],
         ]);
     }
 

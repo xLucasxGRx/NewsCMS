@@ -298,7 +298,7 @@ function renderizarEstadoVacioTemas(contenedor) {
 
     const titulo = document.createElement("strong");
     titulo.className = "titulo-estado-vacio";
-    titulo.textContent = "Aún no hay temas instalados. Se está usando el diseño original.";
+    titulo.textContent = "Aún no hay temas instalados. Se está utilizando el diseño original de NewsCMS.";
 
     const nota = document.createElement("p");
     nota.className = "descripcion-estado-vacio";

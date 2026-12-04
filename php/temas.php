@@ -140,7 +140,7 @@ function responderTemaPreview(PDO $pdo): void
 }
 
 /**
- * Garantiza la columna es_predeterminado en temas y marca los 4 temas base del sistema.
+ * Garantiza la columna es_predeterminado en temas (Fase 5.3: los temas instalados vía ZIP son opcionales con es_predeterminado = 0).
  */
 function asegurarColumnaOrigenTemas(PDO $pdo): void
 {
@@ -153,10 +153,6 @@ function asegurarColumnaOrigenTemas(PDO $pdo): void
     $stmt = $pdo->query("SHOW COLUMNS FROM temas LIKE 'es_predeterminado'");
     if (!$stmt->fetch()) {
         $pdo->exec('ALTER TABLE temas ADD COLUMN es_predeterminado TINYINT(1) NOT NULL DEFAULT 0');
-        $pdo->exec(
-            "UPDATE temas SET es_predeterminado = 1
-             WHERE identificador IN ('newspaper', 'digital_magazine', 'tech_blog', 'sports_news')"
-        );
     }
 }
 
@@ -584,10 +580,9 @@ function eliminarTemaPersonalizado(PDO $pdo): void
         return;
     }
 
-    $protegidos = ['newspaper', 'digital_magazine', 'tech_blog', 'sports_news'];
     $identificador = (string) $tema['identificador'];
 
-    if ((int) $tema['es_predeterminado'] === 1 || in_array($identificador, $protegidos, true)) {
+    if ((int) $tema['es_predeterminado'] === 1) {
         http_response_code(403);
         echo json_encode(['ok' => false, 'mensaje' => 'Los temas predeterminados del sistema no se pueden eliminar.']);
         return;

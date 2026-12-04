@@ -6,7 +6,7 @@ declare(strict_types=1);
  *
  * Orquesta:
  * - Análisis seguro de sql/newscms.sql (analizador léxico carácter por carácter, sin explode(';')).
- * - Instalación nueva sobre base de datos vacía (17 tablas, semillas reales, 6 plugins, 4 temas).
+ * - Instalación nueva sobre base de datos vacía (17 tablas, semillas reales; 0 plugins y 0 temas preinstalados).
  * - Checkpoints verificables sin credenciales en config/.instalacion_progreso.json
  *   con huella criptográfica en configuracion.instalador_huella (sin alterar el esquema).
  * - Recuperación controlada de instalaciones interrumpidas verificadas.
@@ -864,26 +864,14 @@ final class InstaladorServicio
             return ['ok' => false, 'mensaje' => 'Solo el perfil NewsCMS Estándar está disponible en esta versión.'];
         }
 
-        $temaInicial = isset($opciones['tema_inicial']) && trim((string) $opciones['tema_inicial']) !== ''
-            ? trim((string) $opciones['tema_inicial'])
-            : null;
-
         $esquema = $this->analizarEsquemaAutorizado();
         if (!$esquema['ok']) {
             return ['ok' => false, 'mensaje' => $esquema['mensaje']];
         }
 
-        // Fase 5.2: los plugins son extensiones opcionales ZIP; el núcleo solo valida y registra los 4 temas base
+        // Fase 5.2 / 5.3: plugins y temas visuales son extensiones opcionales ZIP; no se exigen carpetas físicas
         $pluginsInfo = ['ok' => true, 'plugins' => [], 'errores' => []];
-
-        $temasInfo = $this->inspeccionarTemasBase($temaInicial);
-        if (!$temasInfo['ok']) {
-            return [
-                'ok'      => false,
-                'mensaje' => 'Error al validar los manifiestos de temas base.',
-                'errores' => $temasInfo['errores'],
-            ];
-        }
+        $temasInfo = ['ok' => true, 'tema_activo' => 'original', 'temas' => [], 'errores' => []];
 
         // Conectar al servidor sin seleccionar BD primero y clasificar de forma estricta (anti-TOCTOU)
         $host = trim((string) ($parametrosBd['host'] ?? ''));
@@ -1035,22 +1023,14 @@ final class InstaladorServicio
         if (($checkpoint['perfil'] ?? self::PERFIL_ESTANDAR) !== self::PERFIL_ESTANDAR) {
             return ['ok' => false, 'mensaje' => 'El checkpoint pertenece a un perfil no soportado en esta versión.'];
         }
-        $temaInicial = isset($opciones['tema_inicial']) && trim((string) $opciones['tema_inicial']) !== ''
-            ? trim((string) $opciones['tema_inicial'])
-            : null;
-
         $esquema = $this->analizarEsquemaAutorizado();
         if (!$esquema['ok']) {
             return ['ok' => false, 'mensaje' => $esquema['mensaje']];
         }
 
-        // Fase 5.2: no exigir plugins físicos en plugins/ al reanudar una instalación nueva
+        // Fase 5.2 / 5.3: no exigir plugins ni temas físicos al reanudar una instalación nueva
         $pluginsInfo = ['ok' => true, 'plugins' => [], 'errores' => []];
-
-        $temasInfo = $this->inspeccionarTemasBase($temaInicial);
-        if (!$temasInfo['ok']) {
-            return ['ok' => false, 'mensaje' => 'Error al validar manifiestos de temas base.', 'errores' => $temasInfo['errores']];
-        }
+        $temasInfo = ['ok' => true, 'tema_activo' => 'original', 'temas' => [], 'errores' => []];
 
         return $this->ejecutarEtapasInstalacion(
             $pdo,
@@ -1659,32 +1639,25 @@ final class InstaladorServicio
             }
 
             // -----------------------------------------------------------------
-            // ETAPA 4: REGISTRAR LOS 4 TEMAS BASE (Fase 5.2: 0 plugins preinstalados)
+            // ETAPA 4: VERIFICAR NÚCLEO SIN EXTENSIONES PREINSTALADAS
+            // (Fase 5.2 / 5.3: 0 plugins y 0 temas registrados; diseño original activo)
             // -----------------------------------------------------------------
             $extensionesRealesCompletas = $this->verificarExtensionesPresentes($pdo);
             if (!in_array(self::ETAPA_EXTENSIONES_REGISTRADAS, $pasos, true) || !$extensionesRealesCompletas) {
-                $pdo->beginTransaction();
-
-                $temasRegistrados = $this->registrarTemasBase($pdo, $temasInfo['temas']);
-
-                $totalTemas = (int) $pdo->query('SELECT COUNT(*) FROM temas')->fetchColumn();
-
-                if ($totalTemas < count(self::TEMAS_BASE)) {
+                if (!$extensionesRealesCompletas) {
                     throw new RuntimeException(
-                        "Verificación de temas incompleta (temas={$totalTemas})."
+                        'Las tablas de extensiones (complementos/temas) deben permanecer vacías en una instalación nueva del núcleo.'
                     );
                 }
-
-                $pdo->commit();
 
                 $pasos[] = self::ETAPA_EXTENSIONES_REGISTRADAS;
                 $checkpoint = $this->actualizarCheckpoint($checkpoint, self::ETAPA_EXTENSIONES_REGISTRADAS, $pasos);
                 $resumenEtapas['extensiones'] = [
                     'plugins_nuevos'   => 0,
                     'plugins_opcional' => true,
-                    'temas_nuevos'     => $temasRegistrados['insertados'],
-                    'temas_existentes' => $temasRegistrados['existentes'],
-                    'tema_activo'      => $temasInfo['tema_activo'],
+                    'temas_nuevos'     => 0,
+                    'temas_opcional'   => true,
+                    'tema_activo'      => 'original',
                 ];
             }
 
@@ -2069,8 +2042,9 @@ final class InstaladorServicio
 
     private function verificarExtensionesPresentes(PDO $pdo): bool
     {
+        $totalPlugins = (int) $pdo->query('SELECT COUNT(*) FROM complementos')->fetchColumn();
         $totalTemas = (int) $pdo->query('SELECT COUNT(*) FROM temas')->fetchColumn();
-        return $totalTemas >= count(self::TEMAS_BASE);
+        return $totalPlugins === 0 && $totalTemas === 0;
     }
 
     private function asegurarColumnaPredeterminado(PDO $pdo, string $baseDatos, string $tabla): void

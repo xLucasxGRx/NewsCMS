@@ -232,17 +232,7 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           </fieldset>
 
           <div class="alerta alerta-info" role="note">
-            <strong>Extensiones opcionales:</strong> Los plugins son extensiones opcionales. Podrás instalarlos posteriormente desde el panel administrativo mediante paquetes ZIP.
-          </div>
-
-          <div class="subtarjeta">
-            <h3>Temas visuales incluidos (<span id="conteo-temas-base">4</span>)</h3>
-            <ul class="lista-componentes" id="lista-temas-base">
-              <li class="cargando-texto">Cargando temas disponibles...</li>
-            </ul>
-            <p class="nota-pequena">
-              Al finalizar una instalación nueva se conserva el <strong>diseño original</strong> de NewsCMS hasta que el administrador active otro tema desde Apariencia.
-            </p>
+            <strong>Extensiones opcionales:</strong> Los plugins y temas visuales son extensiones opcionales. Podrás instalarlos posteriormente desde el panel administrativo mediante paquetes ZIP.
           </div>
         </section>
 
@@ -347,7 +337,7 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
               <li class="paso-motor pendiente" data-hito="huella_registrada"><span class="punto"></span> Crear tabla <code>configuracion</code> y registrar huella criptográfica</li>
               <li class="paso-motor pendiente" data-hito="esquema_creado"><span class="punto"></span> Crear las 16 tablas restantes y columnas <code>es_predeterminado</code></li>
               <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto"></span> Cargar 5 categorías, 5 configuraciones base y 39 permisos RBAC</li>
-              <li class="paso-motor pendiente" data-hito="extensiones_registradas"><span class="punto"></span> Registrar los 4 temas visuales base (plugins opcionales vía ZIP)</li>
+              <li class="paso-motor pendiente" data-hito="extensiones_registradas"><span class="punto"></span> Verificar núcleo sin extensiones preinstaladas (diseño original activo; plugins y temas opcionales vía ZIP)</li>
               <li class="paso-motor pendiente" data-hito="pendiente_archivos_finales"><span class="punto"></span> Marcar estado <code>pendiente_archivos_finales</code> (listo para Fase 3C)</li>
             </ul>
 
