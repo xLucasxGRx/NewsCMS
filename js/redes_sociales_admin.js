@@ -29,6 +29,12 @@ async function iniciarRedesSocialesAdmin() {
             return;
         }
 
+        const activosSocial = new Set(Array.isArray(datos.complementos_activos) ? datos.complementos_activos : []);
+        if (!activosSocial.has("feed_redes_sociales")) {
+            window.location.href = "complementos.html";
+            return;
+        }
+
         csrfTokenSocial = datos.csrf_token || "";
         mostrarCabeceraSocial(datos.usuario);
         window.NewsCmsDrupalShell.aplicarShellPagina({

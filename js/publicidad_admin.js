@@ -29,6 +29,12 @@ async function iniciarPublicidadAdmin() {
             return;
         }
 
+        const activosPub = new Set(Array.isArray(datos.complementos_activos) ? datos.complementos_activos : []);
+        if (!activosPub.has("gestor_publicidad")) {
+            window.location.href = "complementos.html";
+            return;
+        }
+
         csrfTokenPublicidad = datos.csrf_token || "";
         mostrarCabeceraPublicidad(datos.usuario);
         window.NewsCmsDrupalShell.aplicarShellPagina({

@@ -156,6 +156,36 @@ if (!$autorizado) {
     exit;
 }
 
+// Fase 5.13: protección de rutas administrativas de complementos opcionales
+$mapaVistasComplementos = [
+    'redes_sociales.html' => 'feed_redes_sociales',
+    'comentarios.html'    => 'comentarios_sociales',
+    'newsletter.html'     => 'newsletter',
+    'publicidad.html'     => 'gestor_publicidad',
+];
+
+if (isset($mapaVistasComplementos[$vistaRaw])) {
+    $idCompReq = $mapaVistasComplementos[$vistaRaw];
+    $compActivo = false;
+    if (is_dir(__DIR__ . '/../plugins/' . $idCompReq)) {
+        $stmtComp = $pdo->prepare('SELECT activo FROM complementos WHERE identificador = ? LIMIT 1');
+        $stmtComp->execute([$idCompReq]);
+        $filaComp = $stmtComp->fetch();
+        $compActivo = ($filaComp && (int) ($filaComp['activo'] ?? 0) === 1);
+    }
+
+    if (!$compActivo) {
+        http_response_code(403);
+        echo json_encode([
+            'success'   => false,
+            'ok'        => false,
+            'message'   => 'Este complemento no está instalado o se encuentra desactivado.',
+            'redirigir' => 'complementos.html',
+        ]);
+        exit;
+    }
+}
+
 $rutaArchivo = realpath(__DIR__ . '/../admin/' . $vistaRaw);
 $dirAdmin = realpath(__DIR__ . '/../admin');
 

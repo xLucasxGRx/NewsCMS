@@ -57,6 +57,12 @@ async function iniciarNewsletterAdmin() {
             return;
         }
 
+        const activosNews = new Set(Array.isArray(datos.complementos_activos) ? datos.complementos_activos : []);
+        if (!activosNews.has("newsletter")) {
+            window.location.href = "complementos.html";
+            return;
+        }
+
         csrfTokenNewsletter = datos.csrf_token || "";
         mostrarCabeceraNewsletter(datos.usuario);
         window.NewsCmsDrupalShell.aplicarShellPagina({

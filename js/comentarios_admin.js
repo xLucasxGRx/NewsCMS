@@ -32,6 +32,12 @@ async function iniciarComentariosAdmin() {
             return;
         }
 
+        const activosCom = new Set(Array.isArray(datos.complementos_activos) ? datos.complementos_activos : []);
+        if (!activosCom.has("comentarios_sociales")) {
+            window.location.href = "complementos.html";
+            return;
+        }
+
         csrfTokenComentarios = datos.csrf_token || "";
         mostrarCabeceraComentarios(datos.usuario);
         window.NewsCmsDrupalShell.aplicarShellPagina({
