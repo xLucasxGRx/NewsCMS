@@ -461,17 +461,21 @@
     background: #fee2e2;
 }
 
-/* 4. Modal profesional de creación/edición con vista previa en vivo */
+/* 4. Modal profesional de creación/edición con scroll controlado y vista previa en vivo */
+body.modal-publicidad-abierto {
+    overflow: hidden;
+}
+
 .modal-publicidad-admin {
     position: fixed;
     inset: 0;
-    z-index: 1000;
+    z-index: 1200;
     background: rgba(15, 23, 42, 0.55);
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-    padding: 1.5rem 1rem;
-    overflow-y: auto;
+    padding: 1rem;
+    overflow: hidden;
 }
 
 .modal-publicidad-admin[hidden] {
@@ -481,19 +485,24 @@
 .modal-publicidad-dialogo.pub20-modal-grande {
     width: 100%;
     max-width: 1080px;
+    max-height: 90vh;
+    max-height: 90dvh;
     background: #ffffff;
     border-radius: 12px;
     border: 1px solid #cbd5e1;
     box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
-    margin: auto 0;
+    margin: 0;
 }
 
 .cabecera-modal-publicidad {
+    flex: 0 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 1rem 1.35rem;
+    padding: 0.95rem 1.35rem;
     border-bottom: 1px solid #e2e8f0;
     background: #f8fafc;
 }
@@ -530,21 +539,37 @@
 }
 
 .alerta-modal-publicidad {
+    flex: 0 0 auto;
     margin: 0.85rem 1.35rem 0;
 }
 
+.pub20-formulario-modal {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
 .pub20-form-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
-    gap: 1.35rem;
-    padding: 1.25rem 1.35rem;
-    align-items: start;
+    gap: 1.25rem;
+    padding: 1.15rem 1.35rem;
+    align-items: stretch;
 }
 
 .pub20-form-columna {
     display: flex;
     flex-direction: column;
     gap: 0.9rem;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.5rem;
+    overscroll-behavior: contain;
 }
 
 .pub20-fila-2col {
@@ -635,8 +660,6 @@
 
 /* Panel de Vista Previa en Vivo */
 .pub20-preview-panel {
-    position: sticky;
-    top: 1rem;
     background: #f8fafc;
     border: 1px solid #dbe2ec;
     border-radius: 10px;
@@ -644,6 +667,9 @@
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .pub20-preview-header {
@@ -804,10 +830,11 @@
 }
 
 .pie-modal-publicidad {
+    flex: 0 0 auto;
     display: flex;
     justify-content: flex-end;
     gap: 0.65rem;
-    padding: 0.95rem 1.35rem;
+    padding: 0.9rem 1.35rem;
     border-top: 1px solid #e2e8f0;
     background: #f8fafc;
 }
@@ -853,15 +880,35 @@
     }
 
     .pub20-form-layout {
-        grid-template-columns: 1fr;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 1rem 1.15rem;
+    }
+
+    .pub20-form-columna {
+        overflow: visible;
+        flex: 0 0 auto;
+        padding-right: 0;
     }
 
     .pub20-preview-panel {
-        position: static;
+        overflow: visible;
+        flex: 0 0 auto;
     }
 }
 
 @media (max-width: 780px) {
+    .modal-publicidad-admin {
+        padding: 0.5rem;
+    }
+
+    .modal-publicidad-dialogo.pub20-modal-grande {
+        max-height: 94vh;
+        max-height: 94dvh;
+    }
+
     .pub20-item {
         grid-template-columns: 1fr;
     }

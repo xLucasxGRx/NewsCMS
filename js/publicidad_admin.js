@@ -638,14 +638,24 @@ function actualizarVistaPreviaEnVivo() {
 function abrirModalPublicidad() {
     const modal = document.getElementById("panel-formulario-publicidad");
     ocultarMensajeModalPublicidad();
-    if (modal) modal.hidden = false;
+    if (modal) {
+        modal.hidden = false;
+        document.body.classList.add("modal-publicidad-abierto");
+        const colForm = modal.querySelector(".pub20-form-columna");
+        const layoutForm = modal.querySelector(".pub20-form-layout");
+        if (colForm) colForm.scrollTop = 0;
+        if (layoutForm) layoutForm.scrollTop = 0;
+    }
     document.getElementById("anuncio-titulo")?.focus();
 }
 
 function cerrarModalPublicidad() {
     const modal = document.getElementById("panel-formulario-publicidad");
     ocultarMensajeModalPublicidad();
-    if (modal) modal.hidden = true;
+    if (modal) {
+        modal.hidden = true;
+    }
+    document.body.classList.remove("modal-publicidad-abierto");
 }
 
 function abrirNuevoAnuncio() {

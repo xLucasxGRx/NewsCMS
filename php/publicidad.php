@@ -36,6 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
         listarAnunciosAdmin($pdo);
     } elseif ($modo === 'imagen') {
         servirImagenAnuncio($pdo);
+    } elseif ($modo === 'clic') {
+        registrarClicYRedirigir($pdo);
     } else {
         http_response_code(400);
         echo json_encode(['ok' => false, 'mensaje' => 'Modo no válido.']);
@@ -212,7 +214,69 @@ function listarAnunciosPublicos(PDO $pdo): void
 }
 
 /**
+ * Registra un clic real en MariaDB para un anuncio vigente y redirige al destino
+ * legítimo almacenado en base de datos (nunca confía en URLs enviadas por el cliente).
+ */
+function registrarClicYRedirigir(PDO $pdo): void
+{
+    $id = (int) ($_GET['id'] ?? 0);
+    if ($id <= 0) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Anuncio no válido.']);
+        return;
+    }
+
+    $stmtEstado = $pdo->prepare(
+        "SELECT activo FROM complementos WHERE identificador = 'gestor_publicidad' LIMIT 1"
+    );
+    $stmtEstado->execute();
+    $plugin = $stmtEstado->fetch();
+    if (!$plugin || (int) $plugin['activo'] !== 1) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'mensaje' => 'Complemento no disponible.']);
+        return;
+    }
+
+    $ahora = date('Y-m-d H:i:s');
+    $stmtAnuncio = $pdo->prepare(
+        'SELECT id, enlace FROM anuncios
+         WHERE id = ?
+           AND visible = 1
+           AND (fecha_inicio IS NULL OR fecha_inicio <= ?)
+           AND (fecha_fin IS NULL OR fecha_fin >= ?)
+         LIMIT 1'
+    );
+    $stmtAnuncio->execute([$id, $ahora, $ahora]);
+    $anuncio = $stmtAnuncio->fetch();
+
+    if (!$anuncio) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'mensaje' => 'Anuncio no disponible o fuera de vigencia.']);
+        return;
+    }
+
+    $destino = trim((string) ($anuncio['enlace'] ?? ''));
+    if ($destino === '' || !validarEnlaceHttps($destino)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'mensaje' => 'Destino del anuncio no válido.']);
+        return;
+    }
+
+    $stmtUpd = $pdo->prepare('UPDATE anuncios SET clics = clics + 1 WHERE id = ?');
+    $stmtUpd->execute([$id]);
+
+    header_remove('Content-Type');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('X-Content-Type-Options: nosniff');
+    header('Location: ' . $destino, true, 302);
+    exit;
+}
+
+/**
  * Registra impresiones o clics desde el portal público sin almacenar IP ni datos personales.
+ * Deduplica impresiones por anuncio y carga de página (`token_carga`) para evitar
+ * duplicados del IntersectionObserver sin bloquear recargas o visitas posteriores.
  */
 function registrarEventoPublicoAnuncio(PDO $pdo, string $accion): void
 {
@@ -251,21 +315,33 @@ function registrarEventoPublicoAnuncio(PDO $pdo, string $accion): void
     }
 
     if ($accion === 'registrar_impresion') {
-        iniciarSesionSegura();
-        if (!isset($_SESSION['pub_imp_vistas']) || !is_array($_SESSION['pub_imp_vistas'])) {
-            $_SESSION['pub_imp_vistas'] = [];
-        }
+        $tokenCarga = trim((string) ($payload['token_carga'] ?? ''));
+        if ($tokenCarga !== '' && preg_match('/^[a-zA-Z0-9_-]{8,64}$/', $tokenCarga)) {
+            iniciarSesionSegura();
+            if (!isset($_SESSION['pub_imp_cargas']) || !is_array($_SESSION['pub_imp_cargas'])) {
+                $_SESSION['pub_imp_cargas'] = [];
+            }
 
-        $clave = (string) $id;
-        if (isset($_SESSION['pub_imp_vistas'][$clave])) {
-            echo json_encode(['ok' => true, 'duplicado' => true]);
+            $claveCarga = $id . ':' . $tokenCarga;
+            if (isset($_SESSION['pub_imp_cargas'][$claveCarga])) {
+                echo json_encode(['ok' => true, 'duplicado' => true]);
+                return;
+            }
+
+            $stmt = $pdo->prepare('UPDATE anuncios SET impresiones = impresiones + 1 WHERE id = ?');
+            $stmt->execute([$id]);
+
+            $_SESSION['pub_imp_cargas'][$claveCarga] = time();
+            if (count($_SESSION['pub_imp_cargas']) > 60) {
+                $_SESSION['pub_imp_cargas'] = array_slice($_SESSION['pub_imp_cargas'], -60, null, true);
+            }
+
+            echo json_encode(['ok' => true, 'duplicado' => false]);
             return;
         }
 
         $stmt = $pdo->prepare('UPDATE anuncios SET impresiones = impresiones + 1 WHERE id = ?');
         $stmt->execute([$id]);
-        $_SESSION['pub_imp_vistas'][$clave] = time();
-
         echo json_encode(['ok' => true, 'duplicado' => false]);
         return;
     }
