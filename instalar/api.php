@@ -382,10 +382,32 @@ if ($metodo === 'POST') {
         }
 
         if ($modoSolicitado === 'nueva') {
-            $resNueva = $instaladorServicio->ejecutarInstalacionNueva($paramsBd, [
-                'modo'   => InstaladorServicio::MODO_NUEVA,
-                'perfil' => InstaladorServicio::PERFIL_ESTANDAR,
-            ]);
+            // Liberar el bloqueo de sesión PHP para permitir lecturas concurrentes de consultar_progreso (progreso real)
+            session_write_close();
+
+            // Prevención de instalaciones duplicadas: verificar progreso real en servidor antes de ejecutar
+            $progresoPrevio = $instaladorServicio->consultarProgresoActual();
+            if (($progresoPrevio['tiene_checkpoint'] ?? false) && ($progresoPrevio['etapa_actual'] ?? '') === InstaladorServicio::ETAPA_PENDIENTE_ARCHIVOS) {
+                responderJson(200, [
+                    'ok'            => true,
+                    'ya_completada' => true,
+                    'modo'          => InstaladorServicio::MODO_NUEVA,
+                    'estado'        => InstaladorServicio::ETAPA_PENDIENTE_ARCHIVOS,
+                    'progreso'      => $progresoPrevio,
+                    'mensaje'       => 'El núcleo de NewsCMS ya se encuentra instalado y listo para la configuración inicial.',
+                ]);
+            }
+
+            if ($progresoPrevio['tiene_checkpoint'] ?? false) {
+                $resNueva = $instaladorServicio->reanudarInstalacion($paramsBd, [
+                    'perfil' => InstaladorServicio::PERFIL_ESTANDAR,
+                ]);
+            } else {
+                $resNueva = $instaladorServicio->ejecutarInstalacionNueva($paramsBd, [
+                    'modo'   => InstaladorServicio::MODO_NUEVA,
+                    'perfil' => InstaladorServicio::PERFIL_ESTANDAR,
+                ]);
+            }
             $resNueva['progreso'] = $instaladorServicio->consultarProgresoActual();
             responderJson(200, $resNueva);
         }
@@ -397,7 +419,7 @@ if ($metodo === 'POST') {
     }
 
     // -------------------------------------------------------------------------
-    // Acción: reanudar_instalacion (Fase 3B — recuperación controlada por checkpoint)
+    // Acción: reanudar_instalacion (Fase 3B / 5.6 — recuperación controlada por checkpoint)
     // -------------------------------------------------------------------------
     if ($accion === 'reanudar_instalacion') {
         $sesionBd = $_SESSION['instalador_bd_temp'] ?? null;
@@ -415,6 +437,20 @@ if ($metodo === 'POST') {
             'clave'      => (string) ($sesionBd['clave'] ?? ''),
             'base_datos' => (string) $sesionBd['base_datos'],
         ];
+
+        session_write_close();
+
+        $progresoPrevio = $instaladorServicio->consultarProgresoActual();
+        if (($progresoPrevio['tiene_checkpoint'] ?? false) && ($progresoPrevio['etapa_actual'] ?? '') === InstaladorServicio::ETAPA_PENDIENTE_ARCHIVOS) {
+            responderJson(200, [
+                'ok'            => true,
+                'ya_completada' => true,
+                'modo'          => InstaladorServicio::MODO_NUEVA,
+                'estado'        => InstaladorServicio::ETAPA_PENDIENTE_ARCHIVOS,
+                'progreso'      => $progresoPrevio,
+                'mensaje'       => 'El núcleo de NewsCMS ya se encuentra instalado y listo para la configuración inicial.',
+            ]);
+        }
 
         $resRec = $instaladorServicio->reanudarInstalacion($paramsBd, [
             'perfil' => InstaladorServicio::PERFIL_ESTANDAR,

@@ -285,54 +285,40 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           <div id="resultado-conexion" class="bloque-diagnostico" aria-live="polite" hidden></div>
         </section>
 
-        <!-- ETAPA 5: INSTALACIÓN (EJECUCIÓN REAL CONTROLADA EN FASE 3B) -->
+        <!-- ETAPA 5: INSTALACIÓN AUTOMÁTICA (Fase 5.6: flujo estilo Drupal 10) -->
         <section class="panel-etapa" data-panel="5" aria-labelledby="h2-etapa-5" hidden>
-          <h2 id="h2-etapa-5" class="sr-only">Instalar sitio</h2>
+          <h2 id="h2-etapa-5" class="sr-only">Instalando NewsCMS</h2>
+          <p class="intro-etapa">
+            Espera mientras NewsCMS prepara e instala los componentes esenciales del sistema.
+          </p>
 
-          <div class="alerta alerta-info" id="aviso-alcance-etapa5" role="note">
-            <strong>Confirmación de ejecución (Fase 3B):</strong> al pulsar el botón inferior, NewsCMS ejecutará la operación seleccionada (creación automática de base de datos/esquema/semillas/extensiones o validación conservadora de adopción con 0 escrituras SQL) hasta el estado <code>pendiente_archivos_finales</code>. La creación del administrador y los archivos definitivos corresponden a la Fase 3C.
-          </div>
-
-          <div class="subtarjeta">
-            <h3>Resumen de la operación seleccionada</h3>
-            <dl class="lista-resumen" id="resumen-operacion-instalacion">
-              <div><dt>Modo detectado</dt><dd id="res-modo">Pendiente de conexión</dd></div>
-              <div><dt>Perfil</dt><dd>NewsCMS Estándar</dd></div>
-              <div><dt>Idioma</dt><dd>Español (es)</dd></div>
-              <div><dt>Base de datos destino</dt><dd id="res-destino">Sin verificar</dd></div>
-            </dl>
-          </div>
-
-          <div class="subtarjeta bloque-progreso-instalacion">
+          <div class="bloque-progreso-instalacion">
             <div class="progreso-cabecera">
-              <strong>Progreso real confirmado por el servidor</strong>
-              <span id="porcentaje-instalacion">0% — Esperando confirmación</span>
+              <span id="actividad-instalacion" class="progreso-actividad">Preparando la base de datos...</span>
+              <strong id="porcentaje-instalacion" class="progreso-porcentaje">0%</strong>
             </div>
             <div class="barra-progreso" role="progressbar" id="barra-progreso-aria" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
               <div class="barra-progreso-relleno" id="barra-progreso-relleno" style="width: 0%;"></div>
             </div>
 
             <ul class="lista-pasos-motor" id="lista-pasos-motor">
-              <li class="paso-motor pendiente" data-hito="bd_verificada"><span class="punto"></span> Verificar/crear base de datos destino y checkpoint inicial</li>
-              <li class="paso-motor pendiente" data-hito="huella_registrada"><span class="punto"></span> Crear tabla <code>configuracion</code> y registrar huella criptográfica</li>
-              <li class="paso-motor pendiente" data-hito="esquema_creado"><span class="punto"></span> Crear las 16 tablas restantes y columnas <code>es_predeterminado</code></li>
-              <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto"></span> Cargar 5 categorías, 5 configuraciones base y 39 permisos RBAC</li>
-              <li class="paso-motor pendiente" data-hito="extensiones_registradas"><span class="punto"></span> Verificar núcleo sin extensiones preinstaladas (diseño original activo; plugins y temas opcionales vía ZIP)</li>
-              <li class="paso-motor pendiente" data-hito="pendiente_archivos_finales"><span class="punto"></span> Marcar estado <code>pendiente_archivos_finales</code> (listo para Fase 3C)</li>
+              <li class="paso-motor pendiente" data-hito="bd_verificada"><span class="punto" aria-hidden="true"></span><span>Preparando la base de datos.</span></li>
+              <li class="paso-motor pendiente" data-hito="huella_registrada"><span class="punto" aria-hidden="true"></span><span>Creando la estructura del sistema.</span></li>
+              <li class="paso-motor pendiente" data-hito="esquema_creado"><span class="punto" aria-hidden="true"></span><span>Configurando las tablas.</span></li>
+              <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto" aria-hidden="true"></span><span>Cargando categorías iniciales.</span></li>
+              <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto" aria-hidden="true"></span><span>Configurando permisos y usuarios del sistema.</span></li>
+              <li class="paso-motor pendiente" data-hito="extensiones_registradas"><span class="punto" aria-hidden="true"></span><span>Verificando la instalación.</span></li>
+              <li class="paso-motor pendiente" data-hito="pendiente_archivos_finales"><span class="punto" aria-hidden="true"></span><span>Preparando la configuración inicial.</span></li>
             </ul>
-
-            <div class="acciones-inline" style="margin-top: 1.15rem;">
-              <button type="button" class="btn btn-primario" id="btn-ejecutar-instalacion">
-                Iniciar instalación
-              </button>
-              <button type="button" class="btn btn-secundario" id="btn-reanudar-instalacion" hidden>
-                Reanudar instalación
-              </button>
-            </div>
           </div>
 
           <div id="resultado-ejecucion-etapa5" class="alerta" role="status" hidden></div>
-          <div id="aviso-recuperacion-etapa5" class="alerta alerta-info" hidden></div>
+
+          <div class="acciones-inline" id="acciones-recuperacion-etapa5" hidden>
+            <button type="button" class="btn btn-primario" id="btn-reanudar-instalacion">
+              Reanudar instalación
+            </button>
+          </div>
         </section>
 
         <!-- ETAPA 6: CONFIGURACIÓN DEFINITIVA, ADMINISTRADOR Y CIERRE (FASE 3C) -->

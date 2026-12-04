@@ -15,7 +15,7 @@
     2: "Seleccionar perfil de instalación",
     3: "Verificar requisitos",
     4: "Configurar base de datos",
-    5: "Instalar sitio",
+    5: "Instalando NewsCMS",
     6: "Configurar portal",
   };
 
@@ -42,6 +42,7 @@
     destinoDetectado: null,
     diagnosticoConexion: null,
     etapa5Confirmada: false,
+    instalacionEnCurso: false,
     ocupado: false,
   };
 
@@ -64,16 +65,14 @@
   const opcionesAvanzadasBd = document.getElementById("opciones-avanzadas-bd");
   const resultadoConexion = document.getElementById("resultado-conexion");
 
-  const resModo = document.getElementById("res-modo");
-  const resDestino = document.getElementById("res-destino");
+  const actividadInstalacion = document.getElementById("actividad-instalacion");
   const porcentajeInstalacion = document.getElementById("porcentaje-instalacion");
   const barraProgresoAria = document.getElementById("barra-progreso-aria");
   const barraProgresoRelleno = document.getElementById("barra-progreso-relleno");
   const listaPasosMotor = Array.from(document.querySelectorAll("#lista-pasos-motor .paso-motor"));
-  const btnEjecutarInstalacion = document.getElementById("btn-ejecutar-instalacion");
+  const accionesRecuperacion5 = document.getElementById("acciones-recuperacion-etapa5");
   const btnReanudarInstalacion = document.getElementById("btn-reanudar-instalacion");
   const resultadoEjecucion5 = document.getElementById("resultado-ejecucion-etapa5");
-  const avisoRecuperacion5 = document.getElementById("aviso-recuperacion-etapa5");
 
   const inputBdUsuario = document.getElementById("bd-usuario");
   const inputBdClave = document.getElementById("bd-clave");
@@ -153,7 +152,7 @@
       cargarRequisitos();
     }
     if (numero === 5) {
-      actualizarResumenEtapa5();
+      iniciarEtapa5Automatica();
     }
     if (numero === 6) {
       actualizarVistaEtapa6();
@@ -220,6 +219,27 @@
       }
 
       renderizarBannerEstado(data);
+
+      // Si el usuario recarga la página con una instalación ya completada en Etapa 5, sincronizar estado real sin re-ejecutar
+      if ((data.estado === "recuperable" || data.estado === "iniciada") && data.tiene_conexion_en_sesion) {
+        try {
+          const rProg = await fetch("api.php?accion=consultar_progreso", {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            credentials: "same-origin",
+          });
+          const prog = await rProg.json();
+          if (rProg.ok && prog.ok && prog.tiene_checkpoint) {
+            estadoApp.conexionValida = true;
+            estadoApp.modoDetectado = prog.etapa_actual === "pendiente_archivos_finales" ? "nueva" : "recuperacion";
+            if (prog.etapa_actual === "pendiente_archivos_finales") {
+              estadoApp.etapa5Confirmada = true;
+            }
+          }
+        } catch {
+          // Continuar en flujo normal
+        }
+      }
     } catch {
       mostrarAlerta(
         bannerContexto,
@@ -545,89 +565,118 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Etapa 5 — Ejecución real controlada (Fase 3B) y progreso confirmado
+  // 4. Etapa 5 — Instalación automática y progreso real confirmado por servidor
   // ---------------------------------------------------------------------------
 
-  function aplicarProgresoReal(porcentaje, pasosCompletados, etiqueta) {
+  function aplicarProgresoReal(porcentaje, pasosCompletados, enCurso) {
     const pct = Math.max(0, Math.min(100, Number(porcentaje) || 0));
     barraProgresoRelleno.style.width = `${pct}%`;
     if (barraProgresoAria) barraProgresoAria.setAttribute("aria-valuenow", String(pct));
-    porcentajeInstalacion.textContent = `${pct}% — ${etiqueta}`;
+    if (porcentajeInstalacion) porcentajeInstalacion.textContent = `${pct}%`;
 
     const setPasos = new Set(Array.isArray(pasosCompletados) ? pasosCompletados : []);
+    let activoAsignado = false;
+    let textoActivo = pct >= 100 ? "Instalación del núcleo completada." : "Preparando la base de datos...";
+
     listaPasosMotor.forEach((li) => {
       const hito = li.dataset.hito || "";
       const punto = li.querySelector(".punto");
+      const textoSpan = li.querySelector("span:last-child");
+      const textoPaso = textoSpan ? textoSpan.textContent.trim() : "";
+
+      li.classList.remove("pendiente", "en-curso", "completada");
       if (setPasos.has(hito)) {
-        li.classList.remove("pendiente");
-        li.style.color = "#166534";
-        if (punto) punto.style.background = "#16a34a";
+        li.classList.add("completada");
+        if (punto) punto.textContent = "✓";
+      } else if (enCurso && !activoAsignado) {
+        activoAsignado = true;
+        li.classList.add("en-curso");
+        if (punto) punto.textContent = "";
+        if (textoPaso) textoActivo = textoPaso;
       } else {
         li.classList.add("pendiente");
-        li.style.color = "";
-        if (punto) punto.style.background = "";
+        if (punto) punto.textContent = "";
       }
     });
+
+    if (actividadInstalacion) {
+      actividadInstalacion.textContent = textoActivo;
+    }
   }
 
-  async function actualizarResumenEtapa5() {
-    const nombresModo = {
-      nueva: estadoApp.requiereCrearBd
-        ? "Instalación nueva (creación automática de base de datos)"
-        : "Instalación nueva (base de datos vacía existente)",
-      adopcion: "Adopción conservadora de NewsCMS existente (0 escrituras SQL)",
-      recuperacion: "Recuperación controlada desde checkpoint verificado",
-    };
-    resModo.textContent = nombresModo[estadoApp.modoDetectado] || "Sin operación seleccionada";
-    if (estadoApp.destinoDetectado) {
-      resDestino.textContent = `${estadoApp.destinoDetectado.base_datos} (${estadoApp.destinoDetectado.host}:${estadoApp.destinoDetectado.puerto})`;
-    } else {
-      resDestino.textContent = "Sin verificar";
+  async function consultarProgresoServidor() {
+    try {
+      const resp = await fetch("api.php?accion=consultar_progreso", {
+        method: "GET",
+        headers: { Accept: "application/json" },
+        credentials: "same-origin",
+      });
+      if (!resp.ok) return null;
+      const prog = await resp.json();
+      return prog && prog.ok ? prog : null;
+    } catch {
+      return null;
     }
+  }
 
+  async function iniciarEtapa5Automatica() {
     ocultarAlerta(resultadoEjecucion5);
+    if (accionesRecuperacion5) accionesRecuperacion5.hidden = true;
 
-    if (estadoApp.modoDetectado === "recuperacion") {
-      btnEjecutarInstalacion.hidden = true;
-      btnReanudarInstalacion.hidden = false;
-      avisoRecuperacion5.hidden = false;
-      avisoRecuperacion5.innerHTML =
-        "<strong>Recuperación verificada:</strong> pulsa <em>Reanudar instalación</em> para continuar desde la última etapa confirmada.";
+    const prog = await consultarProgresoServidor();
+
+    // Si ya terminó en el servidor, mostrar 100% sin volver a ejecutar
+    if (prog && prog.tiene_checkpoint && prog.etapa_actual === "pendiente_archivos_finales") {
+      estadoApp.etapa5Confirmada = true;
+      aplicarProgresoReal(100, prog.pasos_completados, false);
+      mostrarAlerta(
+        resultadoEjecucion5,
+        "exito",
+        "<strong>Instalación completada.</strong> El núcleo de NewsCMS se instaló correctamente y está listo para configurar el portal."
+      );
+      actualizarBotonesNavegacion();
+      return;
+    }
+
+    if (prog && prog.tiene_checkpoint) {
+      aplicarProgresoReal(prog.porcentaje_real, prog.pasos_completados, true);
     } else {
-      btnEjecutarInstalacion.hidden = false;
-      btnReanudarInstalacion.hidden = true;
-      btnEjecutarInstalacion.textContent =
-        estadoApp.modoDetectado === "adopcion" ? "Validar adopción (0 escrituras SQL)" : "Iniciar instalación";
-      avisoRecuperacion5.hidden = true;
+      aplicarProgresoReal(0, [], true);
     }
 
-    if (!estadoApp.etapa5Confirmada) {
-      try {
-        const resp = await fetch("api.php?accion=consultar_progreso", {
-          method: "GET",
-          headers: { Accept: "application/json" },
-          credentials: "same-origin",
-        });
-        const prog = await resp.json();
-        if (resp.ok && prog.ok && prog.tiene_checkpoint) {
-          aplicarProgresoReal(prog.porcentaje_real, prog.pasos_completados, `Checkpoint: ${prog.etapa_actual}`);
-        } else {
-          aplicarProgresoReal(0, [], "Esperando confirmación");
-        }
-      } catch {
-        aplicarProgresoReal(0, [], "Esperando confirmación");
-      }
+    if (!estadoApp.conexionValida || estadoApp.instalacionEnCurso || estadoApp.etapa5Confirmada) {
+      actualizarBotonesNavegacion();
+      return;
     }
+
+    const accionApi =
+      (prog && prog.tiene_checkpoint) || estadoApp.modoDetectado === "recuperacion"
+        ? "reanudar_instalacion"
+        : "ejecutar_instalacion";
+
+    await ejecutarOperacionEtapa5(accionApi);
   }
 
   async function ejecutarOperacionEtapa5(accionApi) {
-    if (estadoApp.ocupado || !estadoApp.conexionValida) return;
+    if (estadoApp.ocupado || estadoApp.instalacionEnCurso || !estadoApp.conexionValida) return;
 
     estadoApp.ocupado = true;
-    btnEjecutarInstalacion.disabled = true;
-    btnReanudarInstalacion.disabled = true;
-    mostrarAlerta(resultadoEjecucion5, "info", "Ejecutando operación verificada en el servidor...");
+    estadoApp.instalacionEnCurso = true;
+    if (accionesRecuperacion5) accionesRecuperacion5.hidden = true;
+    if (btnReanudarInstalacion) btnReanudarInstalacion.disabled = true;
+    ocultarAlerta(resultadoEjecucion5);
     actualizarBotonesNavegacion();
+
+    // Consulta periódica de solo lectura del checkpoint real mientras se ejecuta el POST
+    const idPoller = window.setInterval(async () => {
+      if (!estadoApp.instalacionEnCurso) return;
+      const p = await consultarProgresoServidor();
+      if (p && p.tiene_checkpoint) {
+        aplicarProgresoReal(p.porcentaje_real, p.pasos_completados, true);
+      }
+    }, 350);
+
+    let exito = false;
 
     try {
       const resp = await fetch("api.php", {
@@ -640,16 +689,16 @@
         credentials: "same-origin",
         body: JSON.stringify({
           accion: accionApi,
-          modo: estadoApp.modoDetectado,
+          modo: "nueva",
         }),
       });
       const data = await resp.json();
 
       if (data.progreso && data.progreso.tiene_checkpoint) {
         aplicarProgresoReal(
-          data.progreso.porcentaje_real,
+          data.ok ? 100 : data.progreso.porcentaje_real,
           data.progreso.pasos_completados,
-          data.ok ? "Confirmado por servidor" : `Detenido en ${data.progreso.etapa_actual}`
+          false
         );
       }
 
@@ -658,31 +707,41 @@
         mostrarAlerta(
           resultadoEjecucion5,
           "error",
-          `<strong>Operación detenida:</strong> ${escaparHtml(data.mensaje || "No se pudo completar la etapa.")}`
+          `<strong>No se pudo completar la instalación:</strong> ${escaparHtml(data.mensaje || "Ocurrió un error al preparar el sistema.")}`
         );
-        if (data.recuperable) {
-          btnReanudarInstalacion.hidden = false;
-        }
+        if (accionesRecuperacion5) accionesRecuperacion5.hidden = false;
         return;
       }
 
+      exito = true;
       estadoApp.etapa5Confirmada = true;
-      if (data.modo === "adopcion") {
-        aplicarProgresoReal(100, ["bd_verificada", "pendiente_archivos_finales"], "Adopción validada (0 escrituras SQL)");
-      }
       mostrarAlerta(
         resultadoEjecucion5,
         "exito",
-        `<strong>Etapa completada:</strong> ${escaparHtml(data.mensaje)}`
+        "<strong>Instalación completada.</strong> El núcleo de NewsCMS se instaló correctamente. Continuando a la configuración inicial..."
       );
     } catch {
       estadoApp.etapa5Confirmada = false;
-      mostrarAlerta(resultadoEjecucion5, "error", "Error de red durante la ejecución en el servidor.");
+      mostrarAlerta(
+        resultadoEjecucion5,
+        "error",
+        "Error de comunicación con el servidor durante la instalación. Puedes reanudar de forma segura."
+      );
+      if (accionesRecuperacion5) accionesRecuperacion5.hidden = false;
     } finally {
+      window.clearInterval(idPoller);
+      estadoApp.instalacionEnCurso = false;
       estadoApp.ocupado = false;
-      btnEjecutarInstalacion.disabled = false;
-      btnReanudarInstalacion.disabled = false;
+      if (btnReanudarInstalacion) btnReanudarInstalacion.disabled = false;
       actualizarBotonesNavegacion();
+
+      if (exito) {
+        window.setTimeout(() => {
+          if (estadoApp.etapaActual === 5 && estadoApp.etapa5Confirmada) {
+            irAEtapa(6);
+          }
+        }, 900);
+      }
     }
   }
 
@@ -961,9 +1020,6 @@
 
   btnReverificarReq.addEventListener("click", () => cargarRequisitos());
   formBd.addEventListener("submit", probarConexionBd);
-  if (btnEjecutarInstalacion) {
-    btnEjecutarInstalacion.addEventListener("click", () => ejecutarOperacionEtapa5("ejecutar_instalacion"));
-  }
   if (btnReanudarInstalacion) {
     btnReanudarInstalacion.addEventListener("click", () => ejecutarOperacionEtapa5("reanudar_instalacion"));
   }
