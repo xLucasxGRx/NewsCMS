@@ -4,10 +4,46 @@
  * También entrega el token CSRF para formularios HTML.
  */
 
-require_once __DIR__ . '/../config/conexion.php';
-require_once __DIR__ . '/../config/seguridad.php';
+require_once __DIR__ . '/../instalar/servicios/EstadoServicio.php';
 
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+
+$estadoInstalacion = new EstadoServicio(__DIR__ . '/../config');
+$instalacionMalformada = is_file($estadoInstalacion->obtenerRutaInstalacion())
+    && !$estadoInstalacion->estaInstalado();
+$estadoActual = $estadoInstalacion->obtenerEstadoActual();
+
+if (
+    $instalacionMalformada ||
+    !in_array($estadoActual, [EstadoServicio::ESTADO_FINALIZADA, EstadoServicio::ESTADO_LEGACY], true)
+) {
+    http_response_code(503);
+    echo json_encode([
+        'ok'          => false,
+        'autenticado' => false,
+        'mensaje'     => 'NewsCMS no está disponible hasta completar o verificar la instalación.',
+    ]);
+    exit;
+}
+
+require_once __DIR__ . '/../config/conexion.php';
+
+if (
+    !$conexionActiva ||
+    !$pdo ||
+    ($estadoActual === EstadoServicio::ESTADO_FINALIZADA && ($modoConexion ?? '') !== 'instalada')
+) {
+    http_response_code(503);
+    echo json_encode([
+        'ok'          => false,
+        'autenticado' => false,
+        'mensaje'     => 'NewsCMS no está disponible hasta completar o verificar la instalación.',
+    ]);
+    exit;
+}
+
+require_once __DIR__ . '/../config/seguridad.php';
 
 iniciarSesionSegura();
 $tokenCsrf = generarTokenCsrf();

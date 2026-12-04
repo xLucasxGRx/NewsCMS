@@ -10,13 +10,63 @@ declare(strict_types=1);
  * - Solicitud normal de navegador: redirige a la página completa en admin/<vista>.
  */
 
-require_once __DIR__ . '/../config/conexion.php';
-require_once __DIR__ . '/../config/seguridad.php';
-
-iniciarSesionSegura();
+require_once __DIR__ . '/../instalar/servicios/EstadoServicio.php';
 
 $esAjax = strtolower((string) ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '')) === 'xmlhttprequest'
     || str_contains(strtolower((string) ($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json');
+
+$responderAdminVista503 = static function (bool $peticionAjax): void {
+    http_response_code(503);
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    header('Pragma: no-cache');
+    header('Expires: 0');
+
+    if ($peticionAjax) {
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode([
+            'success' => false,
+            'ok'      => false,
+            'message' => 'NewsCMS no está disponible hasta completar o verificar la instalación.',
+        ]);
+        exit;
+    }
+
+    header('Content-Type: text/html; charset=UTF-8');
+    echo "<!DOCTYPE html>\n<html lang=\"es\">\n<head>\n"
+        . "  <meta charset=\"UTF-8\">\n"
+        . "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n"
+        . "  <title>Servicio no disponible — NewsCMS</title>\n"
+        . "</head>\n<body>\n<main>\n  <h1>Servicio no disponible</h1>\n"
+        . "  <p>NewsCMS no está disponible hasta completar o verificar la instalación.</p>\n"
+        . "</main>\n</body>\n</html>\n";
+    exit;
+};
+
+$estadoInstalacion = new EstadoServicio(__DIR__ . '/../config');
+$instalacionMalformada = is_file($estadoInstalacion->obtenerRutaInstalacion())
+    && !$estadoInstalacion->estaInstalado();
+$estadoActual = $estadoInstalacion->obtenerEstadoActual();
+
+if (
+    $instalacionMalformada ||
+    !in_array($estadoActual, [EstadoServicio::ESTADO_FINALIZADA, EstadoServicio::ESTADO_LEGACY], true)
+) {
+    $responderAdminVista503($esAjax);
+}
+
+require_once __DIR__ . '/../config/conexion.php';
+
+if (
+    !$conexionActiva ||
+    !$pdo ||
+    ($estadoActual === EstadoServicio::ESTADO_FINALIZADA && ($modoConexion ?? '') !== 'instalada')
+) {
+    $responderAdminVista503($esAjax);
+}
+
+require_once __DIR__ . '/../config/seguridad.php';
+
+iniciarSesionSegura();
 
 $vistaRaw = basename((string) ($_GET['vista'] ?? 'index.html'));
 

@@ -1,2 +1,14 @@
-# Usar index.html como página de inicio local del proyecto
-DirectoryIndex index.html
+# NewsCMS — Punto de entrada y protección global de vistas HTML (Fase 2C - Etapa 1)
+# Nota: reglas específicas para Apache 2.4 (DirectoryIndex y mod_rewrite).
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Interceptar únicamente las 6 vistas HTML públicas de la raíz (conservando query strings con QSA)
+    RewriteRule ^(index|noticias|noticia|archivo|acceso|baja_newsletter)\.html$ index.php?__vista_html=$1.html [END,QSA]
+
+    # Interceptar únicamente /admin/ y las vistas HTML dentro de admin/ (conservando query strings con QSA)
+    RewriteRule ^admin/$ index.php?__vista_html=admin/index.html [END,QSA]
+    RewriteRule ^admin/([a-z0-9_]+\.html)$ index.php?__vista_html=admin/$1 [END,QSA]
+</IfModule>

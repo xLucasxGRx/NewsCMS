@@ -1,0 +1,27 @@
+# NewsCMS Installer — Reglas de seguridad para Apache 2.4
+# Nota: estas directivas aplican exclusivamente a Apache (mod_headers / mod_authz_core / mod_rewrite).
+# En servidores Nginx u otros, se requieren reglas equivalentes en la configuración del servidor.
+
+Options -Indexes
+
+<IfModule mod_headers.c>
+    Header set Cache-Control "no-store, no-cache, must-revalidate, max-age=0"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+</IfModule>
+
+# Bloquear acceso HTTP directo a archivos de servicios internos, dotfiles y temporales
+<FilesMatch "(Servicio\.php$|\.(json|tmp|bak|log|sql)$|^\.)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^servicios(/|$) - [F,L,NC]
+</IfModule>

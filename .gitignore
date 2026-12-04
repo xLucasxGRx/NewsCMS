@@ -1,3 +1,10 @@
 # Ignorar archivos de configuración local con credenciales
 config/conexion.php
 config/google_oauth_local.php
+
+# Archivos generados por NewsCMS Installer y compatibilidad local
+config/db_local.php
+config/instalacion.php
+config/.instalacion_progreso.json
+config/.legacy_local
+config/*.tmp

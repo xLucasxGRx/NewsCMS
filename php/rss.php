@@ -3,25 +3,58 @@
  * Generador automático de feed RSS 2.0 para las últimas 20 noticias publicadas.
  */
 
-require_once __DIR__ . '/../config/conexion.php';
+require_once __DIR__ . '/../instalar/servicios/EstadoServicio.php';
 
 date_default_timezone_set('America/Lima');
+
+$estadoInstalacion = new EstadoServicio(__DIR__ . '/../config');
+$instalacionMalformada = is_file($estadoInstalacion->obtenerRutaInstalacion())
+    && !$estadoInstalacion->estaInstalado();
+$estadoActual = $estadoInstalacion->obtenerEstadoActual();
+
+$responderErrorRss503 = static function (): void {
+    http_response_code(503);
+    header('Content-Type: application/xml; charset=UTF-8');
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+    echo "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+        . "<error>\n"
+        . "    <codigo>503</codigo>\n"
+        . "    <mensaje>El servicio RSS de NewsCMS no está disponible hasta completar o verificar la instalación.</mensaje>\n"
+        . "</error>\n";
+    exit;
+};
+
+if (
+    $instalacionMalformada ||
+    !in_array($estadoActual, [EstadoServicio::ESTADO_FINALIZADA, EstadoServicio::ESTADO_LEGACY], true)
+) {
+    $responderErrorRss503();
+}
+
+require_once __DIR__ . '/../config/conexion.php';
+
+if (
+    !$conexionActiva ||
+    !$pdo ||
+    ($estadoActual === EstadoServicio::ESTADO_FINALIZADA && ($modoConexion ?? '') !== 'instalada')
+) {
+    $responderErrorRss503();
+}
+
 header('Content-Type: application/rss+xml; charset=UTF-8');
 
 $urlBase = 'http://localhost:8081/NewsCMS';
 $noticias = [];
 
-if ($conexionActiva && $pdo) {
-    $consulta = $pdo->query(
-        "SELECT n.id, n.titulo, n.resumen, n.fecha_publicacion, c.nombre AS categoria
-         FROM noticias n
-         INNER JOIN categorias c ON c.id = n.categoria_id
-         WHERE n.estado = 'publicada'
-         ORDER BY n.fecha_publicacion DESC, n.id DESC
-         LIMIT 20"
-    );
-    $noticias = $consulta->fetchAll();
-}
+$consulta = $pdo->query(
+    "SELECT n.id, n.titulo, n.resumen, n.fecha_publicacion, c.nombre AS categoria
+     FROM noticias n
+     INNER JOIN categorias c ON c.id = n.categoria_id
+     WHERE n.estado = 'publicada'
+     ORDER BY n.fecha_publicacion DESC, n.id DESC
+     LIMIT 20"
+);
+$noticias = $consulta->fetchAll();
 
 /**
  * Elimina caracteres no permitidos en XML y escapa entidades especiales.
