@@ -605,6 +605,7 @@ final class InstaladorServicio
             'estado'                   => $estadoEtapa,
             'modo'                     => $modo,
             'perfil'                   => $perfil,
+            'flujo'                    => 'diferido_v2',
             'token_instalacion'        => $token,
             'huella_instalacion'       => $huella,
             'host'                     => trim($host),
@@ -630,21 +631,52 @@ final class InstaladorServicio
      * Consulta en solo lectura el progreso real confirmado en el checkpoint local.
      * Nunca simula porcentajes.
      */
-    public function consultarProgresoActual(): array
+    public function consultarProgresoActual(?string $baseDatosEsperada = null): array
     {
         $estadoGeneral = $this->estadoServicio->obtenerEstadoActual();
+
+        if ($estadoGeneral === EstadoServicio::ESTADO_FINALIZADA) {
+            return [
+                'ok'                    => true,
+                'estado_general'        => $estadoGeneral,
+                'tiene_checkpoint'      => false,
+                'corresponde_a_destino' => true,
+                'flujo'                 => 'diferido_v2',
+                'bd_nombre'             => null,
+                'etapa_actual'          => 'finalizada',
+                'pasos_completados'     => [
+                    'bd_verificada',
+                    'huella_registrada',
+                    self::ETAPA_ESQUEMA_CREADO,
+                    self::ETAPA_SEMILLAS_CARGADAS,
+                    self::ETAPA_EXTENSIONES_REGISTRADAS,
+                    'admin_creado',
+                    'finalizada',
+                ],
+                'porcentaje_real'       => 100,
+            ];
+        }
+
         $checkpoint = $this->estadoServicio->leerCheckpoint();
 
         if ($checkpoint === null) {
             return [
-                'ok'                => true,
-                'estado_general'    => $estadoGeneral,
-                'tiene_checkpoint'  => false,
-                'etapa_actual'      => null,
-                'pasos_completados' => [],
-                'porcentaje_real'   => 0,
+                'ok'                    => true,
+                'estado_general'        => $estadoGeneral,
+                'tiene_checkpoint'      => false,
+                'corresponde_a_destino' => false,
+                'flujo'                 => null,
+                'bd_nombre'             => null,
+                'etapa_actual'          => null,
+                'pasos_completados'     => [],
+                'porcentaje_real'       => 0,
             ];
         }
+
+        $bdCp = (string) ($checkpoint['bd_nombre'] ?? '');
+        $flujoCp = (string) ($checkpoint['flujo'] ?? 'legado');
+        $corresponde = ($flujoCp === 'diferido_v2')
+            && ($baseDatosEsperada === null || $baseDatosEsperada === '' || strtolower($bdCp) === strtolower(trim($baseDatosEsperada)));
 
         $pasos = $checkpoint['pasos_completados'];
         $hitosPrincipales = [
@@ -653,7 +685,8 @@ final class InstaladorServicio
             self::ETAPA_ESQUEMA_CREADO,
             self::ETAPA_SEMILLAS_CARGADAS,
             self::ETAPA_EXTENSIONES_REGISTRADAS,
-            self::ETAPA_PENDIENTE_ARCHIVOS,
+            'admin_creado',
+            'finalizada',
         ];
         $completados = 0;
         foreach ($hitosPrincipales as $hito) {
@@ -666,11 +699,14 @@ final class InstaladorServicio
             'ok'                       => true,
             'estado_general'           => $estadoGeneral,
             'tiene_checkpoint'         => true,
+            'corresponde_a_destino'    => $corresponde,
+            'flujo'                    => $flujoCp,
+            'bd_nombre'                => $bdCp,
             'modo'                     => $checkpoint['modo'],
             'etapa_actual'             => $checkpoint['estado'],
             'bd_creada_por_instalador' => in_array('bd_creada_por_instalador', $pasos, true),
-            'pasos_completados'        => $pasos,
-            'porcentaje_real'          => (int) round(($completados / count($hitosPrincipales)) * 100),
+            'pasos_completados'        => $corresponde ? $pasos : [],
+            'porcentaje_real'          => $corresponde ? (int) round(($completados / count($hitosPrincipales)) * 100) : 0,
             'destino'                  => [
                 'host'       => $checkpoint['host'],
                 'puerto'     => $checkpoint['puerto'],
@@ -1697,7 +1733,65 @@ final class InstaladorServicio
         }
     }
 
-    private function validarDatosPortalFinal(array $datos): array
+    /**
+     * Orquesta la instalación nueva completa en la Etapa 6 (creación diferida):
+     * 1) Valida portal y administrador antes de tocar MariaDB.
+     * 2) Crea la base de datos (sin IF NOT EXISTS), 17 tablas, semillas y verifica 0 plugins / 0 temas (o reanuda checkpoint de este mismo destino).
+     * 3) Crea el primer administrador con password_hash(), guarda la configuración definitiva y escribe db_local.php + instalacion.php.
+     * 4) Marca NewsCMS como instalado y bloquea definitivamente el instalador.
+     */
+    public function ejecutarInstalacionCompletaDiferida(
+        array $parametrosBd,
+        array $datosPortal,
+        array $datosAdmin
+    ): array {
+        if ($this->estadoServicio->debeBloquearInstalador()) {
+            return [
+                'ok'        => true,
+                'estado'    => EstadoServicio::ESTADO_FINALIZADA,
+                'bloqueado' => true,
+                'mensaje'   => 'NewsCMS ya se encuentra instalado y el instalador está bloqueado.',
+            ];
+        }
+
+        $valPortal = $this->validarDatosPortalFinal($datosPortal);
+        if (!$valPortal['ok']) {
+            return ['ok' => false, 'mensaje' => $valPortal['mensaje']];
+        }
+
+        $valAdmin = $this->validarDatosAdministrador($datosAdmin);
+        if (!$valAdmin['ok']) {
+            return ['ok' => false, 'mensaje' => $valAdmin['mensaje']];
+        }
+
+        $baseDatos = trim((string) ($parametrosBd['base_datos'] ?? ''));
+        $progreso = $this->consultarProgresoActual($baseDatos);
+
+        $esMismoDestinoDiferido = ($progreso['tiene_checkpoint'] ?? false)
+            && ($progreso['corresponde_a_destino'] ?? false)
+            && ($progreso['flujo'] ?? '') === 'diferido_v2';
+
+        if (!$esMismoDestinoDiferido || ($progreso['etapa_actual'] ?? '') !== self::ETAPA_PENDIENTE_ARCHIVOS) {
+            if ($esMismoDestinoDiferido) {
+                $resBase = $this->reanudarInstalacion($parametrosBd, [
+                    'perfil' => self::PERFIL_ESTANDAR,
+                ]);
+            } else {
+                $resBase = $this->ejecutarInstalacionNueva($parametrosBd, [
+                    'modo'   => self::MODO_NUEVA,
+                    'perfil' => self::PERFIL_ESTANDAR,
+                ]);
+            }
+
+            if (!($resBase['ok'] ?? false)) {
+                return $resBase;
+            }
+        }
+
+        return $this->finalizarInstalacionNueva($parametrosBd, $datosPortal, $datosAdmin);
+    }
+
+    public function validarDatosPortalFinal(array $datos): array
     {
         $nombre = trim((string) ($datos['nombre_portal'] ?? 'NewsCMS'));
         $subtitulo = trim((string) ($datos['subtitulo_portal'] ?? 'Portal informativo universitario'));

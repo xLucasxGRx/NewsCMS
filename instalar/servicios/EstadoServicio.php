@@ -194,6 +194,7 @@ final class EstadoServicio
             'estado'             => $estado,
             'modo'               => $modo,
             'perfil'             => (string) ($datos['perfil'] ?? 'estandar'),
+            'flujo'              => (string) ($datos['flujo'] ?? 'legado'),
             'token_instalacion'  => strtolower($token),
             'huella_instalacion' => $huella,
             'host'               => $host,

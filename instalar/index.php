@@ -154,15 +154,15 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           <li class="etapa-item pendiente" data-etapa="5">
             <span class="etapa-indicador" aria-hidden="true">5</span>
             <span class="etapa-texto">
-              <span class="etapa-nombre">Instalar sitio</span>
-              <span class="etapa-desc">Resumen y progreso</span>
+              <span class="etapa-nombre">Configurar portal</span>
+              <span class="etapa-desc">Sitio y administrador</span>
             </span>
           </li>
           <li class="etapa-item pendiente" data-etapa="6">
             <span class="etapa-indicador" aria-hidden="true">6</span>
             <span class="etapa-texto">
-              <span class="etapa-nombre">Configurar portal</span>
-              <span class="etapa-desc">Sitio y administrador</span>
+              <span class="etapa-nombre">Instalar NewsCMS</span>
+              <span class="etapa-desc">Instalación y cierre</span>
             </span>
           </li>
         </ol>
@@ -285,45 +285,9 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           <div id="resultado-conexion" class="bloque-diagnostico" aria-live="polite" hidden></div>
         </section>
 
-        <!-- ETAPA 5: INSTALACIÓN AUTOMÁTICA (Fase 5.6: flujo estilo Drupal 10) -->
+        <!-- ETAPA 5: CONFIGURAR PORTAL (Fase 5.7: antes de crear la base de datos) -->
         <section class="panel-etapa" data-panel="5" aria-labelledby="h2-etapa-5" hidden>
-          <h2 id="h2-etapa-5" class="sr-only">Instalando NewsCMS</h2>
-          <p class="intro-etapa">
-            Espera mientras NewsCMS prepara e instala los componentes esenciales del sistema.
-          </p>
-
-          <div class="bloque-progreso-instalacion">
-            <div class="progreso-cabecera">
-              <span id="actividad-instalacion" class="progreso-actividad">Preparando la base de datos...</span>
-              <strong id="porcentaje-instalacion" class="progreso-porcentaje">0%</strong>
-            </div>
-            <div class="barra-progreso" role="progressbar" id="barra-progreso-aria" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
-              <div class="barra-progreso-relleno" id="barra-progreso-relleno" style="width: 0%;"></div>
-            </div>
-
-            <ul class="lista-pasos-motor" id="lista-pasos-motor">
-              <li class="paso-motor pendiente" data-hito="bd_verificada"><span class="punto" aria-hidden="true"></span><span>Preparando la base de datos.</span></li>
-              <li class="paso-motor pendiente" data-hito="huella_registrada"><span class="punto" aria-hidden="true"></span><span>Creando la estructura del sistema.</span></li>
-              <li class="paso-motor pendiente" data-hito="esquema_creado"><span class="punto" aria-hidden="true"></span><span>Configurando las tablas.</span></li>
-              <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto" aria-hidden="true"></span><span>Cargando categorías iniciales.</span></li>
-              <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto" aria-hidden="true"></span><span>Configurando permisos y usuarios del sistema.</span></li>
-              <li class="paso-motor pendiente" data-hito="extensiones_registradas"><span class="punto" aria-hidden="true"></span><span>Verificando la instalación.</span></li>
-              <li class="paso-motor pendiente" data-hito="pendiente_archivos_finales"><span class="punto" aria-hidden="true"></span><span>Preparando la configuración inicial.</span></li>
-            </ul>
-          </div>
-
-          <div id="resultado-ejecucion-etapa5" class="alerta" role="status" hidden></div>
-
-          <div class="acciones-inline" id="acciones-recuperacion-etapa5" hidden>
-            <button type="button" class="btn btn-primario" id="btn-reanudar-instalacion">
-              Reanudar instalación
-            </button>
-          </div>
-        </section>
-
-        <!-- ETAPA 6: CONFIGURAR PORTAL (Fase 5.7: estilo minimalista ref. Drupal 10) -->
-        <section class="panel-etapa" data-panel="6" aria-labelledby="h2-etapa-6" hidden>
-          <h2 id="h2-etapa-6" class="sr-only">Configurar portal</h2>
+          <h2 id="h2-etapa-5" class="sr-only">Configurar portal</h2>
 
           <div id="bloque-etapa6-nueva">
             <form id="form-config-final" class="formulario-config-final" novalidate autocomplete="off">
@@ -413,6 +377,46 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
                 </button>
               </div>
             </form>
+          </div>
+        </section>
+
+        <!-- ETAPA 6: INSTALAR NEWSCMS (única etapa que crea BD, tablas, admin y archivos definitivos) -->
+        <section class="panel-etapa" data-panel="6" aria-labelledby="h2-etapa-6" hidden>
+          <h2 id="h2-etapa-6" class="sr-only">Instalando NewsCMS</h2>
+
+          <div id="bloque-progreso-etapa6">
+            <p class="intro-etapa">
+              Espera mientras NewsCMS crea la base de datos, instala el núcleo y configura tu portal.
+            </p>
+
+            <div class="bloque-progreso-instalacion">
+              <div class="progreso-cabecera">
+                <span id="actividad-instalacion" class="progreso-actividad">Creando la base de datos...</span>
+                <strong id="porcentaje-instalacion" class="progreso-porcentaje">0%</strong>
+              </div>
+              <div class="barra-progreso" role="progressbar" id="barra-progreso-aria" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                <div class="barra-progreso-relleno" id="barra-progreso-relleno" style="width: 0%;"></div>
+              </div>
+
+              <ul class="lista-pasos-motor" id="lista-pasos-motor">
+                <li class="paso-motor pendiente" data-hito="bd_verificada"><span class="punto" aria-hidden="true"></span><span>Creando la base de datos.</span></li>
+                <li class="paso-motor pendiente" data-hito="huella_registrada"><span class="punto" aria-hidden="true"></span><span>Creando la estructura del sistema.</span></li>
+                <li class="paso-motor pendiente" data-hito="esquema_creado"><span class="punto" aria-hidden="true"></span><span>Creando las tablas del núcleo.</span></li>
+                <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto" aria-hidden="true"></span><span>Cargando categorías y configuración base.</span></li>
+                <li class="paso-motor pendiente" data-hito="semillas_cargadas"><span class="punto" aria-hidden="true"></span><span>Registrando permisos del sistema.</span></li>
+                <li class="paso-motor pendiente" data-hito="extensiones_registradas"><span class="punto" aria-hidden="true"></span><span>Verificando núcleo sin extensiones preinstaladas.</span></li>
+                <li class="paso-motor pendiente" data-hito="admin_creado"><span class="punto" aria-hidden="true"></span><span>Creando cuenta del administrador y configuración definitiva.</span></li>
+                <li class="paso-motor pendiente" data-hito="finalizada"><span class="punto" aria-hidden="true"></span><span>Finalizando y asegurando el sitio.</span></li>
+              </ul>
+            </div>
+
+            <div id="resultado-ejecucion-etapa5" class="alerta" role="status" hidden></div>
+
+            <div class="acciones-inline" id="acciones-recuperacion-etapa5" hidden>
+              <button type="button" class="btn btn-primario" id="btn-reanudar-instalacion">
+                Reanudar instalación
+              </button>
+            </div>
           </div>
 
           <!-- Pantalla final tras confirmación del backend -->

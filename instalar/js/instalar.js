@@ -15,8 +15,8 @@
     2: "Seleccionar perfil de instalación",
     3: "Verificar requisitos",
     4: "Configurar base de datos",
-    5: "Instalando NewsCMS",
-    6: "Configurar portal",
+    5: "Configurar portal",
+    6: "Instalando NewsCMS",
   };
 
   const ETIQUETAS_ESTADO = {
@@ -41,7 +41,8 @@
     requiereCrearBd: false,
     destinoDetectado: null,
     diagnosticoConexion: null,
-    etapa5Confirmada: false,
+    configPortalValida: false,
+    instalacionFinalizada: false,
     instalacionEnCurso: false,
     ocupado: false,
   };
@@ -80,6 +81,7 @@
   const formConfigFinal = document.getElementById("form-config-final");
   const btnValidarEtapa6 = document.getElementById("btn-validar-etapa6");
   const resultadoValidacion6 = document.getElementById("resultado-validacion-etapa6");
+  const bloqueProgresoEtapa6 = document.getElementById("bloque-progreso-etapa6");
   const bloqueEtapa6Nueva = document.getElementById("bloque-etapa6-nueva");
   const bloqueEtapa6Adopcion = document.getElementById("bloque-etapa6-adopcion");
   const formAdopcionFinal = document.getElementById("form-adopcion-final");
@@ -151,11 +153,8 @@
     if (numero === 3 && !estadoApp.requisitosCargados) {
       cargarRequisitos();
     }
-    if (numero === 5) {
-      iniciarEtapa5Automatica();
-    }
     if (numero === 6) {
-      actualizarVistaEtapa6();
+      iniciarEtapa6Automatica();
     }
 
     actualizarBotonesNavegacion();
@@ -163,15 +162,15 @@
 
   function actualizarBotonesNavegacion() {
     const n = estadoApp.etapaActual;
-    btnAnterior.disabled = n <= 1 || estadoApp.ocupado;
+    btnAnterior.disabled = n <= 1 || estadoApp.ocupado || estadoApp.instalacionFinalizada || (n === 6 && estadoApp.instalacionEnCurso);
 
-    if (n === 6) {
+    if (n === 5 || n === 6) {
       btnSiguiente.hidden = true;
       return;
     }
 
     btnSiguiente.hidden = false;
-    btnSiguiente.textContent = n === 5 ? "Ir a configuración →" : "Guardar y continuar →";
+    btnSiguiente.textContent = "Guardar y continuar →";
 
     if (estadoApp.ocupado) {
       btnSiguiente.disabled = true;
@@ -182,8 +181,6 @@
       btnSiguiente.disabled = !estadoApp.requisitosOk;
     } else if (n === 4) {
       btnSiguiente.disabled = false;
-    } else if (n === 5) {
-      btnSiguiente.disabled = !estadoApp.etapa5Confirmada;
     } else {
       btnSiguiente.disabled = false;
     }
@@ -220,25 +217,30 @@
 
       renderizarBannerEstado(data);
 
-      // Si el usuario recarga la página con una instalación ya completada en Etapa 5, sincronizar estado real sin re-ejecutar
-      if ((data.estado === "recuperable" || data.estado === "iniciada") && data.tiene_conexion_en_sesion) {
-        try {
-          const rProg = await fetch("api.php?accion=consultar_progreso", {
-            method: "GET",
-            headers: { Accept: "application/json" },
-            credentials: "same-origin",
-          });
-          const prog = await rProg.json();
-          if (rProg.ok && prog.ok && prog.tiene_checkpoint) {
-            estadoApp.conexionValida = true;
-            estadoApp.modoDetectado = prog.etapa_actual === "pendiente_archivos_finales" ? "nueva" : "recuperacion";
-            if (prog.etapa_actual === "pendiente_archivos_finales") {
-              estadoApp.etapa5Confirmada = true;
-            }
-          }
-        } catch {
-          // Continuar en flujo normal
-        }
+      // Recuperar información no sensible conservada temporalmente en la sesión PHP durante Etapas 1–5
+      if (data.tiene_conexion_en_sesion && data.destino_en_sesion) {
+        estadoApp.conexionValida = true;
+        estadoApp.destinoDetectado = data.destino_en_sesion;
+        const inpHost = document.getElementById("bd-host");
+        const inpPuerto = document.getElementById("bd-puerto");
+        const inpBd = document.getElementById("bd-nombre");
+        if (inpHost && data.destino_en_sesion.host) inpHost.value = data.destino_en_sesion.host;
+        if (inpPuerto && data.destino_en_sesion.puerto) inpPuerto.value = String(data.destino_en_sesion.puerto);
+        if (inpBd && data.destino_en_sesion.base_datos) inpBd.value = data.destino_en_sesion.base_datos;
+      }
+
+      if (data.tiene_config_en_sesion && data.config_portal_en_sesion) {
+        const c = data.config_portal_en_sesion;
+        const setVal = (id, v) => {
+          const el = document.getElementById(id);
+          if (el && v) el.value = v;
+        };
+        setVal("cfg-nombre-portal", c.nombre_portal);
+        setVal("cfg-subtitulo", c.subtitulo_portal);
+        setVal("cfg-correo-contacto", c.correo_contacto);
+        setVal("adm-nombre", c.admin_nombre);
+        setVal("adm-usuario", c.admin_usuario);
+        setVal("adm-correo", c.admin_correo);
       }
     } catch {
       mostrarAlerta(
@@ -251,17 +253,11 @@
 
   function renderizarBannerEstado(data) {
     const est = data.estado;
-    if (est === "recuperable" || est === "iniciada") {
-      mostrarAlerta(
-        bannerContexto,
-        "advertencia",
-        "<strong>Instalación interrumpida detectada:</strong> existe un checkpoint local activo. En la Etapa 4 podrás comprobar la correspondencia con la base de datos."
-      );
-    } else if (est === "incompleta" || est === "invalido") {
+    if (est === "incompleta" || est === "invalido") {
       mostrarAlerta(
         bannerContexto,
         "error",
-        "<strong>Estado incompleto o no verificable:</strong> revisa el checkpoint o los archivos de configuración antes de continuar."
+        "<strong>Estado incompleto o no verificable:</strong> revisa los archivos de configuración antes de continuar."
       );
     } else {
       ocultarAlerta(bannerContexto);
@@ -565,7 +561,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Etapa 5 — Instalación automática y progreso real confirmado por servidor
+  // 4. Etapa 6 — Instalación diferida automática y progreso real del servidor
   // ---------------------------------------------------------------------------
 
   function aplicarProgresoReal(porcentaje, pasosCompletados, enCurso) {
@@ -576,7 +572,7 @@
 
     const setPasos = new Set(Array.isArray(pasosCompletados) ? pasosCompletados : []);
     let activoAsignado = false;
-    let textoActivo = pct >= 100 ? "Instalación del núcleo completada." : "Preparando la base de datos...";
+    let textoActivo = pct >= 100 ? "Instalación de NewsCMS completada." : "Creando la base de datos...";
 
     listaPasosMotor.forEach((li) => {
       const hito = li.dataset.hito || "";
@@ -619,46 +615,40 @@
     }
   }
 
-  async function iniciarEtapa5Automatica() {
+  async function iniciarEtapa6Automatica() {
+    if (estadoApp.instalacionFinalizada) {
+      mostrarPantallaFinalizada();
+      return;
+    }
+
     ocultarAlerta(resultadoEjecucion5);
     if (accionesRecuperacion5) accionesRecuperacion5.hidden = true;
 
     const prog = await consultarProgresoServidor();
 
-    // Si ya terminó en el servidor, mostrar 100% sin volver a ejecutar
-    if (prog && prog.tiene_checkpoint && prog.etapa_actual === "pendiente_archivos_finales") {
-      estadoApp.etapa5Confirmada = true;
+    if (prog && prog.estado_general === "finalizada") {
+      estadoApp.instalacionFinalizada = true;
       aplicarProgresoReal(100, prog.pasos_completados, false);
-      mostrarAlerta(
-        resultadoEjecucion5,
-        "exito",
-        "<strong>Instalación completada.</strong> El núcleo de NewsCMS se instaló correctamente y está listo para configurar el portal."
-      );
-      actualizarBotonesNavegacion();
+      mostrarPantallaFinalizada("NewsCMS ya se encuentra instalado y configurado.");
       return;
     }
 
-    if (prog && prog.tiene_checkpoint) {
+    if (prog && prog.tiene_checkpoint && prog.corresponde_a_destino) {
       aplicarProgresoReal(prog.porcentaje_real, prog.pasos_completados, true);
     } else {
       aplicarProgresoReal(0, [], true);
     }
 
-    if (!estadoApp.conexionValida || estadoApp.instalacionEnCurso || estadoApp.etapa5Confirmada) {
+    if (!estadoApp.conexionValida || !estadoApp.configPortalValida || estadoApp.instalacionEnCurso) {
       actualizarBotonesNavegacion();
       return;
     }
 
-    const accionApi =
-      (prog && prog.tiene_checkpoint) || estadoApp.modoDetectado === "recuperacion"
-        ? "reanudar_instalacion"
-        : "ejecutar_instalacion";
-
-    await ejecutarOperacionEtapa5(accionApi);
+    await ejecutarInstalacionCompletaEtapa6();
   }
 
-  async function ejecutarOperacionEtapa5(accionApi) {
-    if (estadoApp.ocupado || estadoApp.instalacionEnCurso || !estadoApp.conexionValida) return;
+  async function ejecutarInstalacionCompletaEtapa6() {
+    if (estadoApp.ocupado || estadoApp.instalacionEnCurso || estadoApp.instalacionFinalizada) return;
 
     estadoApp.ocupado = true;
     estadoApp.instalacionEnCurso = true;
@@ -667,16 +657,13 @@
     ocultarAlerta(resultadoEjecucion5);
     actualizarBotonesNavegacion();
 
-    // Consulta periódica de solo lectura del checkpoint real mientras se ejecuta el POST
     const idPoller = window.setInterval(async () => {
       if (!estadoApp.instalacionEnCurso) return;
       const p = await consultarProgresoServidor();
-      if (p && p.tiene_checkpoint) {
-        aplicarProgresoReal(p.porcentaje_real, p.pasos_completados, true);
+      if (p && (p.corresponde_a_destino || p.estado_general === "finalizada")) {
+        aplicarProgresoReal(p.porcentaje_real, p.pasos_completados, p.estado_general !== "finalizada");
       }
     }, 350);
-
-    let exito = false;
 
     try {
       const resp = await fetch("api.php", {
@@ -688,40 +675,32 @@
         },
         credentials: "same-origin",
         body: JSON.stringify({
-          accion: accionApi,
-          modo: "nueva",
+          accion: "ejecutar_instalacion_completa",
         }),
       });
       const data = await resp.json();
 
-      if (data.progreso && data.progreso.tiene_checkpoint) {
+      if (data.progreso && (data.progreso.corresponde_a_destino || data.estado === "finalizada")) {
         aplicarProgresoReal(
-          data.ok ? 100 : data.progreso.porcentaje_real,
+          data.estado === "finalizada" ? 100 : data.progreso.porcentaje_real,
           data.progreso.pasos_completados,
           false
         );
       }
 
-      if (!resp.ok || !data.ok) {
-        estadoApp.etapa5Confirmada = false;
+      if (!resp.ok || !data.ok || data.estado !== "finalizada") {
         mostrarAlerta(
           resultadoEjecucion5,
           "error",
-          `<strong>No se pudo completar la instalación:</strong> ${escaparHtml(data.mensaje || "Ocurrió un error al preparar el sistema.")}`
+          `<strong>No se pudo completar la instalación:</strong> ${escaparHtml(data.mensaje || "Ocurrió un error durante la instalación.")}`
         );
         if (accionesRecuperacion5) accionesRecuperacion5.hidden = false;
         return;
       }
 
-      exito = true;
-      estadoApp.etapa5Confirmada = true;
-      mostrarAlerta(
-        resultadoEjecucion5,
-        "exito",
-        "<strong>Instalación completada.</strong> El núcleo de NewsCMS se instaló correctamente. Continuando a la configuración inicial..."
-      );
+      estadoApp.instalacionFinalizada = true;
+      mostrarPantallaFinalizada(data.mensaje);
     } catch {
-      estadoApp.etapa5Confirmada = false;
       mostrarAlerta(
         resultadoEjecucion5,
         "error",
@@ -734,40 +713,22 @@
       estadoApp.ocupado = false;
       if (btnReanudarInstalacion) btnReanudarInstalacion.disabled = false;
       actualizarBotonesNavegacion();
-
-      if (exito) {
-        window.setTimeout(() => {
-          if (estadoApp.etapaActual === 5 && estadoApp.etapa5Confirmada) {
-            irAEtapa(6);
-          }
-        }, 900);
-      }
     }
   }
 
   // ---------------------------------------------------------------------------
-  // 5. Etapa 6 — Finalización real (instalación nueva o adopción conservadora)
+  // 5. Etapa 5 — Configurar portal y administrador (sin escrituras SQL)
   // ---------------------------------------------------------------------------
-
-  function actualizarVistaEtapa6() {
-    if (bloqueFinalizada && !bloqueFinalizada.hidden) {
-      return;
-    }
-    const esAdopcion = estadoApp.modoDetectado === "adopcion";
-    if (bloqueEtapa6Nueva) bloqueEtapa6Nueva.hidden = esAdopcion;
-    if (bloqueEtapa6Adopcion) bloqueEtapa6Adopcion.hidden = !esAdopcion;
-  }
 
   function mostrarPantallaFinalizada(mensaje) {
-    if (bloqueEtapa6Nueva) bloqueEtapa6Nueva.hidden = true;
-    if (bloqueEtapa6Adopcion) bloqueEtapa6Adopcion.hidden = true;
+    if (bloqueProgresoEtapa6) bloqueProgresoEtapa6.hidden = true;
     if (bloqueFinalizada) bloqueFinalizada.hidden = false;
     if (mensajeFinalizacionOk && mensaje) {
       mensajeFinalizacionOk.textContent = mensaje;
     }
     btnAnterior.disabled = true;
     btnSiguiente.hidden = true;
-    pildoraEstado.textContent = ETIQUETAS_ESTADO.finalizada;
+    if (pildoraEstado) pildoraEstado.textContent = ETIQUETAS_ESTADO.finalizada;
     listaEtapasItems.forEach((item) => {
       item.classList.remove("activa", "pendiente");
       item.classList.add("completada");
@@ -811,7 +772,7 @@
     let ok = true;
 
     if (!nombrePortal || nombrePortal.length > 80) {
-      marcarErrorCampo("cfg-nombre-portal", "El nombre del portal es obligatorio (máximo 80 caracteres).");
+      marcarErrorCampo("cfg-nombre-portal", "El nombre del sitio es obligatorio (máximo 80 caracteres).");
       ok = false;
     }
     if (subtitulo.length > 150) {
@@ -819,7 +780,7 @@
       ok = false;
     }
     if (correoContacto !== "" && (!regexCorreo.test(correoContacto) || correoContacto.length > 150)) {
-      marcarErrorCampo("cfg-correo-contacto", "Ingresa un correo de contacto válido.");
+      marcarErrorCampo("cfg-correo-contacto", "Ingresa un correo electrónico de contacto válido.");
       ok = false;
     }
     if (!admNombre || admNombre.length > 120) {
@@ -844,17 +805,18 @@
     }
 
     if (!ok) {
-      mostrarAlerta(resultadoValidacion6, "error", "<strong>Corrige los campos marcados</strong> antes de finalizar.");
+      mostrarAlerta(resultadoValidacion6, "error", "<strong>Corrige los campos marcados</strong> antes de continuar.");
       return;
     }
 
     estadoApp.ocupado = true;
     if (btnValidarEtapa6) {
       btnValidarEtapa6.disabled = true;
-      btnValidarEtapa6.textContent = "Finalizando instalación...";
+      btnValidarEtapa6.textContent = "Validando...";
     }
-    mostrarAlerta(resultadoValidacion6, "info", "Configurando el sitio y creando la cuenta del administrador...");
     actualizarBotonesNavegacion();
+
+    let avanzarEtapa6 = false;
 
     try {
       const resp = await fetch("api.php", {
@@ -866,8 +828,7 @@
         },
         credentials: "same-origin",
         body: JSON.stringify({
-          accion: "finalizar_instalacion",
-          modo: estadoApp.modoDetectado || "nueva",
+          accion: "guardar_config_portal",
           nombre_portal: nombrePortal,
           subtitulo_portal: subtitulo,
           correo_contacto: correoContacto,
@@ -880,25 +841,32 @@
       });
       const data = await resp.json();
 
-      if (!resp.ok || !data.ok || data.estado !== "finalizada") {
+      if (!resp.ok || !data.ok) {
+        estadoApp.configPortalValida = false;
         mostrarAlerta(
           resultadoValidacion6,
           "error",
-          `<strong>No se pudo finalizar:</strong> ${escaparHtml(data.mensaje || "Error desconocido.")}`
+          `<strong>No se pudo validar la configuración:</strong> ${escaparHtml(data.mensaje || "Verifica los campos e inténtalo de nuevo.")}`
         );
         return;
       }
 
-      mostrarPantallaFinalizada(data.mensaje);
+      estadoApp.configPortalValida = true;
+      avanzarEtapa6 = true;
     } catch {
-      mostrarAlerta(resultadoValidacion6, "error", "Error de red al finalizar la instalación. Puedes reintentar de forma segura.");
+      estadoApp.configPortalValida = false;
+      mostrarAlerta(resultadoValidacion6, "error", "Error de comunicación con el servidor al validar la configuración.");
     } finally {
       estadoApp.ocupado = false;
       if (btnValidarEtapa6) {
         btnValidarEtapa6.disabled = false;
         btnValidarEtapa6.textContent = "Finalizar instalación";
       }
-      actualizarBotonesNavegacion();
+      if (avanzarEtapa6) {
+        irAEtapa(6);
+      } else {
+        actualizarBotonesNavegacion();
+      }
     }
   }
 
@@ -1021,7 +989,7 @@
   btnReverificarReq.addEventListener("click", () => cargarRequisitos());
   formBd.addEventListener("submit", probarConexionBd);
   if (btnReanudarInstalacion) {
-    btnReanudarInstalacion.addEventListener("click", () => ejecutarOperacionEtapa5("reanudar_instalacion"));
+    btnReanudarInstalacion.addEventListener("click", () => ejecutarInstalacionCompletaEtapa6());
   }
   formConfigFinal.addEventListener("submit", validarFormularioEtapa6);
   if (formAdopcionFinal) {

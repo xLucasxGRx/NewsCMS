@@ -156,26 +156,40 @@ if ($metodo === 'GET') {
             && !empty($bdSesion['host'])
             && !empty($bdSesion['base_datos']);
 
+        $cfgSesion = $_SESSION['instalador_config_temp'] ?? null;
+        $tieneSesionCfg = is_array($cfgSesion)
+            && !empty($cfgSesion['portal']['nombre_portal'])
+            && !empty($cfgSesion['admin']['usuario']);
+
         responderJson(200, [
-            'ok'                         => true,
-            'fase'                       => '5.3_nucleo_independiente',
-            'solo_lectura'               => false,
-            'csrf_token'                 => $csrf,
-            'estado'                     => $estadoReal,
-            'instalacion_malformada'     => $instalacionMalformada,
-            'diagnostico'                => $diagnostico,
-            'idioma_defecto'             => 'es',
-            'perfil_unico'               => InstaladorServicio::PERFIL_ESTANDAR,
-            'plugins_incluidos_en_nucleo'=> false,
-            'temas_incluidos_en_nucleo'  => false,
-            'tiene_conexion_en_sesion'   => $tieneSesionBd,
-            'destino_en_sesion'          => $tieneSesionBd ? [
+            'ok'                          => true,
+            'fase'                        => '5.7_creacion_diferida',
+            'solo_lectura'                => false,
+            'csrf_token'                  => $csrf,
+            'estado'                      => $estadoReal,
+            'instalacion_malformada'      => $instalacionMalformada,
+            'diagnostico'                 => $diagnostico,
+            'idioma_defecto'              => 'es',
+            'perfil_unico'                => InstaladorServicio::PERFIL_ESTANDAR,
+            'plugins_incluidos_en_nucleo' => false,
+            'temas_incluidos_en_nucleo'   => false,
+            'tiene_conexion_en_sesion'    => $tieneSesionBd,
+            'destino_en_sesion'           => $tieneSesionBd ? [
                 'host'       => (string) $bdSesion['host'],
                 'puerto'     => (int) $bdSesion['puerto'],
                 'base_datos' => (string) $bdSesion['base_datos'],
             ] : null,
-            'plugins_base'               => [],
-            'temas_base'                 => [],
+            'tiene_config_en_sesion'      => $tieneSesionCfg,
+            'config_portal_en_sesion'     => $tieneSesionCfg ? [
+                'nombre_portal'    => (string) ($cfgSesion['portal']['nombre_portal'] ?? 'NewsCMS'),
+                'subtitulo_portal' => (string) ($cfgSesion['portal']['subtitulo_portal'] ?? ''),
+                'correo_contacto'  => (string) ($cfgSesion['portal']['correo_contacto'] ?? ''),
+                'admin_nombre'     => (string) ($cfgSesion['admin']['nombre'] ?? ''),
+                'admin_usuario'    => (string) ($cfgSesion['admin']['usuario'] ?? ''),
+                'admin_correo'     => (string) ($cfgSesion['admin']['correo'] ?? ''),
+            ] : null,
+            'plugins_base'                => [],
+            'temas_base'                  => [],
         ]);
     }
 
@@ -188,7 +202,10 @@ if ($metodo === 'GET') {
     }
 
     if ($accion === 'consultar_progreso') {
-        responderJson(200, $instaladorServicio->consultarProgresoActual());
+        $bdEsperada = isset($_SESSION['instalador_bd_temp']['base_datos'])
+            ? (string) $_SESSION['instalador_bd_temp']['base_datos']
+            : null;
+        responderJson(200, $instaladorServicio->consultarProgresoActual($bdEsperada));
     }
 
     responderJson(400, [
@@ -271,9 +288,10 @@ if ($metodo === 'POST') {
                 $modoRecomendado = 'nueva';
                 $puedeContinuar = true;
             } elseif ($bdExiste) {
-                // Solo permitir recuperación si existe un checkpoint activo verificado para esta misma BD
+                // Solo permitir recuperación si existe un checkpoint activo del flujo diferido_v2 para esta misma BD
                 if (
                     $checkpoint !== null &&
+                    ($checkpoint['flujo'] ?? '') === 'diferido_v2' &&
                     in_array($clasificacion, [
                         BaseDatosServicio::CLASIFICACION_VACIA,
                         BaseDatosServicio::CLASIFICACION_NEWSCMS_RECONOCIDO,
@@ -354,7 +372,109 @@ if ($metodo === 'POST') {
     }
 
     // -------------------------------------------------------------------------
-    // Acción: ejecutar_instalacion (Fase 3B — nueva con creación BD o adopción 0 SQL)
+    // Acción: guardar_config_portal (Etapa 5 — valida y guarda en sesión PHP, 0 escrituras SQL)
+    // -------------------------------------------------------------------------
+    if ($accion === 'guardar_config_portal') {
+        $sesionBd = $_SESSION['instalador_bd_temp'] ?? null;
+        if (!is_array($sesionBd) || empty($sesionBd['host']) || empty($sesionBd['base_datos']) || empty($sesionBd['usuario'])) {
+            responderJson(400, [
+                'ok'      => false,
+                'mensaje' => 'Primero debes configurar y verificar los datos de base de datos en la Etapa 4.',
+            ]);
+        }
+
+        $datosPortal = [
+            'nombre_portal'    => (string) ($entrada['nombre_portal'] ?? 'NewsCMS'),
+            'subtitulo_portal' => (string) ($entrada['subtitulo_portal'] ?? 'Portal informativo universitario'),
+            'correo_contacto'  => (string) ($entrada['correo_contacto'] ?? ''),
+        ];
+        $datosAdmin = [
+            'nombre'               => (string) ($entrada['admin_nombre'] ?? ''),
+            'usuario'              => (string) ($entrada['admin_usuario'] ?? ''),
+            'correo'               => (string) ($entrada['admin_correo'] ?? ''),
+            'contrasena'           => (string) ($entrada['admin_contrasena'] ?? ''),
+            'confirmar_contrasena' => (string) ($entrada['admin_confirmar'] ?? ''),
+        ];
+
+        $valPortal = $instaladorServicio->validarDatosPortalFinal($datosPortal);
+        if (!$valPortal['ok']) {
+            responderJson(400, ['ok' => false, 'mensaje' => $valPortal['mensaje']]);
+        }
+
+        $valAdmin = $instaladorServicio->validarDatosAdministrador($datosAdmin);
+        if (!$valAdmin['ok']) {
+            responderJson(400, ['ok' => false, 'mensaje' => $valAdmin['mensaje']]);
+        }
+
+        $_SESSION['instalador_config_temp'] = [
+            'portal'      => $valPortal['datos'],
+            'admin'       => [
+                'nombre'               => $valAdmin['datos']['nombre'],
+                'usuario'              => $valAdmin['datos']['usuario'],
+                'correo'               => $valAdmin['datos']['correo'],
+                'contrasena'           => $valAdmin['datos']['contrasena'],
+                'confirmar_contrasena' => $valAdmin['datos']['contrasena'],
+            ],
+            'guardado_en' => time(),
+        ];
+
+        responderJson(200, [
+            'ok'              => true,
+            'solo_lectura'    => true,
+            'config_guardada' => true,
+            'mensaje'         => 'Configuración validada y conservada en sesión. Listo para iniciar la instalación.',
+        ]);
+    }
+
+    // -------------------------------------------------------------------------
+    // Acción: ejecutar_instalacion_completa (Etapa 6 — creación diferida BD + tablas + admin + cierre)
+    // -------------------------------------------------------------------------
+    if ($accion === 'ejecutar_instalacion_completa') {
+        $sesionBd = $_SESSION['instalador_bd_temp'] ?? null;
+        $sesionCfg = $_SESSION['instalador_config_temp'] ?? null;
+
+        if (!is_array($sesionBd) || empty($sesionBd['host']) || empty($sesionBd['base_datos']) || empty($sesionBd['usuario'])) {
+            responderJson(400, [
+                'ok'      => false,
+                'mensaje' => 'No hay una conexión verificada en la sesión del servidor. Vuelve a la Etapa 4.',
+            ]);
+        }
+        if (!is_array($sesionCfg) || empty($sesionCfg['portal']) || empty($sesionCfg['admin'])) {
+            responderJson(400, [
+                'ok'      => false,
+                'mensaje' => 'Completa primero los datos del portal y del administrador en la Etapa 5.',
+            ]);
+        }
+
+        $paramsBd = [
+            'host'       => (string) $sesionBd['host'],
+            'puerto'     => (int) $sesionBd['puerto'],
+            'usuario'    => (string) $sesionBd['usuario'],
+            'clave'      => (string) ($sesionBd['clave'] ?? ''),
+            'base_datos' => (string) $sesionBd['base_datos'],
+        ];
+        $datosPortal = $sesionCfg['portal'];
+        $datosAdmin = $sesionCfg['admin'];
+
+        // Liberar bloqueo de sesión PHP para permitir lecturas concurrentes de consultar_progreso
+        session_write_close();
+
+        $resFin = $instaladorServicio->ejecutarInstalacionCompletaDiferida($paramsBd, $datosPortal, $datosAdmin);
+        $resFin['progreso'] = $instaladorServicio->consultarProgresoActual($paramsBd['base_datos']);
+
+        if (($resFin['estado'] ?? '') === EstadoServicio::ESTADO_FINALIZADA) {
+            if (session_status() !== PHP_SESSION_ACTIVE) {
+                @session_start();
+            }
+            unset($_SESSION['instalador_bd_temp'], $_SESSION['instalador_config_temp'], $_SESSION['instalador_csrf']);
+            session_write_close();
+        }
+
+        responderJson(200, $resFin);
+    }
+
+    // -------------------------------------------------------------------------
+    // Acción: ejecutar_instalacion (compatibilidad interna)
     // -------------------------------------------------------------------------
     if ($accion === 'ejecutar_instalacion') {
         $sesionBd = $_SESSION['instalador_bd_temp'] ?? null;
