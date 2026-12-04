@@ -1,35 +1,36 @@
 /* ==========================================================================
-   NewsCMS Installer — Hoja de estilos limpia inspirada en Drupal 10 (Fase 5.1)
-   Superficie blanca, navegación vertical compacta, etapa activa #E8EEFF y
-   botón principal azul #1645C5, conservando la identidad NewsCMS.
+   NewsCMS Installer — Hoja de estilos minimalista (Fase 5.4, ref. Drupal 10)
+   Fondo blanco, bordes finos, sin tarjetas ni decoraciones innecesarias,
+   conservando la identidad visual de NewsCMS y compatibilidad en las 6 etapas.
    100% CSS nativo sin frameworks ni CDN.
    ========================================================================== */
 
 :root {
-  --bg-pagina: #f5f7fa;
+  --bg-pagina: #ffffff;
   --bg-superficie: #ffffff;
-  --bg-sidebar: #fafbfc;
-  --primario-azul: #1645c5;
-  --primario-azul-hover: #1037a3;
-  --activa-bg: #e8eeff;
+  --bg-sidebar: #fcfcfd;
+  --primario-azul: #0d52bf;
+  --primario-azul-hover: #0a4199;
+  --activa-bg: #eef3ff;
   --acento-logo: #b91c1c;
-  --texto: #1e293b;
-  --texto-suave: #475569;
-  --borde: #d8dee9;
-  --borde-suave: #e6ebf2;
-  --exito-bg: #dcfce7;
+  --texto: #1f2937;
+  --texto-suave: #4b5563;
+  --texto-discreto: #6b7280;
+  --borde: #e2e8f0;
+  --borde-suave: #edf1f5;
+  --exito-bg: #f0fdf4;
   --exito-fg: #166534;
-  --exito-borde: #86efac;
-  --adv-bg: #fef3c7;
+  --exito-borde: #bbf7d0;
+  --adv-bg: #fffbeb;
   --adv-fg: #92400e;
-  --adv-borde: #fcd34d;
-  --error-bg: #fee2e2;
+  --adv-borde: #fde68a;
+  --error-bg: #fef2f2;
   --error-fg: #991b1b;
-  --error-borde: #fca5a5;
-  --info-bg: #eff6ff;
-  --info-fg: #1e40af;
-  --info-borde: #bfdbfe;
-  --radio: 4px;
+  --error-borde: #fecaca;
+  --info-bg: #f8fafc;
+  --info-fg: #334155;
+  --info-borde: #dbe3ec;
+  --radio: 3px;
 }
 
 *,
@@ -84,14 +85,14 @@ code {
    ========================================================================== */
 
 .layout-instalador {
-  max-width: 920px;
+  max-width: 900px;
   margin: 0 auto;
   background: var(--bg-superficie);
   border: 1px solid var(--borde);
-  border-radius: 6px;
+  border-radius: 4px;
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr);
-  min-height: 540px;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 520px;
   overflow: hidden;
 }
 
@@ -102,28 +103,28 @@ code {
 .sidebar-instalador {
   background: var(--bg-sidebar);
   color: var(--texto);
-  padding: 1.75rem 1.1rem 1.5rem;
+  padding: 1.75rem 1rem 1.4rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.4rem;
   border-right: 1px solid var(--borde-suave);
 }
 
 .sidebar-marca {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0 0.4rem;
+  gap: 0.65rem;
+  padding: 0 0.35rem;
 }
 
 .insignia-logo {
-  width: 38px;
-  height: 38px;
-  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
   background: var(--acento-logo);
   color: #ffffff;
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: 1rem;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -131,17 +132,17 @@ code {
 
 .marca-titulo {
   display: block;
-  font-size: 1.12rem;
+  font-size: 1.02rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: #0f172a;
+  color: #111827;
   line-height: 1.2;
 }
 
 .marca-version {
   display: block;
-  font-size: 0.78rem;
-  color: var(--texto-suave);
+  font-size: 0.75rem;
+  color: var(--texto-discreto);
 }
 
 .progreso-movil {
@@ -262,8 +263,9 @@ code {
 .area-contenido {
   display: flex;
   flex-direction: column;
-  padding: 2rem 2.25rem 1.5rem;
+  padding: 2rem 2.5rem 1.65rem;
   min-width: 0;
+  background: var(--bg-superficie);
 }
 
 .encabezado-instalador {
@@ -271,22 +273,23 @@ code {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1.35rem;
   padding-bottom: 0.85rem;
   border-bottom: 1px solid var(--borde-suave);
 }
 
-.eyebrow {
+.eyebrow,
+.meta-encabezado {
   display: none;
 }
 
 .encabezado-instalador h1 {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: -0.015em;
+  font-size: 1.38rem;
+  font-weight: 600;
+  color: #111827;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
 }
 
 .badge-fase {
@@ -468,16 +471,16 @@ code {
   border: 1px solid var(--borde-suave);
   border-radius: var(--radio);
   padding: 1rem 1.15rem;
-  background: #fafbfc;
+  background: #ffffff;
   margin-bottom: 1rem;
 }
 
 .subtarjeta h3,
 .subtarjeta legend {
   margin: 0 0 0.75rem;
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #0f172a;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #111827;
 }
 
 fieldset.subtarjeta {
@@ -487,37 +490,54 @@ fieldset.subtarjeta {
 .grupo-perfil {
   border: 0;
   padding: 0;
-  margin: 0 0 1.15rem;
+  margin: 0;
 }
 
-.tarjeta-perfil {
+.opcion-perfil {
   display: flex;
   align-items: flex-start;
-  gap: 0.85rem;
-  padding: 1rem 1.15rem;
-  border: 1.5px solid var(--primario-azul);
-  border-radius: var(--radio);
-  background: #f8faff;
+  gap: 0.65rem;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
   cursor: pointer;
 }
 
-.tarjeta-perfil input {
-  margin-top: 0.25rem;
+.opcion-perfil input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  margin: 0.2rem 0 0;
   accent-color: var(--primario-azul);
+  flex-shrink: 0;
+  cursor: pointer;
 }
 
-.tarjeta-perfil-cabecera {
+.opcion-perfil-texto {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.3rem;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
-.tarjeta-perfil p {
-  margin: 0;
-  font-size: 0.88rem;
+.opcion-perfil-titulo {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111827;
+  line-height: 1.35;
+}
+
+.opcion-perfil-desc {
+  font-size: 0.875rem;
   color: var(--texto-suave);
+  line-height: 1.5;
+  max-width: 520px;
+}
+
+.nota-extensiones {
+  margin: 1rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--texto-discreto);
+  line-height: 1.5;
+  max-width: 520px;
 }
 
 .rejilla-componentes {
@@ -709,7 +729,7 @@ fieldset.subtarjeta {
 }
 
 /* ==========================================================================
-   Botones (estilo Drupal: azul #1645C5, altura 40px, sin Anterior en Etapa 1)
+   Botones (estilo minimalista Drupal 10: azul #0D52BF, altura 38px)
    ========================================================================== */
 
 .btn {
@@ -717,10 +737,10 @@ fieldset.subtarjeta {
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  height: 40px;
-  padding: 0 1.25rem;
+  height: 38px;
+  padding: 0 1.15rem;
   border-radius: var(--radio);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   font-weight: 600;
   font-family: inherit;
   border: 1px solid transparent;

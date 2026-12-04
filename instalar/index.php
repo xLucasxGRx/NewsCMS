@@ -169,21 +169,14 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
       </nav>
 
       <div class="sidebar-estado" id="sidebar-estado">
-        <span class="etiqueta-estado-titulo">Estado detectado</span>
-        <span class="pildora-estado" id="pildora-estado-servidor">Verificando...</span>
+        <span class="pildora-estado" id="pildora-estado-servidor">Instalación nueva</span>
       </div>
     </aside>
 
     <!-- Área principal -->
     <div class="area-contenido">
       <header class="encabezado-instalador">
-        <div>
-          <p class="eyebrow">Asistente de instalación</p>
-          <h1 id="titulo-etapa-actual">1. Elegir idioma</h1>
-        </div>
-        <div class="meta-encabezado">
-          <span class="badge-fase">NewsCMS Installer v1.0</span>
-        </div>
+        <h1 id="titulo-etapa-actual">Elegir idioma</h1>
       </header>
 
       <!-- Aviso contextual según estado real del backend -->
@@ -202,38 +195,28 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
             <select id="select-idioma" name="idioma" class="campo-control">
               <option value="es" selected>Español (es) — Predeterminado</option>
             </select>
-            <p class="campo-ayuda">
-              En NewsCMS 1.0 el idioma disponible es Español (<code>es</code>). La estructura queda preparada para incorporar idiomas adicionales en versiones futuras.
-            </p>
           </div>
         </section>
 
-        <!-- ETAPA 2: PERFIL (Fase 5.2: núcleo independiente sin plugins preinstalados) -->
+        <!-- ETAPA 2: PERFIL (Fase 5.4: diseño minimalista sin tarjetas ni avisos recargados) -->
         <section class="panel-etapa" data-panel="2" aria-labelledby="h2-etapa-2" hidden>
-          <h2 id="h2-etapa-2" class="sr-only">Seleccionar perfil</h2>
+          <h2 id="h2-etapa-2" class="sr-only">Seleccionar perfil de instalación</h2>
           <p class="intro-etapa">
-            Elige el perfil de instalación para configurar el núcleo de NewsCMS.
+            Selecciona el perfil que deseas utilizar para instalar NewsCMS.
           </p>
 
           <fieldset class="grupo-perfil">
             <legend class="sr-only">Perfil de instalación</legend>
-            <label class="tarjeta-perfil seleccionada">
+            <label class="opcion-perfil">
               <input type="radio" name="perfil" value="estandar" checked>
-              <div class="tarjeta-perfil-cuerpo">
-                <div class="tarjeta-perfil-cabecera">
-                  <strong>NewsCMS Estándar</strong>
-                  <span class="badge badge-primario">Perfil recomendado</span>
-                </div>
-                <p>
-                  Instalación del núcleo de NewsCMS con las herramientas esenciales para gestionar noticias, usuarios, categorías, permisos y contenido editorial.
-                </p>
-              </div>
+              <span class="opcion-perfil-texto">
+                <strong class="opcion-perfil-titulo">NewsCMS Estándar</strong>
+                <span class="opcion-perfil-desc">
+                  Instala el núcleo de NewsCMS con las herramientas esenciales para gestionar noticias, usuarios, categorías, permisos y contenido editorial.
+                </span>
+              </span>
             </label>
           </fieldset>
-
-          <div class="alerta alerta-info" role="note">
-            <strong>Extensiones opcionales:</strong> Los plugins y temas visuales son extensiones opcionales. Podrás instalarlos posteriormente desde el panel administrativo mediante paquetes ZIP.
-          </div>
         </section>
 
         <!-- ETAPA 3: REQUISITOS -->
@@ -492,11 +475,6 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           </button>
         </div>
       </main>
-
-      <footer class="pie-instalador">
-        <span>NewsCMS Installer v1.0 &middot; Arquitectura nativa PHP 8 + PDO</span>
-        <a href="../" id="enlace-volver-portal">Volver al portal</a>
-      </footer>
     </div>
   </div>
 

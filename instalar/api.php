@@ -265,12 +265,21 @@ if ($metodo === 'POST') {
             $puedeContinuar = false;
             $adopcionDiagnostico = null;
             $recuperacionDiagnostico = null;
+            $mensajeRespuesta = (string) ($diagBd['mensaje'] ?? '');
 
             if ($clasificacion === BaseDatosServicio::CLASIFICACION_INEXISTENTE_CREABLE) {
                 $modoRecomendado = 'nueva';
                 $puedeContinuar = true;
-            } elseif ($clasificacion === BaseDatosServicio::CLASIFICACION_VACIA) {
-                if ($checkpoint !== null && ($checkpoint['estado'] ?? '') === InstaladorServicio::ETAPA_INICIADA) {
+            } elseif ($bdExiste) {
+                // Solo permitir recuperación si existe un checkpoint activo verificado para esta misma BD
+                if (
+                    $checkpoint !== null &&
+                    in_array($clasificacion, [
+                        BaseDatosServicio::CLASIFICACION_VACIA,
+                        BaseDatosServicio::CLASIFICACION_NEWSCMS_RECONOCIDO,
+                        BaseDatosServicio::CLASIFICACION_PARCIAL_RECUPERABLE,
+                    ], true)
+                ) {
                     $pdo = $baseDatosServicio->conectarTemporal($host, $puerto, $usuario, $clave, $baseDatos);
                     $evalRec = $instaladorServicio->evaluarRecuperacion($pdo, $host, $puerto, $baseDatos);
                     if ($evalRec['recuperable'] ?? false) {
@@ -282,39 +291,11 @@ if ($metodo === 'POST') {
                         ];
                     }
                 }
+
+                // Fase 5.4: instalación exclusivamente nueva; rechazar cualquier base ya existente (vacía o con datos)
                 if ($modoRecomendado === null) {
-                    $modoRecomendado = 'nueva';
-                    $puedeContinuar = true;
-                }
-            } elseif ($clasificacion === BaseDatosServicio::CLASIFICACION_NEWSCMS_RECONOCIDO) {
-                $pdo = $baseDatosServicio->conectarTemporal($host, $puerto, $usuario, $clave, $baseDatos);
-                if ($checkpoint !== null) {
-                    $evalRec = $instaladorServicio->evaluarRecuperacion($pdo, $host, $puerto, $baseDatos);
-                    if ($evalRec['recuperable'] ?? false) {
-                        $modoRecomendado = 'recuperacion';
-                        $puedeContinuar = true;
-                        $recuperacionDiagnostico = [
-                            'siguiente_etapa' => $evalRec['siguiente_etapa'] ?? null,
-                            'mensaje'         => $evalRec['mensaje'] ?? '',
-                        ];
-                    }
-                }
-                if ($modoRecomendado === null) {
-                    $adopcionDiagnostico = $instaladorServicio->diagnosticarAdopcionConPdo($pdo, $baseDatos, $host, $puerto);
-                    $adminsActivos = (int) ($adopcionDiagnostico['resumen']['administradores_activos'] ?? 0);
-                    $modoRecomendado = 'adopcion';
-                    $puedeContinuar = ($adminsActivos >= 1);
-                }
-            } elseif ($clasificacion === BaseDatosServicio::CLASIFICACION_PARCIAL_RECUPERABLE) {
-                $pdo = $baseDatosServicio->conectarTemporal($host, $puerto, $usuario, $clave, $baseDatos);
-                $evalRec = $instaladorServicio->evaluarRecuperacion($pdo, $host, $puerto, $baseDatos);
-                if ($evalRec['recuperable'] ?? false) {
-                    $modoRecomendado = 'recuperacion';
-                    $puedeContinuar = true;
-                    $recuperacionDiagnostico = [
-                        'siguiente_etapa' => $evalRec['siguiente_etapa'] ?? null,
-                        'mensaje'         => $evalRec['mensaje'] ?? '',
-                    ];
+                    $puedeContinuar = false;
+                    $mensajeRespuesta = "La base de datos «{$baseDatos}» ya existe en el servidor y no será adoptada, reutilizada ni modificada. Ingresa un nombre de base de datos disponible.";
                 }
             }
 
@@ -346,7 +327,7 @@ if ($metodo === 'POST') {
                 'modo_recomendado'         => $modoRecomendado,
                 'puede_continuar'          => $puedeContinuar,
                 'privilegios_create'       => $diagBd['privilegios_create'] ?? null,
-                'mensaje'                  => $diagBd['mensaje'] ?? '',
+                'mensaje'                  => $mensajeRespuesta,
                 'destino'                  => [
                     'host'       => $host,
                     'puerto'     => $puerto,
@@ -394,8 +375,10 @@ if ($metodo === 'POST') {
         ];
 
         if ($modoSolicitado === 'adopcion') {
-            $resAdop = $instaladorServicio->prepararAdopcionConservadora($paramsBd);
-            responderJson(200, $resAdop);
+            responderJson(400, [
+                'ok'      => false,
+                'mensaje' => 'La adopción de bases de datos existentes no está habilitada. NewsCMS solo permite instalación nueva sobre una base de datos inexistente.',
+            ]);
         }
 
         if ($modoSolicitado === 'nueva') {
@@ -409,7 +392,7 @@ if ($metodo === 'POST') {
 
         responderJson(400, [
             'ok'      => false,
-            'mensaje' => 'Modo de instalación no válido. Utiliza nueva, adopcion o reanudar_instalacion.',
+            'mensaje' => 'Modo de instalación no válido. Utiliza nueva o reanudar_instalacion.',
         ]);
     }
 
@@ -462,15 +445,10 @@ if ($metodo === 'POST') {
         ];
 
         if ($modoSolicitado === 'adopcion') {
-            $resFin = $instaladorServicio->finalizarAdopcion($paramsBd, [
-                'identificador' => (string) ($entrada['admin_identificador'] ?? ''),
-                'contrasena'    => (string) ($entrada['admin_contrasena'] ?? ''),
+            responderJson(400, [
+                'ok'      => false,
+                'mensaje' => 'La adopción de bases de datos existentes no está habilitada en esta versión.',
             ]);
-
-            if (!empty($resFin['ok'])) {
-                unset($_SESSION['instalador_bd_temp'], $_SESSION['instalador_csrf']);
-            }
-            responderJson(200, $resFin);
         }
 
         if ($modoSolicitado === 'nueva' || $modoSolicitado === 'recuperacion') {

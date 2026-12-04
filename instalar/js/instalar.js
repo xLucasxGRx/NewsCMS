@@ -11,12 +11,12 @@
   "use strict";
 
   const TITULOS_ETAPAS = {
-    1: "1. Elegir idioma",
-    2: "2. Seleccionar perfil",
-    3: "3. Verificar requisitos",
-    4: "4. Configurar base de datos",
-    5: "5. Instalar sitio",
-    6: "6. Configurar portal y administrador",
+    1: "Elegir idioma",
+    2: "Seleccionar perfil de instalación",
+    3: "Verificar requisitos",
+    4: "Configurar base de datos",
+    5: "Instalar sitio",
+    6: "Configurar portal",
   };
 
   const ETIQUETAS_ESTADO = {
@@ -215,7 +215,9 @@
 
       estadoApp.csrfToken = data.csrf_token || "";
       estadoApp.estadoServidor = data.estado || "no_iniciada";
-      pildoraEstado.textContent = ETIQUETAS_ESTADO[estadoApp.estadoServidor] || estadoApp.estadoServidor;
+      if (pildoraEstado) {
+        pildoraEstado.textContent = "Instalación nueva";
+      }
 
       renderizarBannerEstado(data);
     } catch {
@@ -229,13 +231,7 @@
 
   function renderizarBannerEstado(data) {
     const est = data.estado;
-    if (est === "legacy") {
-      mostrarAlerta(
-        bannerContexto,
-        "info",
-        "<strong>Modo Legacy detectado:</strong> NewsCMS opera actualmente con compatibilidad local. Puedes verificar la conexión en la Etapa 4 para diagnosticar la adopción sin modificar ningún dato."
-      );
-    } else if (est === "recuperable" || est === "iniciada") {
+    if (est === "recuperable" || est === "iniciada") {
       mostrarAlerta(
         bannerContexto,
         "advertencia",
@@ -497,8 +493,8 @@
       const notaPriv = priv.mensaje ? `<br><small>${escaparHtml(priv.mensaje)}</small>` : "";
       html = `
         <div class="alerta alerta-exito">
-          <strong>Base de datos no encontrada.</strong><br>
-          NewsCMS podrá crearla automáticamente durante la instalación. Se requiere un usuario MySQL con privilegios suficientes.${notaPriv}
+          <strong>Base de datos disponible para instalación nueva.</strong><br>
+          La base de datos no existe en el servidor y será creada automáticamente durante la Etapa 5.${notaPriv}
         </div>`;
     } else if (c === "inexistente_sin_privilegio") {
       html = `
@@ -506,35 +502,6 @@
           <strong>Sin privilegios para crear la base de datos.</strong><br>
           ${escaparHtml(data.mensaje)}
         </div>`;
-    } else if (c === "vacia") {
-      html = `
-        <div class="alerta alerta-exito">
-          <strong>Base de datos existente y vacía.</strong><br>
-          Disponible para instalación.<br>
-          <small>Servidor: ${escaparHtml(data.version_servidor || "MariaDB/MySQL")} · Operación disponible: <strong>Instalación nueva</strong>.</small>
-        </div>`;
-    } else if (c === "newscms_reconocido" && data.modo_recomendado === "adopcion") {
-      const r = (data.diagnostico_adopcion && data.diagnostico_adopcion.resumen) || {};
-      const adv = (data.diagnostico_adopcion && data.diagnostico_adopcion.advertencias) || [];
-      const sinAdmins = Number(r.administradores_activos ?? 0) < 1;
-      const advHtml = adv.length
-        ? `<div class="alerta alerta-advertencia"><strong>Advertencias detectadas (solo lectura):</strong><ul>${adv.map((a) => `<li>${escaparHtml(a)}</li>`).join("")}</ul></div>`
-        : "";
-      const bloqAdmin = sinAdmins
-        ? '<div class="alerta alerta-error"><strong>Adopción bloqueada:</strong> se requiere al menos un usuario administrador activo en la tabla <code>usuarios</code>.</div>'
-        : "";
-      html = `
-        <div class="alerta alerta-info">
-          <strong>Instalación NewsCMS reconocida.</strong><br>
-          Puedes adoptar esta instalación conservando todos sus datos (0 escrituras SQL).
-          <div class="conteos-grid">
-            <div class="conteo-caja"><strong>${Number(r.noticias ?? 0)}</strong><span>Noticias</span></div>
-            <div class="conteo-caja"><strong>${Number(r.usuarios ?? 0)}</strong><span>Usuarios</span></div>
-            <div class="conteo-caja"><strong>${Number(r.categorias ?? 0)}</strong><span>Categorías</span></div>
-            <div class="conteo-caja"><strong>${Number(r.plugins ?? 0)}</strong><span>Plugins</span></div>
-            <div class="conteo-caja"><strong>${Number(r.temas ?? 0)}</strong><span>Temas</span></div>
-          </div>
-        </div>${bloqAdmin}${advHtml}`;
     } else if (data.modo_recomendado === "recuperacion") {
       const rec = data.diagnostico_recuperacion || {};
       html = `
@@ -543,14 +510,10 @@
           ${escaparHtml(rec.mensaje || data.mensaje)}
         </div>`;
     } else {
-      const ajenas = (data.firma && data.firma.tablas_desconocidas) || [];
-      const detalleAjenas = ajenas.length
-        ? `<br><small>Tablas no reconocidas detectadas: ${escaparHtml(ajenas.slice(0, 8).join(", "))}${ajenas.length > 8 ? "..." : ""}</small>`
-        : "";
       html = `
         <div class="alerta alerta-error">
-          <strong>Base de datos incompatible.</strong><br>
-          La instalación está bloqueada para proteger su información.${detalleAjenas}
+          <strong>La base de datos ya existe.</strong><br>
+          ${escaparHtml(data.mensaje || "La base de datos indicada ya existe en el servidor y no será adoptada, reutilizada ni modificada. Ingresa un nombre de base de datos disponible.")}
         </div>`;
     }
 

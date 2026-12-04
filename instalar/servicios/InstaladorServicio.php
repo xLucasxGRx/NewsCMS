@@ -892,11 +892,17 @@ final class InstaladorServicio
         $clasificacion = (string) ($diagSrv['clasificacion'] ?? '');
         $requiereCrearBd = ($clasificacion === BaseDatosServicio::CLASIFICACION_INEXISTENTE_CREABLE);
 
-        if (!$requiereCrearBd && $clasificacion !== BaseDatosServicio::CLASIFICACION_VACIA) {
+        // Fase 5.4: instalación exclusivamente nueva; rechazar cualquier base ya existente (vacía o con datos) antes de cualquier DDL
+        if (!$requiereCrearBd) {
+            $mensajeRechazo = ($clasificacion === BaseDatosServicio::CLASIFICACION_INEXISTENTE_SIN_PRIVILEGIO)
+                ? (string) ($diagSrv['mensaje'] ?? 'El usuario MySQL no posee privilegios CREATE para crear la base de datos.')
+                : "La base de datos «{$baseDatos}» ya existe en el servidor. NewsCMS solo permite instalación nueva sobre una base de datos inexistente; indica un nombre de base de datos disponible.";
+
             return [
                 'ok'            => false,
                 'clasificacion' => $clasificacion,
-                'mensaje'       => $this->mensajeRechazoBaseNoVacia($clasificacion),
+                'bd_existe'     => (bool) ($diagSrv['bd_existe'] ?? false),
+                'mensaje'       => $mensajeRechazo,
             ];
         }
 
