@@ -321,73 +321,87 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
           </div>
         </section>
 
-        <!-- ETAPA 6: CONFIGURACIÓN DEFINITIVA, ADMINISTRADOR Y CIERRE (FASE 3C) -->
+        <!-- ETAPA 6: CONFIGURAR PORTAL (Fase 5.7: estilo minimalista ref. Drupal 10) -->
         <section class="panel-etapa" data-panel="6" aria-labelledby="h2-etapa-6" hidden>
-          <h2 id="h2-etapa-6" class="sr-only">Configurar portal y finalizar instalación</h2>
+          <h2 id="h2-etapa-6" class="sr-only">Configurar portal</h2>
 
-          <!-- Modalidad A: Instalación nueva -->
           <div id="bloque-etapa6-nueva">
-            <div class="alerta alerta-info" role="note">
-              <strong>Último paso (Instalación nueva):</strong> define la identidad del portal y la cuenta del primer administrador. Al confirmar se escribirán de forma atómica <code>config/db_local.php</code> y <code>config/instalacion.php</code>, y el instalador quedará bloqueado.
-            </div>
+            <form id="form-config-final" class="formulario-config-final" novalidate autocomplete="off">
+              <fieldset class="seccion-config-final">
+                <legend>Información del sitio</legend>
 
-            <form id="form-config-final" class="formulario-secciones" novalidate autocomplete="off">
-              <fieldset class="subtarjeta">
-                <legend>Identidad del portal</legend>
-                <div class="formulario-grid">
-                  <div class="campo-grupo">
-                    <label for="cfg-nombre-portal" class="campo-etiqueta">Nombre del portal <span class="req">*</span></label>
-                    <input type="text" id="cfg-nombre-portal" name="nombre_portal" class="campo-control" value="NewsCMS" required maxlength="80">
-                    <span class="campo-error" id="err-cfg-nombre-portal"></span>
-                  </div>
+                <div class="campo-grupo">
+                  <label for="cfg-nombre-portal" class="campo-etiqueta">Nombre del sitio <span class="req">*</span></label>
+                  <input type="text" id="cfg-nombre-portal" name="nombre_portal" class="campo-control" value="NewsCMS" required maxlength="80">
+                  <span class="campo-error" id="err-cfg-nombre-portal" aria-live="polite"></span>
+                </div>
 
-                  <div class="campo-grupo">
-                    <label for="cfg-subtitulo" class="campo-etiqueta">Subtítulo del portal</label>
-                    <input type="text" id="cfg-subtitulo" name="subtitulo_portal" class="campo-control" value="Portal informativo universitario" maxlength="150">
-                    <span class="campo-error" id="err-cfg-subtitulo"></span>
-                  </div>
+                <div class="campo-grupo">
+                  <label for="cfg-subtitulo" class="campo-etiqueta">Subtítulo del sitio (opcional)</label>
+                  <input type="text" id="cfg-subtitulo" name="subtitulo_portal" class="campo-control" value="Portal informativo universitario" maxlength="150">
+                  <span class="campo-error" id="err-cfg-subtitulo" aria-live="polite"></span>
+                </div>
 
-                  <div class="campo-grupo campo-ancho-completo">
-                    <label for="cfg-correo-contacto" class="campo-etiqueta">Correo de contacto (opcional)</label>
-                    <input type="email" id="cfg-correo-contacto" name="correo_contacto" class="campo-control" maxlength="150" placeholder="redaccion@ejemplo.edu">
-                    <span class="campo-error" id="err-cfg-correo-contacto"></span>
-                  </div>
+                <div class="campo-grupo">
+                  <label for="cfg-correo-contacto" class="campo-etiqueta">Correo electrónico de contacto</label>
+                  <input type="email" id="cfg-correo-contacto" name="correo_contacto" class="campo-control" maxlength="150" placeholder="redaccion@ejemplo.edu">
+                  <span class="campo-error" id="err-cfg-correo-contacto" aria-live="polite"></span>
                 </div>
               </fieldset>
 
-              <fieldset class="subtarjeta">
-                <legend>Cuenta del primer administrador</legend>
-                <div class="formulario-grid">
-                  <div class="campo-grupo">
-                    <label for="adm-nombre" class="campo-etiqueta">Nombre completo <span class="req">*</span></label>
-                    <input type="text" id="adm-nombre" name="admin_nombre" class="campo-control" required maxlength="120" placeholder="Nombre del administrador">
-                    <span class="campo-error" id="err-adm-nombre"></span>
-                  </div>
+              <fieldset class="seccion-config-final">
+                <legend>Cuenta del administrador</legend>
 
-                  <div class="campo-grupo">
-                    <label for="adm-usuario" class="campo-etiqueta">Nombre de usuario <span class="req">*</span></label>
-                    <input type="text" id="adm-usuario" name="admin_usuario" class="campo-control" required minlength="3" maxlength="60" placeholder="admin">
-                    <p class="campo-ayuda">Entre 3 y 60 caracteres: letras, números, punto, guion o guion bajo.</p>
-                    <span class="campo-error" id="err-adm-usuario"></span>
-                  </div>
+                <div class="campo-grupo">
+                  <label for="adm-nombre" class="campo-etiqueta">Nombre completo <span class="req">*</span></label>
+                  <input type="text" id="adm-nombre" name="admin_nombre" class="campo-control" required maxlength="120" placeholder="Nombre del administrador">
+                  <span class="campo-error" id="err-adm-nombre" aria-live="polite"></span>
+                </div>
 
-                  <div class="campo-grupo campo-ancho-completo">
-                    <label for="adm-correo" class="campo-etiqueta">Correo electrónico <span class="req">*</span></label>
-                    <input type="email" id="adm-correo" name="admin_correo" class="campo-control" required maxlength="150" placeholder="admin@ejemplo.edu">
-                    <span class="campo-error" id="err-adm-correo"></span>
-                  </div>
+                <div class="campo-grupo">
+                  <label for="adm-usuario" class="campo-etiqueta">Nombre de usuario <span class="req">*</span></label>
+                  <input type="text" id="adm-usuario" name="admin_usuario" class="campo-control" required minlength="3" maxlength="60" placeholder="admin">
+                  <p class="campo-ayuda">Entre 3 y 60 caracteres: letras, números, punto, guion o guion bajo.</p>
+                  <span class="campo-error" id="err-adm-usuario" aria-live="polite"></span>
+                </div>
 
-                  <div class="campo-grupo">
-                    <label for="adm-pass" class="campo-etiqueta">Contraseña <span class="req">*</span></label>
+                <div class="campo-grupo">
+                  <label for="adm-pass" class="campo-etiqueta">Contraseña <span class="req">*</span></label>
+                  <div class="campo-clave-envoltura">
                     <input type="password" id="adm-pass" name="admin_contrasena" class="campo-control" required minlength="10" autocomplete="new-password" placeholder="Mínimo 10 caracteres">
-                    <span class="campo-error" id="err-adm-pass"></span>
+                    <button type="button" class="btn-ver-clave" data-toggle-clave="adm-pass" aria-label="Mostrar u ocultar contraseña" aria-pressed="false">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
                   </div>
+                  <div class="fortaleza-clave" id="fortaleza-clave" hidden>
+                    <div class="fortaleza-barra"><div class="fortaleza-barra-relleno" id="fortaleza-barra-relleno"></div></div>
+                    <span class="fortaleza-texto" id="fortaleza-texto"></span>
+                  </div>
+                  <span class="campo-error" id="err-adm-pass" aria-live="polite"></span>
+                </div>
 
-                  <div class="campo-grupo">
-                    <label for="adm-pass2" class="campo-etiqueta">Confirmar contraseña <span class="req">*</span></label>
+                <div class="campo-grupo">
+                  <label for="adm-pass2" class="campo-etiqueta">Confirmar contraseña <span class="req">*</span></label>
+                  <div class="campo-clave-envoltura">
                     <input type="password" id="adm-pass2" name="admin_confirmar" class="campo-control" required minlength="10" autocomplete="new-password" placeholder="Repite la contraseña">
-                    <span class="campo-error" id="err-adm-pass2"></span>
+                    <button type="button" class="btn-ver-clave" data-toggle-clave="adm-pass2" aria-label="Mostrar u ocultar confirmación de contraseña" aria-pressed="false">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                      </svg>
+                    </button>
                   </div>
+                  <span class="coincidencia-clave" id="coincidencia-clave" aria-live="polite" hidden></span>
+                  <span class="campo-error" id="err-adm-pass2" aria-live="polite"></span>
+                </div>
+
+                <div class="campo-grupo">
+                  <label for="adm-correo" class="campo-etiqueta">Correo electrónico <span class="req">*</span></label>
+                  <input type="email" id="adm-correo" name="admin_correo" class="campo-control" required maxlength="150" placeholder="admin@ejemplo.edu">
+                  <span class="campo-error" id="err-adm-correo" aria-live="polite"></span>
                 </div>
               </fieldset>
 
@@ -401,45 +415,11 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
             </form>
           </div>
 
-          <!-- Modalidad B: Adopción conservadora (0 escrituras SQL, sin crear usuarios nuevos) -->
-          <div id="bloque-etapa6-adopcion" hidden>
-            <div class="alerta alerta-info" role="note">
-              <strong>Formalización de adopción (0 escrituras SQL):</strong> se conservarán íntegramente todos los usuarios, noticias, categorías, plugins, temas y registros históricos existentes. No se creará ningún administrador adicional.
-            </div>
-
-            <form id="form-adopcion-final" class="formulario-secciones" novalidate autocomplete="off">
-              <fieldset class="subtarjeta">
-                <legend>Verificación de administrador existente</legend>
-                <div class="formulario-grid">
-                  <div class="campo-grupo">
-                    <label for="adop-identificador" class="campo-etiqueta">Usuario o correo del administrador <span class="req">*</span></label>
-                    <input type="text" id="adop-identificador" name="adop_admin_ident" class="campo-control" required maxlength="150" autocomplete="one-time-code" placeholder="Usuario o correo existente">
-                    <span class="campo-error" id="err-adop-identificador"></span>
-                  </div>
-
-                  <div class="campo-grupo">
-                    <label for="adop-pass" class="campo-etiqueta">Contraseña actual <span class="req">*</span></label>
-                    <input type="password" id="adop-pass" name="adop_admin_secret" class="campo-control" required autocomplete="current-password" placeholder="Contraseña del administrador">
-                    <span class="campo-error" id="err-adop-pass"></span>
-                  </div>
-                </div>
-              </fieldset>
-
-              <div id="resultado-adopcion-etapa6" class="alerta" role="status" hidden></div>
-
-              <div class="acciones-inline">
-                <button type="submit" class="btn btn-primario" id="btn-finalizar-adopcion">
-                  Verificar y formalizar adopción
-                </button>
-              </div>
-            </form>
-          </div>
-
           <!-- Pantalla final tras confirmación del backend -->
           <div id="bloque-instalacion-finalizada" hidden>
             <div class="alerta alerta-exito" role="status">
-              <strong>¡NewsCMS instalado y formalizado correctamente!</strong><br>
-              <span id="mensaje-finalizacion-ok">La configuración definitiva ha sido verificada y el instalador ha quedado bloqueado por seguridad (HTTP 403).</span>
+              <strong>¡NewsCMS instalado correctamente!</strong><br>
+              <span id="mensaje-finalizacion-ok">El sitio quedó configurado y listo para usar.</span>
             </div>
             <div class="acciones-bloqueo">
               <a class="btn btn-primario" href="../">Ir al portal público</a>

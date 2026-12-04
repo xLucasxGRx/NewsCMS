@@ -450,6 +450,115 @@ code {
   gap: 1.15rem;
 }
 
+/* Etapa 6 — Formulario minimalista de configuración del portal (ref. Drupal 10) */
+.formulario-config-final {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  max-width: 500px;
+}
+
+.seccion-config-final {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.seccion-config-final + .seccion-config-final {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--borde-suave);
+}
+
+.seccion-config-final legend {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-discreto);
+  padding: 0;
+  margin: 0 0 0.75rem;
+}
+
+.campo-clave-envoltura {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.campo-clave-envoltura .campo-control {
+  padding-right: 2.5rem;
+}
+
+.btn-ver-clave {
+  position: absolute;
+  right: 0.4rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  color: var(--texto-discreto);
+  border-radius: var(--radio);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.btn-ver-clave:hover {
+  color: var(--texto);
+  background: #f1f5f9;
+}
+
+.fortaleza-clave {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+
+.fortaleza-barra {
+  flex: 1;
+  height: 5px;
+  background: #e5e9f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fortaleza-barra-relleno {
+  height: 100%;
+  width: 0%;
+  transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.fortaleza-texto {
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-width: 72px;
+  text-align: right;
+}
+
+.coincidencia-clave {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+.coincidencia-clave.ok {
+  color: var(--exito-fg);
+}
+
+.coincidencia-clave.error {
+  color: var(--error-fg);
+}
+
+.campo-control.valido {
+  border-color: #16a34a;
+}
+
 .campo-grupo {
   display: flex;
   flex-direction: column;

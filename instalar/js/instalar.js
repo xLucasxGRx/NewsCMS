@@ -794,7 +794,7 @@
     camposIds.forEach((id) => {
       const inp = document.getElementById(id);
       const err = document.getElementById("err-" + id);
-      if (inp) inp.classList.remove("invalido");
+      if (inp) inp.classList.remove("invalido", "valido");
       if (err) err.textContent = "";
     });
 
@@ -853,7 +853,7 @@
       btnValidarEtapa6.disabled = true;
       btnValidarEtapa6.textContent = "Finalizando instalación...";
     }
-    mostrarAlerta(resultadoValidacion6, "info", "Creando administrador, guardando configuración y verificando archivos definitivos...");
+    mostrarAlerta(resultadoValidacion6, "info", "Configurando el sitio y creando la cuenta del administrador...");
     actualizarBotonesNavegacion();
 
     try {
@@ -1028,6 +1028,98 @@
     formAdopcionFinal.addEventListener("submit", finalizarAdopcionEtapa6);
   }
 
+  // UX de Etapa 6: fortaleza de contraseña, coincidencia y mostrar/ocultar (solo tras interacción)
+  function inicializarUxEtapa6() {
+    const inputPass = document.getElementById("adm-pass");
+    const inputPass2 = document.getElementById("adm-pass2");
+    const boxFortaleza = document.getElementById("fortaleza-clave");
+    const barraFortaleza = document.getElementById("fortaleza-barra-relleno");
+    const textoFortaleza = document.getElementById("fortaleza-texto");
+    const boxCoincidencia = document.getElementById("coincidencia-clave");
+
+    document.querySelectorAll("[data-toggle-clave]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-toggle-clave");
+        const input = targetId ? document.getElementById(targetId) : null;
+        if (!input) return;
+        const mostrar = input.type === "password";
+        input.type = mostrar ? "text" : "password";
+        btn.setAttribute("aria-pressed", mostrar ? "true" : "false");
+      });
+    });
+
+    function actualizarCoincidencia() {
+      if (!inputPass || !inputPass2 || !boxCoincidencia) return;
+      const p1 = inputPass.value;
+      const p2 = inputPass2.value;
+      if (!p2) {
+        boxCoincidencia.hidden = true;
+        boxCoincidencia.textContent = "";
+        boxCoincidencia.className = "coincidencia-clave";
+        inputPass2.classList.remove("valido", "invalido");
+        return;
+      }
+      boxCoincidencia.hidden = false;
+      if (p1 === p2) {
+        boxCoincidencia.textContent = "Las contraseñas coinciden.";
+        boxCoincidencia.className = "coincidencia-clave ok";
+        inputPass2.classList.remove("invalido");
+        inputPass2.classList.add("valido");
+      } else {
+        boxCoincidencia.textContent = "Las contraseñas no coinciden.";
+        boxCoincidencia.className = "coincidencia-clave error";
+        inputPass2.classList.remove("valido");
+        inputPass2.classList.add("invalido");
+      }
+    }
+
+    if (inputPass && boxFortaleza && barraFortaleza && textoFortaleza) {
+      inputPass.addEventListener("input", () => {
+        const val = inputPass.value;
+        if (!val) {
+          boxFortaleza.hidden = true;
+          actualizarCoincidencia();
+          return;
+        }
+        let puntos = 0;
+        if (val.length >= 10) puntos++;
+        if (val.length >= 14) puntos++;
+        if (/[a-z]/.test(val) && /[A-Z]/.test(val)) puntos++;
+        if (/\d/.test(val)) puntos++;
+        if (/[^a-zA-Z0-9]/.test(val)) puntos++;
+
+        let pct = 25;
+        let color = "#dc2626";
+        let etiqueta = "Débil";
+        if (val.length >= 10 && puntos >= 4) {
+          pct = 100;
+          color = "#16a34a";
+          etiqueta = "Muy fuerte";
+        } else if (val.length >= 10 && puntos >= 3) {
+          pct = 75;
+          color = "#0d52bf";
+          etiqueta = "Fuerte";
+        } else if (val.length >= 10 || puntos >= 2) {
+          pct = 50;
+          color = "#d97706";
+          etiqueta = "Media";
+        }
+
+        boxFortaleza.hidden = false;
+        barraFortaleza.style.width = `${pct}%`;
+        barraFortaleza.style.backgroundColor = color;
+        textoFortaleza.textContent = etiqueta;
+        textoFortaleza.style.color = color;
+        actualizarCoincidencia();
+      });
+    }
+
+    if (inputPass2) {
+      inputPass2.addEventListener("input", actualizarCoincidencia);
+    }
+  }
+
+  inicializarUxEtapa6();
   irAEtapa(1);
   cargarEstadoInicial();
 })();
