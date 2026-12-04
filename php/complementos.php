@@ -48,6 +48,7 @@ echo json_encode(['ok' => false, 'mensaje' => 'Método no permitido.']);
  */
 function listarComplementosActivos(PDO $pdo): void
 {
+    header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
     $consulta = $pdo->query(
         'SELECT identificador, nombre, zona, archivo_js, archivo_css
          FROM complementos
@@ -55,14 +56,20 @@ function listarComplementosActivos(PDO $pdo): void
          ORDER BY id ASC'
     );
 
+    $filas = $consulta->fetchAll();
+    $activos = array_values(array_filter($filas, static function (array $fila): bool {
+        $id = trim((string) ($fila['identificador'] ?? ''));
+        return $id !== '' && preg_match('/^[a-z][a-z0-9_]{1,50}$/', $id) && is_dir(__DIR__ . '/../plugins/' . $id);
+    }));
+
     echo json_encode([
         'ok'           => true,
-        'complementos' => $consulta->fetchAll(),
+        'complementos' => $activos,
     ]);
 }
 
 /**
- * Garantiza la columna es_predeterminado en complementos y marca los 6 plugins base.
+ * Garantiza la columna es_predeterminado en complementos (Fase 5.11: todos los complementos son opcionales con es_predeterminado = 0).
  */
 function asegurarColumnaOrigenComplementos(PDO $pdo): void
 {
@@ -75,13 +82,6 @@ function asegurarColumnaOrigenComplementos(PDO $pdo): void
     $stmt = $pdo->query("SHOW COLUMNS FROM complementos LIKE 'es_predeterminado'");
     if (!$stmt->fetch()) {
         $pdo->exec('ALTER TABLE complementos ADD COLUMN es_predeterminado TINYINT(1) NOT NULL DEFAULT 0');
-        $pdo->exec(
-            "UPDATE complementos SET es_predeterminado = 1
-             WHERE identificador IN (
-                'ticker_ultima_hora', 'feed_redes_sociales', 'comentarios_sociales',
-                'nube_etiquetas', 'newsletter', 'gestor_publicidad'
-             )"
-        );
     }
 }
 
@@ -451,6 +451,17 @@ function validarManifiestoPlugin(array $manifiesto, array $archivosZip): array
         }
     }
 
+    if (array_key_exists('dependencias', $manifiesto)) {
+        if (!is_array($manifiesto['dependencias'])) {
+            return ['ok' => false, 'mensaje' => 'El campo dependencias de plugin.json debe ser una lista.'];
+        }
+        foreach ($manifiesto['dependencias'] as $dep) {
+            if (!is_string($dep) || !preg_match('/^[a-z][a-z0-9_]{1,50}$/', $dep)) {
+                return ['ok' => false, 'mensaje' => 'Una dependencia declarada en plugin.json no tiene un identificador válido.'];
+            }
+        }
+    }
+
     return [
         'ok'    => true,
         'datos' => [
@@ -545,7 +556,44 @@ function guardarConfigComplemento(PDO $pdo): void
 }
 
 /**
- * Elimina de forma segura un complemento personalizado instalado por ZIP (solo si está inactivo).
+ * Comprueba si algún otro complemento instalado declara dependencia sobre $identificador.
+ *
+ * @return string[] Nombres de los complementos dependientes encontrados.
+ */
+function verificarDependenciasComplemento(PDO $pdo, string $identificador): array
+{
+    $dependientes = [];
+    $basePlugins = realpath(__DIR__ . '/../plugins');
+    if ($basePlugins === false) {
+        return $dependientes;
+    }
+
+    $stmt = $pdo->prepare('SELECT nombre, identificador FROM complementos WHERE identificador <> ?');
+    $stmt->execute([$identificador]);
+    $otros = $stmt->fetchAll();
+
+    foreach ($otros as $otro) {
+        $otroId = (string) ($otro['identificador'] ?? '');
+        if (!preg_match('/^[a-z][a-z0-9_]{1,50}$/', $otroId)) {
+            continue;
+        }
+        $rutaJson = $basePlugins . DIRECTORY_SEPARATOR . $otroId . DIRECTORY_SEPARATOR . 'plugin.json';
+        if (!is_file($rutaJson) || !is_readable($rutaJson)) {
+            continue;
+        }
+        $manifiesto = json_decode((string) file_get_contents($rutaJson), true);
+        if (is_array($manifiesto) && !empty($manifiesto['dependencias']) && is_array($manifiesto['dependencias'])) {
+            if (in_array($identificador, $manifiesto['dependencias'], true)) {
+                $dependientes[] = (string) ($otro['nombre'] ?? $otroId);
+            }
+        }
+    }
+
+    return $dependientes;
+}
+
+/**
+ * Elimina de forma segura cualquier complemento opcional instalado (solo si está inactivo y sin dependencias).
  */
 function eliminarComplementoPersonalizado(PDO $pdo): void
 {
@@ -556,7 +604,7 @@ function eliminarComplementoPersonalizado(PDO $pdo): void
         return;
     }
 
-    $stmt = $pdo->prepare('SELECT id, nombre, identificador, activo, es_predeterminado FROM complementos WHERE id = ? LIMIT 1');
+    $stmt = $pdo->prepare('SELECT id, nombre, identificador, activo FROM complementos WHERE id = ? LIMIT 1');
     $stmt->execute([$id]);
     $plugin = $stmt->fetch();
     if (!$plugin) {
@@ -565,17 +613,7 @@ function eliminarComplementoPersonalizado(PDO $pdo): void
         return;
     }
 
-    $protegidos = [
-        'ticker_ultima_hora', 'feed_redes_sociales', 'comentarios_sociales',
-        'nube_etiquetas', 'newsletter', 'gestor_publicidad',
-    ];
     $identificador = (string) $plugin['identificador'];
-
-    if ((int) $plugin['es_predeterminado'] === 1 || in_array($identificador, $protegidos, true)) {
-        http_response_code(403);
-        echo json_encode(['ok' => false, 'mensaje' => 'Los complementos predeterminados del sistema no se pueden eliminar.']);
-        return;
-    }
 
     if ((int) $plugin['activo'] === 1) {
         http_response_code(409);
@@ -586,6 +624,17 @@ function eliminarComplementoPersonalizado(PDO $pdo): void
     if (!preg_match('/^[a-z][a-z0-9_]{1,50}$/', $identificador)) {
         http_response_code(400);
         echo json_encode(['ok' => false, 'mensaje' => 'Identificador de complemento no válido.']);
+        return;
+    }
+
+    $dependientes = verificarDependenciasComplemento($pdo, $identificador);
+    if (count($dependientes) > 0) {
+        http_response_code(409);
+        echo json_encode([
+            'ok'           => false,
+            'dependencias' => $dependientes,
+            'mensaje'      => 'No se puede eliminar este complemento porque es requerido por: ' . implode(', ', $dependientes) . '.',
+        ]);
         return;
     }
 
@@ -602,7 +651,7 @@ function eliminarComplementoPersonalizado(PDO $pdo): void
         eliminarDirectorioRecursivo($rutaDestino);
     }
 
-    $pdo->prepare('DELETE FROM complementos WHERE id = ? AND es_predeterminado = 0')->execute([$id]);
+    $pdo->prepare('DELETE FROM complementos WHERE id = ?')->execute([$id]);
     $pdo->prepare('DELETE FROM configuracion WHERE clave = ?')->execute(['plugin_cfg_' . $identificador]);
 
     echo json_encode([

@@ -36,6 +36,7 @@ async function iniciarComplementosAdmin() {
         window.NewsCmsDrupalShell.aplicarShellPagina({
             modulosPermitidos: datos.modulos_permitidos || ["Dashboard"],
             permisos: permisosComplementos,
+            complementosActivos: Array.isArray(datos.complementos_activos) ? datos.complementos_activos : undefined,
             activoClave: "extend",
             subActivoHref: "complementos.html",
             rutaMiga: [
@@ -164,7 +165,6 @@ async function cargarComplementosInstalados() {
 
             const rutaConfig = rutasConfig[item.identificador];
             const puedeConfigurar = permisosComplementos.configurar_complementos !== false;
-            const esPredeterminado = Number(item.es_predeterminado) === 1;
 
             if (rutaConfig && puedeConfigurar) {
                 const enlaceConfig = document.createElement("a");
@@ -175,7 +175,7 @@ async function cargarComplementosInstalados() {
                 lblConfig.textContent = "Configurar";
                 enlaceConfig.appendChild(lblConfig);
                 acciones.appendChild(enlaceConfig);
-            } else if (!esPredeterminado && puedeConfigurar) {
+            } else if (puedeConfigurar) {
                 const btnConfigPers = document.createElement("button");
                 btnConfigPers.type = "button";
                 btnConfigPers.className = "enlace-accion enlace-ver boton-extension boton-config-extension";
@@ -202,15 +202,13 @@ async function cargarComplementosInstalados() {
 
             acciones.appendChild(botonEstado);
 
-            if (!esPredeterminado) {
-                const botonEliminar = document.createElement("button");
-                botonEliminar.type = "button";
-                botonEliminar.className = "enlace-accion boton-extension boton-eliminar-extension";
-                botonEliminar.style.cssText = "color:#b91c1c;border:1px solid #fecaca;background:#fef2f2;";
-                botonEliminar.textContent = "Eliminar";
-                botonEliminar.addEventListener("click", () => eliminarComplemento(item));
-                acciones.appendChild(botonEliminar);
-            }
+            const botonEliminar = document.createElement("button");
+            botonEliminar.type = "button";
+            botonEliminar.className = "enlace-accion boton-extension boton-eliminar-extension";
+            botonEliminar.style.cssText = "color:#b91c1c;border:1px solid #fecaca;background:#fef2f2;";
+            botonEliminar.textContent = "Eliminar";
+            botonEliminar.addEventListener("click", () => eliminarComplemento(item));
+            acciones.appendChild(botonEliminar);
 
             pie.appendChild(acciones);
 
@@ -258,6 +256,7 @@ function inicializarFormularioZip() {
                 mostrarMensajeComplemento(resultado.mensaje || "Complemento instalado.", false);
                 formulario.reset();
                 await cargarComplementosInstalados();
+                window.NewsCmsDrupalShell?.sincronizarComplementosSidebar?.(true);
                 return;
             }
 
@@ -288,6 +287,7 @@ async function cambiarEstado(id, accion) {
         if (respuesta.ok && resultado.ok) {
             mostrarMensajeComplemento(resultado.mensaje || "Estado actualizado.", false);
             await cargarComplementosInstalados();
+            window.NewsCmsDrupalShell?.sincronizarComplementosSidebar?.(true);
             return;
         }
 
@@ -409,7 +409,7 @@ async function eliminarComplemento(item) {
     }
 
     const confirmado = window.confirm(
-        `¿Seguro que deseas eliminar permanentemente el complemento «${item.nombre}»? Esta acción eliminará sus archivos y registro.`
+        `¿Seguro que deseas eliminar permanentemente el complemento «${item.nombre}»? Se eliminarán únicamente sus archivos y su registro; las noticias, usuarios y datos del núcleo permanecerán intactos.`
     );
     if (!confirmado) {
         return;
@@ -430,7 +430,8 @@ async function eliminarComplemento(item) {
 
         if (respuesta.ok && resultado.ok) {
             mostrarMensajeComplemento(resultado.mensaje || "Complemento eliminado.", false);
-            await cargarComplementosAdmin();
+            await cargarComplementosInstalados();
+            window.NewsCmsDrupalShell?.sincronizarComplementosSidebar?.(true);
             return;
         }
         mostrarMensajeComplemento(resultado.mensaje || "No se pudo eliminar el complemento.", true);

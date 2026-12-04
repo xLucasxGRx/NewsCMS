@@ -10,6 +10,56 @@
     const CLAVE_GRUPOS_SIDEBAR = "newscms_admin_sidebar_grupos";
     let scrollSidebarRestaurado = false;
     let observadorContenedorSidebar = null;
+    let ultimoEstadoOpcionesShell = null;
+    let complementosActivosCache = null;
+
+    // Registro centralizado de submenús administrativos que pertenecen a complementos opcionales
+    const SUBMENUS_COMPLEMENTOS = [
+        { identificador: "feed_redes_sociales", texto: "Redes sociales", href: "redes_sociales.html" },
+        { identificador: "comentarios_sociales", texto: "Comentarios sociales", href: "comentarios.html" },
+        { identificador: "newsletter", texto: "Boletín informativo", href: "newsletter.html" },
+        { identificador: "gestor_publicidad", texto: "Gestor de publicidad", href: "publicidad.html" }
+    ];
+
+    function obtenerHijosExtend(complementosActivos) {
+        const setActivos = new Set(Array.isArray(complementosActivos) ? complementosActivos : []);
+        const hijos = [{ texto: "Complementos instalados", href: "complementos.html" }];
+        SUBMENUS_COMPLEMENTOS.forEach((sub) => {
+            if (setActivos.has(sub.identificador)) {
+                hijos.push({ texto: sub.texto, href: sub.href });
+            }
+        });
+        return hijos;
+    }
+
+    async function sincronizarComplementosSidebar(forzarConsulta) {
+        if (!forzarConsulta && Array.isArray(complementosActivosCache)) {
+            return complementosActivosCache;
+        }
+        try {
+            const resp = await fetch("../php/complementos.php?modo=activos", {
+                credentials: "same-origin",
+                cache: "no-store"
+            });
+            if (!resp.ok) {
+                return Array.isArray(complementosActivosCache) ? complementosActivosCache : [];
+            }
+            const datos = await resp.json();
+            const lista = Array.isArray(datos?.complementos) ? datos.complementos : [];
+            complementosActivosCache = lista
+                .map((c) => String(c?.identificador || "").trim())
+                .filter(Boolean);
+            if (ultimoEstadoOpcionesShell) {
+                renderizarNavegacionDrupal({
+                    ...ultimoEstadoOpcionesShell,
+                    complementosActivos: complementosActivosCache
+                });
+            }
+            return complementosActivosCache;
+        } catch {
+            return Array.isArray(complementosActivosCache) ? complementosActivosCache : [];
+        }
+    }
 
     const ICONOS = {
         dashboard: [
@@ -420,6 +470,12 @@
         const activoClave = opciones?.activoClave || "dashboard";
         const subActivoHref = opciones?.subActivoHref || "";
 
+        ultimoEstadoOpcionesShell = { ...(opciones || {}) };
+        if (Array.isArray(opciones?.complementosActivos)) {
+            complementosActivosCache = opciones.complementosActivos.slice();
+        }
+        const complementosActivos = Array.isArray(complementosActivosCache) ? complementosActivosCache : [];
+
         const puedeNoticias = modulos.has("Noticias");
         const puedeCrear = Boolean(permisos.crear_noticias);
         const puedeRevision = modulos.has("Revisión editorial");
@@ -503,13 +559,7 @@
                 icono: "extend",
                 href: "complementos.html",
                 visible: puedeComplementos,
-                hijos: [
-                    { texto: "Complementos instalados", href: "complementos.html" },
-                    { texto: "Redes sociales", href: "redes_sociales.html" },
-                    { texto: "Comentarios sociales", href: "comentarios.html" },
-                    { texto: "Boletín informativo", href: "newsletter.html" },
-                    { texto: "Gestor de publicidad", href: "publicidad.html" }
-                ]
+                hijos: obtenerHijosExtend(complementosActivos)
             },
             {
                 seccion: "Sistema y sitio",
@@ -672,6 +722,9 @@
     function aplicarShellPagina(opciones) {
         asegurarEsqueletoGlobal();
         renderizarNavegacionDrupal(opciones);
+        if (!Array.isArray(opciones?.complementosActivos)) {
+            sincronizarComplementosSidebar(true);
+        }
         if (Array.isArray(opciones?.rutaMiga)) {
             actualizarBreadcrumbs(opciones.rutaMiga);
         }
@@ -758,6 +811,8 @@
         inicializarSidebarDrupal,
         inicializarSalirDrupal,
         guardarScrollSidebar,
-        obtenerContenedorScrollSidebar
+        obtenerContenedorScrollSidebar,
+        sincronizarComplementosSidebar,
+        obtenerHijosExtend
     };
 })(window);

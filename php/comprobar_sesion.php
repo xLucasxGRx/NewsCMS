@@ -93,15 +93,29 @@ if (!empty($permisos['configurar_sistema'])) {
     $modulosPermitidos[] = 'Configuración';
 }
 
+$complementosActivos = [];
+try {
+    $stmtComp = $pdo->query('SELECT identificador FROM complementos WHERE activo = 1 ORDER BY id ASC');
+    foreach ($stmtComp->fetchAll(PDO::FETCH_COLUMN) as $idComp) {
+        $idLimpio = trim((string) $idComp);
+        if ($idLimpio !== '' && preg_match('/^[a-z][a-z0-9_]{1,50}$/', $idLimpio) && is_dir(__DIR__ . '/../plugins/' . $idLimpio)) {
+            $complementosActivos[] = $idLimpio;
+        }
+    }
+} catch (Throwable) {
+    $complementosActivos = [];
+}
+
 echo json_encode([
-    'autenticado'        => true,
-    'usuario'            => [
+    'autenticado'          => true,
+    'usuario'              => [
         'id'      => $usuario['id'],
         'nombre'  => $usuario['nombre'],
         'usuario' => $usuario['usuario'],
         'rol'     => $rol,
     ],
-    'modulos_permitidos' => $modulosPermitidos,
-    'permisos'           => $permisos,
-    'csrf_token'         => $tokenCsrf,
+    'modulos_permitidos'   => $modulosPermitidos,
+    'permisos'             => $permisos,
+    'complementos_activos' => $complementosActivos,
+    'csrf_token'           => $tokenCsrf,
 ]);
