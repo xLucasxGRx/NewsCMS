@@ -255,17 +255,121 @@ function instalarComplementoZip(PDO $pdo): void
     $meta = $datosPlugin['datos'];
     $identificador = $meta['identificador'];
 
-    // Comprobar duplicado en MySQL
-    $stmtExiste = $pdo->prepare('SELECT id FROM complementos WHERE identificador = ? LIMIT 1');
+    // Comprobar si ya existe en MySQL (permitir actualización segura si la versión es superior)
+    $stmtExiste = $pdo->prepare('SELECT id, version, activo FROM complementos WHERE identificador = ? LIMIT 1');
     $stmtExiste->execute([$identificador]);
-    if ($stmtExiste->fetch()) {
-        $zip->close();
-        http_response_code(409);
-        echo json_encode(['ok' => false, 'mensaje' => 'Ya existe un complemento instalado con ese identificador.']);
-        return;
-    }
+    $existente = $stmtExiste->fetch();
 
     $directorioDestino = __DIR__ . '/../plugins/' . $identificador;
+
+    if ($existente) {
+        $versionActual = (string) ($existente['version'] ?? '0.0.0');
+        if (!version_compare($meta['version'], $versionActual, '>')) {
+            $zip->close();
+            http_response_code(409);
+            echo json_encode([
+                'ok'      => false,
+                'mensaje' => "Ya existe una versión igual o superior (v{$versionActual}) instalada para este complemento.",
+            ]);
+            return;
+        }
+
+        $sufijo = bin2hex(random_bytes(4));
+        $dirStaging = __DIR__ . '/../plugins/.tmp_upd_' . $identificador . '_' . $sufijo;
+        $dirBackup = __DIR__ . '/../plugins/.bak_upd_' . $identificador . '_' . $sufijo;
+
+        if (!mkdir($dirStaging, 0755, true)) {
+            $zip->close();
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'mensaje' => 'No se pudo preparar el directorio temporal de actualización.']);
+            return;
+        }
+
+        foreach ($validacion['archivos'] as $rutaRelativa) {
+            $contenido = $zip->getFromName($rutaRelativa);
+            if ($contenido === false) {
+                $zip->close();
+                eliminarDirectorioRecursivo($dirStaging);
+                http_response_code(500);
+                echo json_encode(['ok' => false, 'mensaje' => 'Error al leer un archivo del paquete ZIP.']);
+                return;
+            }
+            $rutaDestino = $dirStaging . '/' . $rutaRelativa;
+            $subcarpeta = dirname($rutaDestino);
+            if (!is_dir($subcarpeta) && !mkdir($subcarpeta, 0755, true)) {
+                $zip->close();
+                eliminarDirectorioRecursivo($dirStaging);
+                http_response_code(500);
+                echo json_encode(['ok' => false, 'mensaje' => 'No se pudo crear una subcarpeta del complemento.']);
+                return;
+            }
+            if (file_put_contents($rutaDestino, $contenido) === false) {
+                $zip->close();
+                eliminarDirectorioRecursivo($dirStaging);
+                http_response_code(500);
+                echo json_encode(['ok' => false, 'mensaje' => 'No se pudo escribir un archivo de actualización.']);
+                return;
+            }
+        }
+        $zip->close();
+
+        $teniaCarpeta = is_dir($directorioDestino);
+        if ($teniaCarpeta && !@rename($directorioDestino, $dirBackup)) {
+            eliminarDirectorioRecursivo($dirStaging);
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'mensaje' => 'No se pudo reemplazar la carpeta anterior del complemento.']);
+            return;
+        }
+
+        if (!@rename($dirStaging, $directorioDestino)) {
+            if ($teniaCarpeta && is_dir($dirBackup)) {
+                @rename($dirBackup, $directorioDestino);
+            }
+            eliminarDirectorioRecursivo($dirStaging);
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'mensaje' => 'No se pudo activar la nueva versión del complemento.']);
+            return;
+        }
+
+        try {
+            $stmtUpd = $pdo->prepare(
+                'UPDATE complementos
+                 SET nombre = ?, descripcion = ?, version = ?, zona = ?, archivo_js = ?, archivo_css = ?
+                 WHERE id = ?'
+            );
+            $stmtUpd->execute([
+                $meta['nombre'],
+                $meta['descripcion'],
+                $meta['version'],
+                $meta['zona'],
+                $meta['archivo_js'],
+                $meta['archivo_css'],
+                (int) $existente['id'],
+            ]);
+
+            if ($teniaCarpeta && is_dir($dirBackup)) {
+                eliminarDirectorioRecursivo($dirBackup);
+            }
+
+            echo json_encode([
+                'ok'          => true,
+                'actualizado' => true,
+                'id'          => (int) $existente['id'],
+                'mensaje'     => "Complemento «{$meta['nombre']}» actualizado correctamente de v{$versionActual} a v{$meta['version']} (se conservó su estado y configuración).",
+            ]);
+            return;
+        } catch (Throwable $e) {
+            eliminarDirectorioRecursivo($directorioDestino);
+            if ($teniaCarpeta && is_dir($dirBackup)) {
+                @rename($dirBackup, $directorioDestino);
+            }
+            error_log('NewsCMS - Error al actualizar complemento: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['ok' => false, 'mensaje' => 'No se pudo actualizar el registro del complemento en MySQL.']);
+            return;
+        }
+    }
+
     if (file_exists($directorioDestino)) {
         $zip->close();
         http_response_code(409);

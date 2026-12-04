@@ -166,7 +166,17 @@ async function cargarComplementosInstalados() {
             const rutaConfig = rutasConfig[item.identificador];
             const puedeConfigurar = permisosComplementos.configurar_complementos !== false;
 
-            if (rutaConfig && puedeConfigurar) {
+            if (item.identificador === "ticker_ultima_hora") {
+                const btnAyuda = document.createElement("button");
+                btnAyuda.type = "button";
+                btnAyuda.className = "enlace-accion enlace-ver boton-extension boton-config-extension";
+                btnAyuda.appendChild(crearIconoComplementoAccion("config"));
+                const lblAyuda = document.createElement("span");
+                lblAyuda.textContent = "Cómo funciona";
+                btnAyuda.appendChild(lblAyuda);
+                btnAyuda.addEventListener("click", () => mostrarModalComoFuncionaTicker());
+                acciones.appendChild(btnAyuda);
+            } else if (rutaConfig && puedeConfigurar) {
                 const enlaceConfig = document.createElement("a");
                 enlaceConfig.href = rutaConfig;
                 enlaceConfig.className = "enlace-accion enlace-ver boton-extension boton-config-extension";
@@ -438,6 +448,89 @@ async function eliminarComplemento(item) {
     } catch {
         mostrarMensajeComplemento("Error de conexión al eliminar el complemento.", true);
     }
+}
+
+function mostrarModalComoFuncionaTicker() {
+    const existente = document.getElementById("modal-como-funciona-ticker");
+    if (existente) {
+        existente.remove();
+    }
+
+    const overlay = document.createElement("div");
+    overlay.id = "modal-como-funciona-ticker";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "titulo-modal-ticker-ayuda");
+    overlay.style.cssText = [
+        "position:fixed", "inset:0", "z-index:1200",
+        "background:rgba(15,23,42,0.48)", "display:grid",
+        "place-items:center", "padding:1rem"
+    ].join(";");
+
+    const caja = document.createElement("div");
+    caja.style.cssText = [
+        "width:100%", "max-width:460px", "background:#ffffff",
+        "border:1px solid #d5dde7", "border-radius:10px",
+        "box-shadow:0 16px 36px rgba(15,23,42,0.16)", "padding:1.5rem",
+        "color:#1f2937", "font-family:inherit"
+    ].join(";");
+
+    const titulo = document.createElement("h3");
+    titulo.id = "titulo-modal-ticker-ayuda";
+    titulo.textContent = "¿Cómo funciona Ticker de Última Hora?";
+    titulo.style.cssText = "margin:0 0 0.85rem;font-size:1.1rem;font-weight:700;color:#111827;";
+
+    const lista = document.createElement("ol");
+    lista.style.cssText = "margin:0 0 1rem;padding-left:1.3rem;display:flex;flex-direction:column;gap:0.45rem;font-size:0.93rem;color:#374151;line-height:1.45;";
+    [
+        "Accede a Noticias.",
+        "Crea o edita una noticia.",
+        "Activa la opción «Marcar como última hora».",
+        "Publica la noticia."
+    ].forEach((paso) => {
+        const li = document.createElement("li");
+        li.textContent = paso;
+        lista.appendChild(li);
+    });
+
+    const nota = document.createElement("p");
+    nota.textContent = "Automáticamente aparecerá en el cintillo de última hora del portal.";
+    nota.style.cssText = "margin:0 0 1.25rem;font-size:0.9rem;color:#4b5563;line-height:1.5;";
+
+    const pie = document.createElement("div");
+    pie.style.cssText = "display:flex;justify-content:flex-end;gap:0.6rem;";
+
+    const btnCerrar = document.createElement("button");
+    btnCerrar.type = "button";
+    btnCerrar.className = "boton-primario-admin";
+    btnCerrar.textContent = "Entendido";
+
+    const cerrar = () => {
+        document.removeEventListener("keydown", alPresionarEscape);
+        overlay.remove();
+    };
+    const alPresionarEscape = (ev) => {
+        if (ev.key === "Escape") {
+            cerrar();
+        }
+    };
+
+    btnCerrar.addEventListener("click", cerrar);
+    overlay.addEventListener("click", (ev) => {
+        if (ev.target === overlay) {
+            cerrar();
+        }
+    });
+    document.addEventListener("keydown", alPresionarEscape);
+
+    pie.appendChild(btnCerrar);
+    caja.appendChild(titulo);
+    caja.appendChild(lista);
+    caja.appendChild(nota);
+    caja.appendChild(pie);
+    overlay.appendChild(caja);
+    document.body.appendChild(overlay);
+    btnCerrar.focus();
 }
 
 async function configurarComplementoPersonalizado(item) {
