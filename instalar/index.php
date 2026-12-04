@@ -296,19 +296,19 @@ $estadoInicial = $estadoServicio->obtenerEstadoActual();
 
                 <div class="campo-grupo">
                   <label for="cfg-nombre-portal" class="campo-etiqueta">Nombre del sitio <span class="req">*</span></label>
-                  <input type="text" id="cfg-nombre-portal" name="nombre_portal" class="campo-control" value="NewsCMS" required maxlength="80">
+                  <input type="text" id="cfg-nombre-portal" name="nombre_portal" class="campo-control" value="" required maxlength="80" placeholder="Nombre de tu portal" autocomplete="off">
                   <span class="campo-error" id="err-cfg-nombre-portal" aria-live="polite"></span>
                 </div>
 
                 <div class="campo-grupo">
                   <label for="cfg-subtitulo" class="campo-etiqueta">Subtítulo del sitio (opcional)</label>
-                  <input type="text" id="cfg-subtitulo" name="subtitulo_portal" class="campo-control" value="Portal informativo universitario" maxlength="150">
+                  <input type="text" id="cfg-subtitulo" name="subtitulo_portal" class="campo-control" value="" maxlength="150" placeholder="Descripción breve de tu portal" autocomplete="off">
                   <span class="campo-error" id="err-cfg-subtitulo" aria-live="polite"></span>
                 </div>
 
                 <div class="campo-grupo">
                   <label for="cfg-correo-contacto" class="campo-etiqueta">Correo electrónico de contacto</label>
-                  <input type="email" id="cfg-correo-contacto" name="correo_contacto" class="campo-control" maxlength="150" placeholder="redaccion@ejemplo.edu">
+                  <input type="email" id="cfg-correo-contacto" name="correo_contacto" class="campo-control" value="" maxlength="150" placeholder="contacto@ejemplo.edu" autocomplete="off">
                   <span class="campo-error" id="err-cfg-correo-contacto" aria-live="polite"></span>
                 </div>
               </fieldset>

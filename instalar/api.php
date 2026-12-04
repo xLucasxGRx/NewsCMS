@@ -196,7 +196,8 @@ if ($metodo === 'GET') {
         }
 
         $cfgSesion = $_SESSION['instalador_config_temp'] ?? null;
-        $tieneSesionCfg = is_array($cfgSesion)
+        $tieneSesionCfg = $tieneSesionBd
+            && is_array($cfgSesion)
             && !empty($cfgSesion['portal']['nombre_portal'])
             && !empty($cfgSesion['admin']['usuario']);
 
@@ -220,7 +221,7 @@ if ($metodo === 'GET') {
             ] : null,
             'tiene_config_en_sesion'      => $tieneSesionCfg,
             'config_portal_en_sesion'     => $tieneSesionCfg ? [
-                'nombre_portal'    => (string) ($cfgSesion['portal']['nombre_portal'] ?? 'NewsCMS'),
+                'nombre_portal'    => (string) ($cfgSesion['portal']['nombre_portal'] ?? ''),
                 'subtitulo_portal' => (string) ($cfgSesion['portal']['subtitulo_portal'] ?? ''),
                 'correo_contacto'  => (string) ($cfgSesion['portal']['correo_contacto'] ?? ''),
                 'admin_nombre'     => (string) ($cfgSesion['admin']['nombre'] ?? ''),
@@ -424,8 +425,8 @@ if ($metodo === 'POST') {
         }
 
         $datosPortal = [
-            'nombre_portal'    => (string) ($entrada['nombre_portal'] ?? 'NewsCMS'),
-            'subtitulo_portal' => (string) ($entrada['subtitulo_portal'] ?? 'Portal informativo universitario'),
+            'nombre_portal'    => (string) ($entrada['nombre_portal'] ?? ''),
+            'subtitulo_portal' => (string) ($entrada['subtitulo_portal'] ?? ''),
             'correo_contacto'  => (string) ($entrada['correo_contacto'] ?? ''),
         ];
         $datosAdmin = [

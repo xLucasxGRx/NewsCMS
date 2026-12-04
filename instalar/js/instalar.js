@@ -237,11 +237,11 @@
         inpBd.value = "";
       }
 
-      if (data.tiene_config_en_sesion && data.config_portal_en_sesion) {
+      if (debeRecuperarIntento && data.tiene_config_en_sesion && data.config_portal_en_sesion) {
         const c = data.config_portal_en_sesion;
         const setVal = (id, v) => {
           const el = document.getElementById(id);
-          if (el && v) el.value = v;
+          if (el && v !== undefined && v !== null) el.value = v;
         };
         setVal("cfg-nombre-portal", c.nombre_portal);
         setVal("cfg-subtitulo", c.subtitulo_portal);
@@ -249,6 +249,11 @@
         setVal("adm-nombre", c.admin_nombre);
         setVal("adm-usuario", c.admin_usuario);
         setVal("adm-correo", c.admin_correo);
+      } else {
+        ["cfg-nombre-portal", "cfg-subtitulo", "cfg-correo-contacto"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
       }
     } catch {
       mostrarAlerta(
