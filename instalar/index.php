@@ -151,23 +151,43 @@ if ($estadoServicio->debeBloquearInstalador()) {
       mensajeBox.hidden = false;
     }
 
+    async function enviarAccionGestion(payload) {
+      const resp = await fetch("gestion_local.php", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+          "X-CSRF-Token": CSRF_GESTION
+        },
+        credentials: "same-origin",
+        body: JSON.stringify(payload)
+      });
+      const texto = await resp.text();
+      let data = null;
+      try {
+        data = texto ? JSON.parse(texto) : null;
+      } catch {
+        return {
+          ok: false,
+          status: resp.status,
+          mensaje: `Respuesta inesperada del servidor (HTTP ${resp.status}).`
+        };
+      }
+      return {
+        ok: resp.ok && Boolean(data && data.ok),
+        status: resp.status,
+        data: data || {},
+        mensaje: (data && data.mensaje) || `Error del servidor (HTTP ${resp.status}).`
+      };
+    }
+
     btnCarpeta.addEventListener("click", async () => {
       btnCarpeta.disabled = true;
       try {
-        const resp = await fetch("gestion_local.php", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            "X-CSRF-Token": CSRF_GESTION
-          },
-          credentials: "same-origin",
-          body: JSON.stringify({ accion: "abrir_carpeta" })
-        });
-        const data = await resp.json();
-        mostrarMensaje(data.mensaje || (data.ok ? "Carpeta abierta." : "No se pudo abrir la carpeta."), !resp.ok || !data.ok);
+        const res = await enviarAccionGestion({ accion: "abrir_carpeta" });
+        mostrarMensaje(res.mensaje, !res.ok);
       } catch {
-        mostrarMensaje("Error de comunicación al intentar abrir la carpeta.", true);
+        mostrarMensaje("No se pudo establecer conexión con el servidor local.", true);
       } finally {
         btnCarpeta.disabled = false;
       }
@@ -186,26 +206,16 @@ if ($estadoServicio->debeBloquearInstalador()) {
       btnCancelar.disabled = true;
       btnConfirmar.textContent = "Desinstalando...";
       try {
-        const resp = await fetch("gestion_local.php", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-            "X-CSRF-Token": CSRF_GESTION
-          },
-          credentials: "same-origin",
-          body: JSON.stringify({ accion: "desinstalar", confirmado: true })
-        });
-        const data = await resp.json();
-        if (resp.ok && data.ok) {
-          window.location.href = data.redirigir || "index.php";
+        const res = await enviarAccionGestion({ accion: "desinstalar", confirmado: true });
+        if (res.ok) {
+          window.location.href = (res.data && res.data.redirigir) || "index.php";
           return;
         }
         modal.hidden = true;
-        mostrarMensaje(data.mensaje || "No se pudo completar la desinstalación.", true);
+        mostrarMensaje(res.mensaje, true);
       } catch {
         modal.hidden = true;
-        mostrarMensaje("Error de comunicación durante la desinstalación.", true);
+        mostrarMensaje("No se pudo establecer conexión con el servidor local durante la desinstalación.", true);
       } finally {
         btnConfirmar.disabled = false;
         btnCancelar.disabled = false;

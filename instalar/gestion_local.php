@@ -15,6 +15,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/servicios/EstadoServicio.php';
 require_once __DIR__ . '/servicios/BaseDatosServicio.php';
 
+ini_set('display_errors', '0');
+ob_start();
+
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
 header('Pragma: no-cache');
@@ -22,9 +25,35 @@ header('X-Content-Type-Options: nosniff');
 
 function responderGestion(int $codigo, array $payload): never
 {
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
     http_response_code($codigo);
     echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
+}
+
+/**
+ * Comprueba en solo lectura si el usuario MySQL posee privilegio DROP sobre la BD objetivo.
+ */
+function verificarPrivilegioDropBd(PDO $pdoSrv, string $baseDatos): bool
+{
+    try {
+        $grants = $pdoSrv->query('SHOW GRANTS FOR CURRENT_USER()')->fetchAll(PDO::FETCH_COLUMN);
+        if (!is_array($grants) || count($grants) === 0) {
+            return true;
+        }
+        $bdEsc = preg_quote($baseDatos, '/');
+        foreach ($grants as $g) {
+            $linea = (string) $g;
+            if (preg_match('/GRANT\s+(?:ALL\s+PRIVILEGES|[^;]*\bDROP\b)[^;]*\s+ON\s+(?:\*\.\*|`?' . $bdEsc . '`?\.\*)/i', $linea)) {
+                return true;
+            }
+        }
+        return false;
+    } catch (Throwable) {
+        return true;
+    }
 }
 
 // 1. Solo método POST (prohibido GET)
@@ -151,12 +180,19 @@ if ($accion === 'desinstalar') {
     }
 
     $rutaInstalacion = $estadoServicio->obtenerRutaInstalacion();
-    $rutaDbLocal = $estadoServicio->obtenerRutaDbLocal();
+    $rutaDbLocal = $dirConfig . DIRECTORY_SEPARATOR . 'db_local.php';
 
     if (!is_file($rutaInstalacion) || !is_file($rutaDbLocal)) {
         responderGestion(409, [
             'ok'      => false,
             'mensaje' => 'No se encontraron ambos archivos de configuración de la instalación actual. Operación detenida.',
+        ]);
+    }
+
+    if (!is_writable($dirConfig) || !is_writable($rutaDbLocal) || !is_writable($rutaInstalacion)) {
+        responderGestion(500, [
+            'ok'      => false,
+            'mensaje' => 'No hay permisos de escritura suficientes sobre config/ para retirar los archivos de configuración.',
         ]);
     }
 
@@ -206,21 +242,38 @@ if ($accion === 'desinstalar') {
         }
         $pdoBd = null;
 
-        // 2. Eliminar exclusivamente la base de datos de esta instalación (sin respaldos)
+        // 2. Comprobar privilegio DROP y eliminar exclusivamente la base de datos de esta instalación (sin respaldos)
         $pdoSrv = $baseDatosServicio->conectarTemporal($host, $puerto, $usuario, $clave, null);
+        if (!verificarPrivilegioDropBd($pdoSrv, $bdInst)) {
+            responderGestion(403, [
+                'ok'      => false,
+                'mensaje' => 'El usuario de MariaDB no tiene permisos DROP suficientes para eliminar la base de datos.',
+            ]);
+        }
         $bdEscapada = str_replace('`', '``', $bdInst);
         $pdoSrv->exec("DROP DATABASE `{$bdEscapada}`");
         $pdoSrv = null;
-    } catch (Throwable) {
+    } catch (Throwable $e) {
+        error_log('NewsCMS gestion_local desinstalar error: ' . $e->getMessage());
         responderGestion(500, [
             'ok'      => false,
-            'mensaje' => 'No se pudo eliminar la base de datos de la instalación actual.',
+            'mensaje' => 'No se pudo eliminar la base de datos de la instalación actual. Verifica el servicio MariaDB y los permisos.',
         ]);
     }
 
     // 3. Eliminar archivos de configuración generados durante la instalación (conservando todo el código fuente)
-    @unlink($rutaDbLocal);
-    @unlink($rutaInstalacion);
+    if (is_file($rutaDbLocal) && !@unlink($rutaDbLocal)) {
+        responderGestion(500, [
+            'ok'      => false,
+            'mensaje' => 'La base fue eliminada pero no se pudo retirar config/db_local.php.',
+        ]);
+    }
+    if (is_file($rutaInstalacion) && !@unlink($rutaInstalacion)) {
+        responderGestion(500, [
+            'ok'      => false,
+            'mensaje' => 'La base fue eliminada pero no se pudo retirar config/instalacion.php.',
+        ]);
+    }
 
     $rutaCheckpoint = $estadoServicio->obtenerRutaCheckpoint();
     if (is_file($rutaCheckpoint)) {
